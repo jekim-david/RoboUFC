@@ -861,12 +861,12 @@ const BODY={
  sona:{sw:.265,hw:.115,ua:.30,fa:.28,th:.40,sh:.40,arm:.05,leg:.066,cw:.42,ch:.42,cd:.29,met:.2,ro:.26},
  chee:{sw:.195,hw:.09,ua:.31,fa:.31,th:.455,sh:.47,arm:.038,leg:.054,cw:.29,ch:.36,cd:.20,met:.2,ro:.3},
  knig:{sw:.25,hw:.12,ua:.28,fa:.28,th:.385,sh:.385,arm:.056,leg:.074,cw:.40,ch:.39,cd:.30,met:1,ro:.3},
- jade:{sw:.275,hw:.12,ua:.30,fa:.285,th:.415,sh:.415,arm:.058,leg:.076,cw:.44,ch:.39,cd:.27,met:.85,ro:.24},
- shrf:{sw:.255,hw:.112,ua:.30,fa:.29,th:.43,sh:.43,arm:.052,leg:.068,cw:.40,ch:.39,cd:.24,met:.55,ro:.42},
- chro:{sw:.235,hw:.105,ua:.295,fa:.28,th:.425,sh:.425,arm:.046,leg:.063,cw:.38,ch:.37,cd:.22,met:1,ro:.13},
- furn:{sw:.285,hw:.125,ua:.295,fa:.28,th:.405,sh:.405,arm:.060,leg:.078,cw:.46,ch:.40,cd:.30,met:.7,ro:.36},
- onyx:{sw:.28,hw:.115,ua:.305,fa:.295,th:.425,sh:.425,arm:.056,leg:.072,cw:.43,ch:.40,cd:.26,met:.6,ro:.12},
- skul:{sw:.275,hw:.118,ua:.30,fa:.285,th:.42,sh:.42,arm:.055,leg:.073,cw:.43,ch:.39,cd:.25,met:.45,ro:.2},
+ jade:{sw:.30,hw:.125,ua:.305,fa:.285,th:.415,sh:.415,arm:.058,leg:.076,cw:.44,ch:.39,cd:.27,met:.85,ro:.24},
+ shrf:{sw:.275,hw:.112,ua:.30,fa:.29,th:.43,sh:.43,arm:.052,leg:.068,cw:.40,ch:.39,cd:.24,met:.55,ro:.42},
+ chro:{sw:.245,hw:.105,ua:.295,fa:.28,th:.425,sh:.425,arm:.046,leg:.063,cw:.38,ch:.37,cd:.22,met:1,ro:.13},
+ furn:{sw:.30,hw:.125,ua:.295,fa:.28,th:.405,sh:.405,arm:.060,leg:.078,cw:.46,ch:.40,cd:.30,met:.7,ro:.36},
+ onyx:{sw:.30,hw:.115,ua:.305,fa:.295,th:.425,sh:.425,arm:.056,leg:.072,cw:.43,ch:.40,cd:.26,met:.6,ro:.12},
+ skul:{sw:.295,hw:.118,ua:.30,fa:.285,th:.42,sh:.42,arm:.055,leg:.073,cw:.43,ch:.39,cd:.25,met:.45,ro:.2},
  hamr:{sw:.262,hw:.115,ua:.30,fa:.28,th:.415,sh:.415,arm:.056,leg:.074,cw:.42,ch:.39,cd:.26,met:.92,ro:.36},
  pist:{sw:.235,hw:.105,ua:.295,fa:.285,th:.43,sh:.43,arm:.043,leg:.057,cw:.34,ch:.38,cd:.22,met:1,ro:.24}};
 const tier=g=>g>=10?3:g>=7?2:g>=4?1:0;
@@ -880,9 +880,19 @@ const DMG=(()=>{const M={};let sd=5;const r=()=>(sd=sd*16807%2147483647)/2147483
   if(k==='hole'){soot(128,128,127,.95);for(let i=0;i<8;i++)crack(128,128,i*.79+r()*.4,88+r()*24,4.5);const P=[];for(let i=0;i<17;i++){const a=i/17*6.283,R=(i%2?52:76)+r()*16;P.push([128+Math.cos(a)*R,128+Math.sin(a)*R*.94])}const path=()=>{c.beginPath();P.forEach(p=>c.lineTo(...p));c.closePath()};path();c.strokeStyle='#c9ced3';c.lineWidth=9;c.stroke();path();c.fillStyle='#050506';c.fill();c.save();path();c.clip();
    for(let i=0;i<4;i++){c.fillStyle=['#2a2e33','#3b4047','#22262a','#4a5058'][i];c.fillRect(50+i*42,40,26,180);c.fillStyle='rgba(255,255,255,.16)';c.fillRect(52+i*42,40,4,180)}c.strokeStyle='#69717a';c.lineWidth=8;c.beginPath();c.arc(136,122,25,0,7);c.stroke();c.fillStyle='#9aa2aa';c.beginPath();c.arc(136,122,9,0,7);c.fill();[['#b3281d',70],['#c99a1f',104],['#245a9e',160],['#b3281d',186]].forEach(([q,y])=>{c.strokeStyle=q;c.lineWidth=7;c.beginPath();c.moveTo(40,y);c.bezierCurveTo(90,y-34,150,y+38,220,y-8);c.stroke()});c.strokeStyle='rgba(0,0,0,.75)';c.lineWidth=20;path();c.stroke();c.restore();path();c.strokeStyle='rgba(235,120,40,.55)';c.lineWidth=2.4;c.stroke()}}),1,1);
  return M[k]=new THREE.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,roughness:.72,metalness:.15,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})}})();
+/* 부위별 크기 [가로,세로,앞뒤]. nk 목 뿌리 높이(기본 -.045), fs 주먹 크기 */
+const FIT={
+ jade:{nk:-.058,fs:1.5,ha:[1.5,1.42,1.5],fa:[1.2,1,1.2],ua:[1.24,1.16,1.24],chest:[1.1,1,1.1],th:[1.1,1,1.1],sh:[1.1,1,1.1],fo:[1.16,1.08,1.16]},
+ shrf:{nk:-.050,fs:1.42,ha:[1.42,1.36,1.42],fa:[1.14,1,1.14],ua:[1.16,1.08,1.16],chest:[1.1,1,1.08],th:[1.08,1,1.08],sh:[1.08,1,1.08],fo:[1.12,1.06,1.12]},
+ chro:{nk:-.030,fs:1.15,ha:[1.15,1.15,1.15],ua:[1.08,1,1.08],chest:[1.08,1,1.06],th:[1.08,1,1.08],fo:[1.08,1,1.1]},
+ furn:{nk:-.060,fs:1.5,ha:[1.12,1.1,1.12],fa:[1.1,1,1.1],ua:[1.06,1.03,1.06],chest:[1.1,1,1.1],th:[1.08,1,1.08],sh:[1.1,1,1.1],fo:[1.12,1.06,1.1]},
+ onyx:{nk:-.044,fs:1.5,ha:[1.5,1.46,1.5],fa:[1.2,1,1.2],ua:[1.14,1.05,1.14],chest:[1.1,1,1.08],th:[1.06,1,1.06],sh:[1.06,1,1.06],fo:[1.14,1.06,1.16]},
+ skul:{nk:-.050,fs:1.5,ha:[1.5,1.44,1.5],fa:[1.18,1,1.18],ua:[1.2,1.08,1.2],chest:[1.1,1,1.08],th:[1.08,1,1.08],sh:[1.08,1,1.08],fo:[1.14,1.06,1.14]},
+ hamr:{nk:-.055,fs:1.22,ha:[1.22,1.2,1.22],fa:[1.08,1,1.08],ua:[1.1,1.04,1.1],chest:[1.06,1,1.05]},
+ colo:{nk:-.022},anvi:{nk:-.026},pist:{nk:-.040},opti:{nk:-.040},atls:{nk:-.050}};
 class RobotMesh{
  constructor(sp){ /* sp: {r,g,col:[주,보조,발광],arm,leg,deco,boss} */
-  const T=mkTex(),B={...BODY[sp.r]};this.B=B;this.key=sp.r;this.nohead=!!ROBOTS.find(r=>r.k===sp.r).nh;
+  const T=mkTex(),B={...BODY[sp.r]};this.B=B;this.key=sp.r;this.fit=FIT[sp.r]||{};B.nk=this.fit.nk??-.045;B.fs=this.fit.fs||1;this.nohead=!!ROBOTS.find(r=>r.k===sp.r).nh;
   B.ua*=1+(sp.arm||0)/100;B.fa*=1+(sp.arm||0)/100;B.th*=1+(sp.leg||0)/100;B.sh*=1+(sp.leg||0)/100;
   const R=ROBOTS.find(r=>r.k===sp.r);this.s=1+(R.h/1.73-1)*.6;
   const C=x=>new THREE.Color(x).convertSRGBToLinear();
@@ -906,7 +916,7 @@ class RobotMesh{
    for(const k in by){const m=new THREE.Mesh(merge(by[k]),M[k]);m.castShadow=k!=='glow';m.receiveShadow=true;m.frustumCulled=false;g.add(m)}
    this.root.add(g);this.bones[b]=g}
   this.parts=null}
- add(b,k,g,p=[0,0,0],r=[0,0,0],s=[1,1,1]){const m=new THREE.Matrix4().compose(V3(...p),new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)),V3(...(typeof s==='number'?[s,s,s]:s)));(this.parts[b]=this.parts[b]||[]).push({k,g,m})}
+ add(b,k,g,p=[0,0,0],r=[0,0,0],s=[1,1,1]){const m=new THREE.Matrix4().compose(V3(...p),new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)),V3(...(typeof s==='number'?[s,s,s]:s))),fz=this.fit[b.replace(/[LR]$/,'')];if(fz)m.premultiply(new THREE.Matrix4().makeScale(...fz));(this.parts[b]=this.parts[b]||[]).push({k,g,m})}
  both(f){f(1,'L');f(-1,'R')}/* +x = 왼쪽 */
  build(sp){const B=this.B,A=(...a)=>this.add(...a),key=sp.r,g=sp.g,tq=tier(g.tq),cl=tier(g.cl),fr=tier(g.fr),bt=tier(g.bt),sn=tier(g.sn),ar=tier(g.ar),lg=tier(g.lg),jt=tier(g.jt),ai=tier(g.ai),PI=Math.PI,H=PI/2;
   const soft=key==='velv',cw=B.cw,ch=B.ch,cd=B.cd;
@@ -1301,7 +1311,7 @@ class RobotMesh{
    /* 가운데 검은 주름띠를 사이에 둔 두 줄 */
    A('chest','dark',rbox(.058,ch*.88,.050,.016),[0,cy-.004,cd*.40]);for(let i=0;i<5;i++)A('chest','rub',cyl(.0046,.0046,ch*.84,8),[(i-2)*.0105,cy-.004,cd*.40+.026]);both(x=>{A('chest','main',rbox(.030,ch*.92,.054,.012),[x*.046,cy-.002,cd*.40]);
     plate('chest','sub',mir([[.070,.100],[.150,.086],[.164,.030],[.128,.004],[.070,.016]],x),.016,[0,cy+.036,cd*.42],[-.06,x*.34,0],[1,1,1],.006);plate('chest','dark',mir([[.066,.004],[.160,.018],[.120,-.018],[.066,-.036]],x),.010,[0,cy+.018,cd*.415],[0,x*.30,0],[1,1,1],.002);A('chest','main',rbox(.026,.150,cd*.90,.011),[x*cw*.445,cy+.062,0],[0,0,x*-.10]);A('chest','dark',bx(.004,.130,cd*.7),[x*(cw*.445+.013),cy+.062,0],[0,0,x*-.10]);
-    rod('chest',[x*.040,ch+.012,-.052],[x*.052,ch+.105,-.050],.0085,.5)});A('chest','glow',bx(.030,.005,.006),[0,ch-.012,cd*.40+.030]);
+    rod('chest',[x*.040,ch+.002,-.058],[x*.056,ch+.070,-.050],.0085,.5)});A('chest','glow',bx(.030,.005,.006),[0,ch-.012,cd*.40+.030]);
    A('waist','main',cyl(.112,.106,.034,44),[0,.110,0],[0,0,0],[1,1,.80]);A('waist','main',tor(.106,.014,44),[0,.072,0],[H,0,0],[1,.80,1]);A('waist','dark',cyl(.104,.104,.014,40),[0,.090,0],[0,0,0],[1,1,.8]);for(let i=0;i<5;i++)A('waist','dark',sph(.0050,8),[(i-2)*.024,.110,.0885-Math.abs(i-2)*.004]);
    A('pelvis','main',cyl(.112,.080,.075,40),[0,.020,0],[0,0,0],[1,1,.80]);plate('pelvis','main',[[-.070,.016],[.070,.016],[.044,-.080],[.020,-.098],[-.020,-.098],[-.044,-.080]],.030,[0,-.006,cd*.26],[-.12,0,0],[1,1,1],.009);both(x=>A('pelvis','dark',bx(.0035,.086,.008),[x*.030,-.050,cd*.26+.024],[-.12,0,x*-.22]));
    both((x,S)=>{const u='ua'+S,f='fa'+S,t='th'+S,c='sh'+S,o='fo'+S,h='ha'+S;
@@ -1327,12 +1337,29 @@ class RobotMesh{
    for(let i=0;i<6;i++){A('waist','glow',tor(.074,.0048,30),[0,.004+i*.027,.004],[H,0,0],[1,.86,1]);A('waist','sub',tor(.082,.0085,30),[0,.0175+i*.027,.004],[H,0,0],[1,.86,1])}both(x=>{rod('waist',[x*.112,-.030,.040],[x*.128,.165,.050],.013,.5);rod('waist',[x*.100,-.030,-.050],[x*.112,.165,-.060],.012,.5)});
    A('pelvis','sub',rbox(.250,.090,.180,.026),[0,.020,0]);A('pelvis','dark',rbox(.096,.092,.040,.012),[0,.000,cd*.34]);A('pelvis','main',rbox(.076,.060,.012,.006),[0,.004,cd*.34+.022]);[-1,1].forEach(s=>[-1,1].forEach(r=>rv('pelvis',s*.030,.004+r*.022,cd*.34+.030,.0045)));
    both((x,S)=>{const u='ua'+S,f='fa'+S,t='th'+S,c='sh'+S,o='fo'+S,h='ha'+S;
-    /* 어깨: 왼쪽은 겹 지느러미, 오른쪽은 둥근 덮개 */
-    A(u,'main',rbox(.128,.120,.150,.036,3),[x*.030,-.010,0],[0,0,x*-.20]);if(x>0)for(let i=0;i<3;i++)plate(u,'main',[[-.066,-.050],[.066,-.050],[.058,.034],[0,.066],[-.058,.034]],.008,[.086+i*.016,.020-i*.014,0],[0,H,-.42+i*.10]);else A(u,'main',new THREE.SphereGeometry(.080,24,12,0,PI*2,0,PI*.5),[-.052,.018,0],[0,0,.55],[1,.8,1.08]);rv(u,x*.096,-.040,.040);rv(u,x*.096,-.040,-.040);
+    /* 어깨: 머리보다 큰 겹장갑. 왼쪽은 휜 지느러미, 오른쪽은 둥근 겹판 */
+    const Z=1.14,z3=(q=[1,1,1])=>q.map(n=>n*Z),W=(b,k,g,p,r,q)=>A(b,k,g,z3(p),r||[0,0,0],z3(q)),Wp=(b,k,F,d,p,r,q,v)=>plate(b,k,F,d,z3(p),r,z3(q),v),Wr=(b,x,y,z,r)=>W(b,'steel',sph(r,7),[x,y,z],[0,0,0],[1,1,.55]);
+    W(u,'dark',sph(.082,26),[x*.012,-.004,0]);W(u,'main',rbox(.170,.128,.208,.044,2),[x*.050,.026,0],[0,0,x*-.24]);W(u,'main',rbox(.120,.036,.176,.015,1),[x*.034,.094,0],[0,0,x*-.24]);W(u,'sub',rbox(.176,.010,.214,.005),[x*.036,-.030,0],[0,0,x*-.24]);
+    /* 아래로 벌어진 치마판과 쇠 테두리 */
+    Wp(u,'main',[[-.104,.044],[.104,.044],[.112,-.020],[.082,-.088],[.030,-.104],[-.030,-.104],[-.082,-.088],[-.112,-.020]],.016,[x*.126,-.044,0],[0,x*H,x*.13],[1,1,1],.006);Wp(u,'steel',[[-.112,-.012],[-.082,-.080],[-.030,-.096],[.030,-.096],[.082,-.080],[.112,-.012],[.115,-.024],[.085,-.094],[.031,-.110],[-.031,-.110],[-.085,-.094],[-.115,-.024]],.018,[x*.127,-.044,0],[0,x*H,x*.13],[1,1,1],.002);
+    for(const z of[-1,1]){Wp(u,'main',[[-.062,.040],[.062,.040],[.070,-.020],[.034,-.074],[-.034,-.074],[-.070,-.020]],.014,[x*.052,-.032,z*.098],[z*-.12,0,x*-.10],[1,1,1],.005);for(let i=0;i<3;i++)W(u,'dark',bx(.060-i*.010,.0055,.008),[x*.052,-.034-i*.016,z*(.110-i*.002)],[z*-.12,0,x*-.10])}
+    if(x>0)for(let i=0;i<4;i++){const F=[[-.098+i*.010,-.046],[.092-i*.008,-.046],[.122-i*.010,.018],[.112-i*.010,.060-i*.004],[.052,.066-i*.004],[-.030,.076-i*.006],[-.094+i*.008,.034]],p=[.112+i*.021,.062-i*.021,-.004],r=[0,H,-.52+i*.07];Wp(u,'main',F,.010,p,r,[1,1,1],.004);Wp(u,'steel',F,.0035,[p[0]-.0035,p[1]-.002,p[2]],r,[1.045,1.06,1],.0015);W(u,'dark',bx(.004,.040,.004),[p[0]+.0085,p[1]+.004,-.040],[0,0,-.52+i*.07])}
+    else{const c=.80,t=.60,o=[-.074,.004,0],at=(q,R)=>[Math.sin(q)*R,Math.cos(q)*R*c],pr=[];for(const[q0,q1,R]of[[1.42,1.04,.122],[1.00,.62,.116],[.58,0,.110]])for(let k=0;k<4;k++)pr.push(at(q0+(q1-q0)*k/3,R));pr[pr.length-1][0]=.001;W(u,'main',lathe([[.104,.016],...pr],34),o,[0,0,t],[1,1,1.02]);
+     for(const[q,R,k,w]of[[1.42,.122,'steel',.0040],[1.02,.1175,'dark',.0032],[.60,.1115,'dark',.0032]]){const[r,y]=at(q,R);W(u,k,tor(r,w,34),[o[0]-Math.sin(t)*y,o[1]+Math.cos(t)*y,0],[H,t,0],[1,1.02,1])}
+     for(let k=0;k<6;k++){const q=k*Math.PI/3+.52,[r,y]=at(1.22,.122),X=Math.sin(q)*r;W(u,'steel',sph(.0062,8),[o[0]+X*Math.cos(t)-y*Math.sin(t),o[1]+X*Math.sin(t)+y*Math.cos(t),Math.cos(q)*r*1.02])}}
+    /* 큰 볼트, 덧댄 철판, 어깨 속에서 새는 불빛 */
+    for(const z of[-.066,0,.066]){W(u,'steel',cyl(.0105,.0105,.010,6),[x*.142,-.052,z],[0,0,H+x*.13]);W(u,'dark',cyl(.0045,.0045,.012,8),[x*.143,-.052,z],[0,0,H+x*.13])}Wp(u,'sub',[[-.026,.020],[.022,.024],[.030,-.014],[-.018,-.024]],.005,[x*.052,.050,.106],[-.10,0,.2],[1,1,1],.002);for(const[X,Y]of[[-.018,.013],[.017,.015],[.021,-.009],[-.012,-.016]])Wr(u,x*.052+X,.050+Y,.112,.0036);W(u,'glow',tor(.070,.0050,34),[x*.006,-.070,0],[H,0,0]);W(u,'sub',tor(.078,.0085,34),[x*.006,-.058,0],[H,0,0]);
     for(let i=0;i<8;i++)A(u,'steel',tor(a*.66,.0046,18),[0,-ua*(.36+i*.055),a*.50],[H,0,0]);rod(u,[x*a*.7,-ua*.26,-a*.6],[x*a*.6,-ua*.92,-a*.5],.0135,.5);rod(u,[-x*a*.75,-ua*.26,-a*.2],[-x*a*.65,-ua*.92,-a*.2],.0115,.55);tube(u,'rub',.0062,[x*a*1.2,-ua*.2,.02],[x*a*1.75,-ua*.55,.01],[x*a*1.05,-ua*1.0,.02]);
-    A(f,'sub',lathe([[a*.78,-fa*.16],[a*.98,-fa*.08],[a*1.10,fa*.08],[a*.92,fa*.13]],24),[0,-fa*.28,0]);for(let i=0;i<5;i++){A(f,'glow',tor(a*.80,.0046,24),[0,-fa*(.46+i*.055),0],[H,0,0]);A(f,'main',tor(a*.88,.0058,24),[0,-fa*(.488+i*.055),0],[H,0,0])}A(f,'main',cyl(a*1.02,a*1.10,.034,26),[0,-fa*.80,0]);tube(f,'rub',.0060,[x*a*1.1,-fa*.10,-.02],[x*a*1.65,-fa*.48,-.02],[x*a*1.05,-fa*.92,-.02]);
-    /* 냉각핀 주먹 */
-    for(let i=0;i<9;i++){A(h,'sub',tor(.0690-Math.abs(i-4)*.0014,.0036,28),[0,-.012-i*.0115,0],[H,0,0],[1.06,.98,1]);if(i%2)A(h,'glow',tor(.0620,.0032,22),[0,-.012-i*.0115+.0058,0],[H,0,0],[1.06,.98,1])}A(h,'sub',cyl(.066,.056,.020,26),[0,-.114,0],[0,0,0],[1.06,1,.98]);A(h,'dark',rbox(.026,.054,.054,.009),[x*.078,-.050,0]);
+    A(f,'sub',lathe([[a*.78,-fa*.16],[a*.98,-fa*.08],[a*1.10,fa*.08],[a*.92,fa*.13]],24),[0,-fa*.28,0]);for(let i=0;i<5;i++){A(f,'glow',tor(a*.98,.0062,28),[0,-fa*(.46+i*.055),0],[H,0,0]);A(f,'main',tor(a*1.06,.0072,28),[0,-fa*(.488+i*.055),0],[H,0,0])}A(f,'main',cyl(a*1.14,a*1.24,.034,28),[0,-fa*.80,0]);A(f,'steel',tor(a*1.24,.0034,32),[0,-fa*.86,0],[H,0,0]);tube(f,'rub',.0060,[x*a*1.1,-fa*.10,-.02],[x*a*1.65,-fa*.48,-.02],[x*a*1.05,-fa*.92,-.02]);
+    /* 냉각핀 주먹: 달아오른 심지를 두꺼운 핀 열두 장이 감싼 통 */
+    A(h,'glow',cyl(.066,.066,.120,28),[0,-.066,0]);A(h,'dark',cyl(.0700,.0700,.0060,28),[0,-.004,0]);
+    for(let i=0;i<12;i++){const R=.0935-Math.pow(Math.abs(i-5.5)/5.5,2.4)*.013,k=i%3===1?'steel':'sub';A(h,k,lathe([[.060,-.0026],[R-.003,-.0026],[R,-.0010],[R,.0010],[R-.003,.0026],[.060,.0026]],26),[0,-.004-i*.0112,0],[0,0,0],[1.06,1,1])}
+    for(let i=0;i<4;i++){const q=PI/4+i*H;A(h,'sub',rbox(.016,.132,.012,.004),[Math.sin(q)*.0915,-.066,Math.cos(q)*.0865],[0,q,0]);for(const y of[-.012,-.120])A(h,'steel',cyl(.0060,.0060,.008,6),[Math.sin(q)*.0990,y,Math.cos(q)*.0935],[H,0,-q])}
+    /* 때리는 면: 두꺼운 주먹판과 네 마디 */
+    A(h,'sub',cyl(.084,.070,.026,30),[0,-.146,0],[0,0,0],[1.06,1,1]);A(h,'steel',tor(.0800,.0042,38),[0,-.136,0],[H,0,0],[1.06,1,1]);for(let i=0;i<4;i++)A(h,'dark',rbox(.029,.020,.072,.009),[(i-1.5)*.0315,-.160,.004]);for(let i=0;i<4;i++)A(h,'steel',bx(.018,.003,.040),[(i-1.5)*.0315,-.1705,.004]);
+    /* 엄지 쪽 실린더와 바깥 배기통 */
+    A(h,'dark',rbox(.030,.086,.062,.011),[-x*.104,-.062,.014]);A(h,'steel',cyl(.0095,.0095,.104,14),[-x*.120,-.062,.014]);A(h,'sub',rbox(.030,.100,.050,.010),[x*.106,-.064,-.006]);for(let i=0;i<3;i++){A(h,'steel',cyl(.0090,.0090,.018,14),[x*.124,-.034-i*.030,-.006],[0,0,H]);A(h,'glow',cyl(.0060,.0060,.0195,12),[x*.124,-.034-i*.030,-.006],[0,0,H])}
+    A(h,'main',cyl(.062,.074,.022,28),[0,.012,0]);A(h,'steel',tor(.0735,.0036,34),[0,.003,0],[H,0,0]);
     A(t,'sub',lathe([[l*.82,-th*.34],[l*1.00,-th*.26],[l*1.24,th*.06],[l*1.30,th*.22],[l*1.04,th*.32]],28),[0,-th*.47,0]);plate(t,'main',[[-l*.62,th*.20],[l*.62,th*.20],[l*.78,0],[l*.46,-th*.22],[-l*.46,-th*.22],[-l*.78,0]],.016,[0,-th*.46,l*1.18],[.06,0,0]);cx(t,'main',.052,.018,[x*l*1.26,-th*.14,0],28);A(t,'glow',tor(.038,.0046,30),[x*(l*1.26+.010),-th*.14,0],[0,H,0]);cx(t,'steel',.018,.024,[x*l*1.26,-th*.14,0],18);
     cx(c,'main',l*1.02*kn,l*1.7*kn,[0,0,0],28);A(c,'main',rbox(l*1.6,l*1.30,l*.46,l*.18),[0,l*.16,l*.92*kn]);rod(c,[x*l*.95,-sh*.06,-l*.3],[x*l*.80,-sh*.90,-l*.3],.0125,.45);rod(c,[-x*l*.95,-sh*.06,-l*.3],[-x*l*.80,-sh*.90,-l*.3],.0125,.45);A(c,'main',lathe([[l*.96,-sh*.26],[l*.90,-sh*.12],[l*1.02,sh*.10],[l*.94,sh*.22],[l*.80,sh*.24]],24),[0,-sh*.62,0]);for(let i=0;i<6;i++)A(c,'sub',bx(l*1.0,.006,.010),[0,-sh*(.44+i*.040),l*.98]);tube(c,'rub',.0065,[x*l*.6,-sh*.05,l*.8],[x*l*1.5,-sh*.30,l*.6],[x*l*1.05,-sh*.66,l*.5]);
     A(o,'main',rbox(.108,.050,.110,.018),[0,-.020,.018]);A(o,'main',rbox(.112,.034,.080,.013),[0,-.044,.105],[.12,0,0]);A(o,'sub',rbox(.126,.030,.262,.009),[0,-.066,.045]);A(o,'steel',bx(.100,.010,.016),[0,.004,.050],[.3,0,0])});
@@ -1448,7 +1475,7 @@ function SEG(p1,q1,p2,q2,n){const u=_s1.subVectors(q1,p1),v=_s2.subVectors(q2,p2
  n.copy(r).addScaledVector(u,s).addScaledVector(v,-t);let d=n.length();if(d<1e-4){n.addVectors(p1,q1).sub(p2).sub(q2);if(n.lengthSq()<1e-8)n.set(0,1,0);n.normalize();d=0}else n.divideScalar(d);_sg.s=s;_sg.t=t;_sg.d=d;return _sg}
 
 class Rig{
- constructor(sp,x,ang){this.m=new RobotMesh(sp);this.sp=sp;this.s=this.m.s;this.x=x||0;this.z=0;this.a=ang||0;this.cur=JSON.parse(JSON.stringify(STANCE));
+ constructor(sp,x,ang){this.m=new RobotMesh(sp);{const B=this.m.B,f=this.m.fit,g=(b,i)=>f[b]?f[b][i]:1;B.cw*=g('chest',0);B.cd*=g('chest',2);B.arm*=(1+g('fa',0))/2;B.leg*=g('th',0)}this.sp=sp;this.s=this.m.s;this.x=x||0;this.z=0;this.a=ang||0;this.cur=JSON.parse(JSON.stringify(STANCE));
   this.h=[V3(),V3()];this.f=[V3(),V3()];this.pf=[null,null];this.init=false;this.pt={head:V3(0,1.6,0),chest:V3(0,1.2,0),belly:V3(0,1,0),neck:V3(0,1.45,0),kneeL:V3(),kneeR:V3(),handL:V3(),handR:V3(),footL:V3(),footR:V3(),elL:V3(),elR:V3()};
   this.im={hp:0,hy:0,cp:0,cr:0,cy:0,dy:0,px:0,L:0,R:0,pt:0,yw:0,rl:0};this.iv={...this.im};this.kq=[];
   this.sep=V3();this.caps=[];this.col=null;this.av={};this.limp={L:0,R:0,l:0,r:0};this.mv=ROBOTS.find(r=>r.k===sp.r).mv;this.hv=clamp(1/this.mv,.75,1.5);this.headless=this.m.nohead;this.t=Math.random()*9;this.k=11;this.mode='stand'}
@@ -1490,7 +1517,7 @@ class Rig{
   const qc=qp.clone().multiply(qe(c.cp+I.cp+(o.cp||0),c.cy+I.cy+(o.cy||0),c.cr+I.cr+(o.cr||0)));
   const at=(p,q,x,y,z)=>_a().set(x*S,y*S,z*S).applyQuaternion(q).add(p);
   this.bone('pelvis',P,qp);const W=at(P,qp,0,.07,0);this.bone('waist',W,qw);const C=at(W,qw,0,.11,0);this.bone('chest',C,qc);
-  const N=at(C,qc,0,B.ch+.03,0);this.bone('neck',N,qc);
+  const N=at(C,qc,0,B.ch+B.nk,.012);this.bone('neck',N,qc);
   const tot=c.pit+c.cp;const qh=qc.clone().multiply(qe(-tot*.8*c.lk+c.hp+I.hp+(o.hp||0),(-(c.yaw+c.cy)*.0+c.hy)*c.lk-(o.cy||0)*.6+I.hy+(o.hy||0),-(c.cr+(o.cr||0))*.5));
   const Hd=at(N,qc,0,.05,0);if(!this.headGone)this.bone('head',Hd,qh);
   const pt=this.pt;pt.head.copy(this.headless?at(C,qc,0,B.ch*.75,B.cd*.35):at(Hd,qh,0,.11,0));at(C,qc,0,B.ch*.55,B.cd*.3).toArray&&pt.chest.copy(at(C,qc,0,B.ch*.55,B.cd*.35));pt.belly.copy(at(W,qw,0,.05,B.cd*.4));pt.neck.copy(N);
@@ -1506,8 +1533,8 @@ class Rig{
    let hv=this.h[i].clone();if(o[n]&&!o[n].abs)hv.lerp(o[n].v,o[n].w);
    if(this.limp[n]){hv.lerp(at(C,qc,sx*(B.sw+.05),B.ch*.8-(B.ua+B.fa)*.97,-.02+Math.sin(this.t*4)*.03),this.limp[n])}
    {const g=this.fh||(this.fh=[null,null]);if(g[i]){const d=_a().subVectors(hv,g[i]),l=d.length(),mx=21*dt;if(l>mx)hv.copy(g[i]).addScaledVector(d,mx/l)}g[i]=hv.clone()}
-   const dir=t3.subVectors(hv,sh);const l=dir.length();const fist=o[n]?.E?0:.05*S;hv.addScaledVector(dir.normalize(),-Math.min(fist,l*.3));
-   const el=o[n]?.gd?sideV(qp,sx*.22,-1,.10):sideV(qc,sx*(o[n]?.el??.55),-.8,-.35);if(o[n]?.E&&!this.limp[n]){const w=o[n].w,E=V3().subVectors(o[n].E,sh).normalize().multiplyScalar(B.ua*S).add(sh),H=at(C,qc,sx*.02,B.ch*.98,B.cd*.5+.12).clone().sub(E).normalize().multiplyScalar(B.fa*S*.98).add(E);hv.lerp(H,w);el.normalize().multiplyScalar(1-w).addScaledVector(E.sub(sh).normalize(),w)}this.avoid('a'+n,sh,hv,B.ua*S,B.fa*S,el,B.arm*1.1*S,B.arm*1.1*S,.075*S,dt,o[n]?.atk);const r=this.limb(sh,hv,B.ua*S,B.fa*S,el,-1,'ua'+n,'fa'+n);this.bone('ha'+n,hv,r.qb);pt['hand'+n].copy(hv);pt['el'+n].copy(r.E)});
+   const dir=t3.subVectors(hv,sh);const l=dir.length();const fist=o[n]?.E?0:(.05+.085*(B.fs-1))*S;hv.addScaledVector(dir.normalize(),-Math.min(fist,l*.3));
+   const el=o[n]?.gd?sideV(qp,sx*.22,-1,.10):sideV(qc,sx*(o[n]?.el??.55),-.8,-.35);if(o[n]?.E&&!this.limp[n]){const w=o[n].w,E=V3().subVectors(o[n].E,sh).normalize().multiplyScalar(B.ua*S).add(sh),H=at(C,qc,sx*.02,B.ch*.98,B.cd*.5+.12).clone().sub(E).normalize().multiplyScalar(B.fa*S*.98).add(E);hv.lerp(H,w);el.normalize().multiplyScalar(1-w).addScaledVector(E.sub(sh).normalize(),w)}this.avoid('a'+n,sh,hv,B.ua*S,B.fa*S,el,B.arm*1.1*S,B.arm*1.1*S,(.075+.09*(B.fs-1))*S,dt,o[n]?.atk);const r=this.limb(sh,hv,B.ua*S,B.fa*S,el,-1,'ua'+n,'fa'+n);this.bone('ha'+n,hv,r.qb);pt['hand'+n].copy(hv);pt['el'+n].copy(r.E)});
   /* 다리: 서 있을 때는 발을 심고, 멀어지면 한 발씩 내딛음 */
   ['L','R'].forEach((n,i)=>{const sx=i?-1:1,hp=at(P,qp,sx*B.hw,-.03,0);const key='F'+n,abs=tg[key];let T=_a();
    if(!abs){const ds=this.loc([(i?-.24:.22)+(o.lf&&!i?o.lf*.85/S:0),.085,i?.15:-.13],_a(),{x:this.x,z:this.z,a:this.a});
@@ -1529,7 +1556,7 @@ class Rig{
   const r=Math.min(B.cd*.52,B.cw*.5),h=Math.max(.001,B.cw*.5-r),p=this.pt;
   put(at(C,qc,-h,B.ch*.72,0),at(C,qc,h,B.ch*.72,0),r,1);put(at(C,qc,-h*.75,B.ch*.28,0),at(C,qc,h*.75,B.ch*.28,0),r*.92,1);put(at(W,this.m.bones.waist.quaternion,0,-.02,0),at(W,this.m.bones.waist.quaternion,0,.12,0),B.cw*.28,1);put(at(P,qp,-B.hw,-.02,0),at(P,qp,B.hw,-.02,0),Math.max(.07,B.cd*.38),1);
   if(!this.headless&&!this.headGone)put(p.head,p.head,this.m.headR,1);
-  for(const n of['L','R']){const sh=this.m.bones['ua'+n].position,hp=this.m.bones['th'+n].position,f=V3().subVectors(p['hand'+n],p['el'+n]).normalize();put(sh,p['el'+n],B.arm*1.1,0);put(p['el'+n],p['hand'+n].clone().addScaledVector(f,.07*S),B.arm*1.1,0);put(hp,p['knee'+n],B.leg*1.12,0);put(p['knee'+n],p['foot'+n],B.leg*.95,0)}
+  for(const n of['L','R']){const sh=this.m.bones['ua'+n].position,hp=this.m.bones['th'+n].position,f=V3().subVectors(p['hand'+n],p['el'+n]).normalize();put(sh,p['el'+n],B.arm*1.1,0);put(p['el'+n],p['hand'+n].clone().addScaledVector(f,.07*B.fs*S),B.arm*1.1,0);put(hp,p['knee'+n],B.leg*1.12,0);put(p['knee'+n],p['foot'+n],B.leg*.95,0)}
   L.length=i}
  /* 손발 목표와 팔꿈치, 무릎 방향을 상대 부피 밖으로 옮김 */
  avoid(key,S,T,a,b,pole,ra,rb,ext,dt,atk){const A=this.av[key]||(this.av[key]={t:V3(),p:V3()}),T0=T.clone(),P0=pole.clone().normalize(),dc=Math.exp(-dt*5),T1=T0.clone().addScaledVector(A.t,dc),p1=P0.clone().addScaledVector(A.p,dc).normalize(),E=V3(),d=V3(),q=V3(),X=V3(),n=V3();
@@ -1841,7 +1868,7 @@ const K=(k,v)=>D.kick(k,v),t={elb:'hook',sback:'hook',skick:z==='head'?'high':'s
   /* 직접 조종 로봇: 막기와 피하기 자세를 바로 보여 줌 */
   {const f=m.f[0];if(f.hum&&!m.res&&!m.count){const o=ov[0],D=r[0],E=r[1],F=V3(E.x-D.x,0,E.z-D.z).normalize(),Rt=V3(-F.z,0,F.x),h=D.pt.head,busy=e&&e.a===0&&e.type!=='g';
    if(f.blk&&!busy&&!m.sub&&!m.cl&&!onG){/* 두 주먹을 얼굴 앞에 세우고 팔꿈치는 아래로 */
-    const lw=f.crh,c=!lw&&m.weak(f,'body')&&!m.weak(f,'head')&&!(e&&e.a===1&&e.zone==='head'),lg=!lw&&!c&&m.weak(f,'leg')&&!m.weak(f,'head')&&!(e&&e.a===1&&e.zone!=='leg'),g=(this.fpv?.36:.29)*D.s,sx=(this.fpv?.15:.095)*D.s,gy=(this.fpv?(lw?.03:-.09):-.035)-(c?.20:0),G=s=>({v:h.clone().addScaledVector(F,g+(s<0?.03:0)).addScaledVector(Rt,s*sx).add(V3(0,gy,0)),w:1,gd:1});
+    const lw=f.crh,c=!lw&&m.weak(f,'body')&&!m.weak(f,'head')&&!(e&&e.a===1&&e.zone==='head'),lg=!lw&&!c&&m.weak(f,'leg')&&!m.weak(f,'head')&&!(e&&e.a===1&&e.zone!=='leg'),bf=clamp((D.m.B.fs-1)*2,0,1),g=(this.fpv?.36+.07*bf:.29)*D.s,sx=(this.fpv?.15+.062*bf:.095+.025*bf)*D.s,gy=(this.fpv?(lw?.03:-.09)-.06*bf:-.035)-(c?.20:0),G=s=>({v:h.clone().addScaledVector(F,g+(s<0?.03:0)).addScaledVector(Rt,s*sx).add(V3(0,gy,0)),w:1,gd:1});
     o.L=G(-1);o.R=G(1);o.cy=.30;o.yaw=.12;o.cr=o.rol=0;
     if(lw){o.dy=-.31;o.pit=.26;o.cp=.34;o.lf=(o.lf||0)-.08}else{o.cp=(o.cp||0)+.10;o.dy=(o.dy||0)-.04}
     if(lg){const l=f.hp.ll/f.max.ll<f.hp.lr/f.max.lr?0:1;o[l?'FR':'FL']={v:D.f[l].clone().add(V3(0,.36,0)).addScaledVector(F,.08),w:1};o.pit=-.06}}

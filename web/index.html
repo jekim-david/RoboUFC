@@ -102,7 +102,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 4px;b
 #fight .dmg{position:absolute;z-index:3;font:400 24px/1 "Black Han Sans",sans-serif;color:var(--go);text-shadow:0 2px 0 #000,0 0 8px #000;transform:translate(-50%,-50%);animation:dmg .95s forwards;pointer-events:none;white-space:nowrap}#fight .dmg.x{color:#cfe0e2;font-size:18px}@keyframes dmg{to{transform:translate(-50%,-190%);opacity:0}}
 #pad button small{display:block;margin:0}#pad button.gr{display:block;text-align:center}#pad small.dn{color:var(--go);font-weight:700}.tr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tr3 button{padding:4px}.pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 16px;font-size:13px}.pg span{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:3px 0}.pg .d{color:var(--go)}
 .clk b{font-size:25px}.clk span{font-size:11px;white-space:nowrap}
-#top{top:calc(66px + var(--st));flex-wrap:wrap;width:156px;gap:5px}#top .seg{order:-1;width:100%}#top .seg button{flex:1;min-width:0;padding:4px 0;font-size:13px;letter-spacing:-.04em}#top>button{flex:1 1 auto;padding:4px 6px;white-space:nowrap}#top>button{background:rgba(24,52,58,.5)}#top .seg{background:rgba(6,12,13,.45)}
+#top{top:calc(66px + var(--st));flex-wrap:wrap;width:156px;gap:5px}#top .seg{order:-1;width:100%}#top .seg button{flex:1;min-width:0;padding:4px 0;font-size:13px;letter-spacing:-.04em}#top>button{flex:1 1 auto;padding:4px 6px;white-space:nowrap}#top>button{background:rgba(24,52,58,.5)}#top #sl.on{background:var(--me);color:#06222a}#top .seg{background:rgba(6,12,13,.45)}
 #rv{position:absolute;left:calc(174px + var(--sl));top:calc(66px + var(--st));min-height:44px;font-size:13px;padding:4px 8px;background:rgba(24,52,58,.8);white-space:nowrap}#fight.clean #rv{display:none}
 #bar{position:absolute;left:calc(190px*var(--u) + var(--sl));right:calc(232px*var(--u) + var(--sr));bottom:calc(4px + var(--sb));text-align:center;pointer-events:none}#bar>div{position:static;display:inline-block;width:auto;max-width:100%;margin:0 auto;padding:2px 10px;font:700 13px/1.4 "Gothic A1",sans-serif;color:var(--ink);background:rgba(6,12,13,.62);border-radius:6px;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bar #big{font:400 19px/1.3 "Black Han Sans",sans-serif;color:var(--go)}#bar #tip{color:var(--goi);background:var(--go)}#bar #gm b{display:inline;font-size:15px}
 #pad .pu{background:rgba(156,42,34,.62)}#pad .ki{background:rgba(28,92,110,.64)}#pad .gr{background:rgba(92,72,24,.7)}#pad .bl{grid-column:auto;font-size:18px;background:rgba(236,232,220,.8)}#pad .off{background:rgba(20,30,32,.55)}#pad .bl.warn{background:var(--op)}#pad .bl.on{background:var(--me)!important}
@@ -1452,7 +1452,7 @@ class FightView{
  event(e){const r=this.r,m=this.m;
   if(e.k==='boost'&&e.on){SND.play('motor',.5,{rate:.6});SND.play('arc',.3);for(let i=0;i<4;i++)this.fx.spark(this.r[e.a].pt.chest,14,null,2.5,[1.2,3,6])}
   if(e.k==='start'&&e.ex.boost){this.slow=.5;this.slowT=.4;SND.play('motor',.6,{rate:.5});SND.play('arc',.35);this.zm=.6}
-  if(e.k==='start'){const x=e.ex;const pn=this.pan(r[x.a].x,r[x.a].z);SND.servo(x.tech,pn);x.sp=x.tech==='high'&&(m.f[x.a].sp.spin||Math.random()<.5);if(x.type==='atk'||x.type==='gnp')SND.whoosh(x.tech,pn,(x.ti-x.t0)*.42/((this.spd||1)*this.slow))}
+  if(e.k==='start'){const x=e.ex;const pn=this.pan(r[x.a].x,r[x.a].z);SND.servo(x.tech,pn);x.sp=x.tech==='high'&&(m.f[x.a].sp.spin||Math.random()<.5);if(x.type==='atk'||x.type==='gnp')SND.whoosh(x.tech,pn,(x.ti-x.t0)*.42/((this.spd||1)*this.slow*slo))}
   if(e.k==='impact'){const x=e.ex,A=r[x.a],D=r[1-x.a],p=(x.cp||D.pt.chest).clone(),dir=V3(D.x-A.x,0,D.z-A.z).normalize(),q=clamp(e.dm/16,0,1.4),pn=this.pan(p.x,p.z);
    if(x.res==='hit'||x.res==='cguard'){this.fx.spark(p,8+q*34|0,dir,2+q*2.4);this.fx.ring(p,.5+q*.8);this.A.hit.position.copy(p);this.A.hit.intensity=2+q*5;SND.hit(q,x.elbow?'elbow':x.tech,pn);if(e.dm>3)this.stop=(.025+q*.085)/Math.max(1,this.spd||1);if(e.dm>8.5){this.sh=.02+q*.06;this.zm=Math.min(1,q);this.A.cheer=Math.min(1.3,this.A.cheer+.35*q);e.dm>14?SND.roar(q*.6):SND.ooh(q)}if(x.boost){this.stop=.17;this.sh=.17;this.zm=1.5;flashV=.16;this.slow=.4;this.slowT=.35;this.A.cheer=1.4;this.fx.spark(p,110,dir,6.5);this.fx.spark(p,40,null,4,[1.2,3,6]);this.fx.ring(p,3);this.fx.debris(p,12,this.col(1-x.a),dir);SND.play('smash',.75,{rate:1.15,rev:.4});SND.play('fall',.7);SND.roar(1);D.kick('px',-4);D.kick('dy',-1)}
     if(e.dm>3){const H=this.hits||(this.hits=[]);H.push({t:this.T||0,p:p.clone(),dir:dir.clone(),q,i:1-x.a});if(H.length>5)H.shift()}
@@ -1614,15 +1614,22 @@ const K=(k,v)=>D.kick(k,v),t=x.tech;
  trail(i,a,b){const p=this.r[i].pt,t=p[a].clone(),u=p[a].clone().lerp(p[b],.55);this.tr[i].push(t,u);(this.trB||(this.trB=[])).push([i,t,u])}
  setFP(v){this.vm=+v||0;this.fp=this.vm===1;this.bv=this.vm===2;this.bvP=null;this.yo=this.ys=this.po=this.ps=0;this.sel=null;this.fpP=null;this.au=0;this.av=.25}
  /* 1인칭: 내 로봇 눈 위치에서 상대를 봄 */
- camFP(dt){const me=this.r[0],op=this.r[1],m=this.m,hb=me.m.bones.head,S=me.s,on=!!m.g||m.sub||me.cur.p[1]<.6;let P=me.pt.head.clone();if(me.headGone&&hb){P=hb.position.clone();P.y+=.08}
-  const T=op.pt.head.clone().lerp(op.pt.chest,on?.5:.4);if(!on&&!me.headGone){const F=V3(op.x-me.x,0,op.z-me.z).normalize();const gap=V3().subVectors(T,P).dot(F);if(gap<.62)P.addScaledVector(F,gap-.62);T.lerp(V3(op.x,T.y,op.z),.5)}const d=V3().subVectors(T,P),l=d.length()||1;d.divideScalar(l);
-  const cf=V3(0,0,1).applyQuaternion(me.m.bones.chest.quaternion);if(on&&!me.headGone&&(l<.22||d.dot(cf)<-.3)){d.copy(cf);d.y=clamp(d.y,-.5,.6);d.normalize()}
-  P.addScaledVector(d,(me.headless?.15:.09)*S);if(P.y<.16)P.y=.16;const T2=P.clone().addScaledVector(d,Math.max(l,1));
-  if(!this.fpP){this.fpP=P.clone();this.fpT=T2.clone();this.rl=0}
-  this.fpP.lerp(P,1-Math.exp(-dt*26));this.fpT.lerp(T2,1-Math.exp(-dt*9));this.rl+=((me.cur.pit<-1?.3:0)-this.rl)*(1-Math.exp(-dt*5));
-  const c=this.cam;if(c.fov!==62){c.fov=62;c.near=.045;c.updateProjectionMatrix()}c.position.copy(this.fpP);if(this.sh>.002)c.position.add(V3((Math.random()-.5)*this.sh,(Math.random()-.5)*this.sh,(Math.random()-.5)*this.sh));
-  c.lookAt(this.fpT);c.rotateX(clamp(-me.im.hp*.45,-.5,.5));c.rotateZ(this.rl+clamp(me.im.hy*.35+me.im.cr*.3-(me.lv?me.lv.cr*.35:0),-.6,.6));this.sgn=1;
-  this.cp.copy(this.cam.position)}
+ /* 1인칭: 눈은 머리 뼈가 아니라 몸이 선 자리에, 시선은 상대에 고정. 맞거나 주먹을 뻗어도 화면은 흔들리지 않음 */
+ camFP(dt){const me=this.r[0],op=this.r[1],m=this.m,low=!!m.g||!!m.sub||me.cur.p[1]<.6,oL=low||op.cur.p[1]<.6,k=r=>1-Math.exp(-dt*r),c=this.cam;
+  const F=V3(op.x-me.x,0,op.z-me.z),gap=F.length();gap>.05?F.divideScalar(gap):F.set(Math.cos(me.a),0,Math.sin(me.a));
+  const hd=me.pt.head,hb=me.m.bones.head,ey=(me.headGone&&hb?hb.position.y+.08:hd.y)+.02,ty=lerp(op.pt.head.y,op.pt.chest.y,.45);
+  if(!this.fpP){this.fpE=[ey,ty];this.fpG=low?1:0;this.fpO=oL?1:0}
+  /* 서 있을 때 눈높이는 자세 평균만 아주 천천히 따라감 */
+  const rt=d=>k(.5+Math.max(0,Math.abs(d)-.15)*30);if(!low){const d=ey-this.fpE[0];this.fpE[0]+=d*rt(d)}if(!oL){const d=ty-this.fpE[1];this.fpE[1]+=d*rt(d)}
+  this.fpG+=((low?1:0)-this.fpG)*k(5);this.fpO+=((oL?1:0)-this.fpO)*k(5);
+  const P=V3(me.x,this.fpE[0],me.z).addScaledVector(F,Math.min(.16*me.s,gap-.66)),T=V3(op.x,this.fpE[1],op.z);
+  /* 바닥에서는 실제 머리와 상대 몸통을 천천히 따라감 */
+  if(this.fpG>.01){const H=(me.headGone&&hb?hb.position.clone().add(V3(0,.08,0)):hd.clone()),d=op.pt.head.clone().lerp(op.pt.chest,.5).sub(H),l=d.length()||1,cf=V3(0,0,1).applyQuaternion(me.m.bones.chest.quaternion);d.divideScalar(l);if(!me.headGone&&(l<.22||d.dot(cf)<-.3)){d.copy(cf);d.y=clamp(d.y,-.5,.6);d.normalize()}H.addScaledVector(d,(me.headless?.15:.09)*me.s);H.y=Math.max(.16,H.y);P.lerp(H,this.fpG);T.lerp(H.clone().addScaledVector(d,Math.max(l,1)),this.fpG)}
+  else if(this.fpO>.01)T.lerp(op.pt.chest,this.fpO);
+  if(!this.fpP){this.fpP=P.clone();this.fpT=T.clone()}
+  const g=this.fpG;this.fpP.lerp(P,k(lerp(16,6,g)));this.fpT.lerp(T,k(lerp(10,4,g)));
+  if(c.fov!==74){c.fov=74;c.near=.045;c.updateProjectionMatrix()}
+  c.position.copy(this.fpP);c.lookAt(this.fpT);this.sgn=1;this.cp.copy(c.position)}
  /* 버드뷰: 내 로봇 뒤통수 위에서 상대 쪽을 내려다봄 */
  camBV(dt){const me=this.r[0],op=this.r[1],m=this.m,c=this.cam,on=!!m.g||!!m.sub||me.cur.p[1]<.6;let a=on?me.a:Math.atan2(op.z-me.z,op.x-me.x);
   if(!this.bvP){this.bvA=a;this.bvP=V3(me.x,0,me.z);this.bvG=0}
@@ -1836,7 +1843,7 @@ function fightUI(){gmode='full';fit();const f=FT;
  show(`<div class="scr" id="fight"><div id="fp" hidden><svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path id="k1" d="M0 13L9 16L14 12M9 16L12 24L7 30M12 24L19 27M0 34L7 30"/><path id="k2" d="M100 9L88 14L80 11M88 14L85 23L91 30L100 31M85 23L76 25M58 50L61 42L56 37M61 42L68 40"/></svg></div><div class="hud">${side(0,'a',f.me.name)}<div class="clk"><b class="num" id="ck">5:00</b><span id="rd"></span></div>${side(1,'b',f.op.name)}</div>
  <div id="bar"><div id="big" aria-live="polite"></div><div id="tip"></div><div id="gm"></div><div id="cap" aria-live="off"></div></div><div id="subb" hidden><span id="sbt"></span><u><i id="sbb"></i></u></div><div id="cue" hidden></div>
  <div id="az" hidden></div><div id="sz"><div id="sb"><i id="sk2"></i></div><span id="md"></span></div>
- <button id="rv" hidden>시점 정면</button><div id="top"><button id="ps">멈춤</button><div id="vw" class="seg" role="group" aria-label="시점"><button data-v="0">중계</button><button data-v="1">1인칭</button><button data-v="2">버드뷰</button></div><button id="to" class="to"${f.tr?' hidden':''}>타임아웃 <span id="tn"></span></button>${f.tr?'<button id="ts">훈련 설정</button><button id="tx">나가기</button>':''}</div>
+ <button id="rv" hidden>시점 정면</button><div id="top"><button id="ps">멈춤</button><div id="vw" class="seg" role="group" aria-label="시점"><button data-v="0">중계</button><button data-v="1">1인칭</button><button data-v="2">버드뷰</button></div><button id="to" class="to"${f.tr?' hidden':''}>타임아웃 <span id="tn"></span></button><button id="sl"></button>${f.tr?'<button id="ts">훈련 설정</button><button id="tx">나가기</button>':''}</div>
  <div id="pad">${['jab','cross','hook','low','mid','high','grap'].map((k,i)=>`<button data-k="${k}" class="${i<3?'pu':i<6?'ki':'gr'}"></button>`).join('')}<button id="bo" class="bo"><i id="bof"></i><span id="bot">부스터</span></button><button id="bl" class="bl">막기</button></div>
  <div id="rpl" hidden><b>KO 다시보기</b><button id="rps">건너뛰기</button></div></div>`);
  $('#bo').addEventListener('pointerdown',e=>{e.preventDefault();boost()});click('#rps',()=>FV.rp&&FV.endRP());FV.onRP=()=>{f.t=2;$('#rpl').hidden=true};
@@ -1846,7 +1853,10 @@ function fightUI(){gmode='full';fit();const f=FT;
  const z=$('#sz'),base=$('#sb'),kn=$('#sk2');let id=null,ox=0,oy=0;const mv=e=>{const p=loc(e);let x=p.x-ox,y=p.y-oy;const l=Math.hypot(x,y),R=46;if(l>R){x*=R/l;y*=R/l}kn.style.transform=`translate(${x}px,${y}px)`;steer(x/R,y/R)};
  z.addEventListener('pointerdown',e=>{if(id!==null)return;e.preventDefault();id=e.pointerId;try{z.setPointerCapture(id)}catch(_){}const p=loc(e);ox=p.x;oy=p.y;base.style.left=ox+'px';base.style.top=(oy-z.offsetTop)+'px';base.classList.add('live');steer(0,0)});
  z.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});const end=e=>{if(e.pointerId!==id)return;id=null;kn.style.transform='';base.classList.remove('live');base.style.left=base.style.top='';steer(0,0)};['pointerup','pointercancel','lostpointercapture'].forEach(t=>z.addEventListener(t,end));
- click('#rv',()=>{FV.unturn();if(FV.sx||FV.sy)steer(FV.sx,FV.sy)});click('#to',timeout);click('#ts',trainSet);click('#tx',trainEnd);$$('#vw button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(FV.vm!==+b.dataset.v)setView(+b.dataset.v)}));aimPad();setView(fpWant,1);$('#ps').onclick=()=>{f.pause=!f.pause;hudPause()};hud(1)}
+ click('#rv',()=>{FV.unturn();if(FV.sx||FV.sy)steer(FV.sx,FV.sy)});click('#to',timeout);click('#ts',trainSet);click('#tx',trainEnd);$$('#vw button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(FV.vm!==+b.dataset.v)setView(+b.dataset.v)}));aimPad();click('#sl',setSlow);slowBtn();setView(fpWant,1);$('#ps').onclick=()=>{f.pause=!f.pause;hudPause()};hud(1)}
+let slo=1;try{slo=localStorage.getItem('rf_slow')==='0'?1:.7}catch(_){slo=.7}
+function slowBtn(){const b=$('#sl');if(!b)return;const on=slo<1;b.textContent=on?'느리게 켬':'느리게 끔';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+function setSlow(){slo=slo<1?1:.7;try{localStorage.setItem('rf_slow',slo<1?'1':'0')}catch(_){}slowBtn();toast(slo<1?'모든 움직임이 30% 느려져요. 공격 효과는 그대로예요':'원래 속도')}
 let fpWant=0;function setView(v,q){if(!FV)return;v=+v||0;fpWant=v;FV.setFP(v);steer(0,0);try{localStorage.setItem('rf_fp',''+v)}catch(e){}$$('.seg button').forEach(b=>{const on=+b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const z=$('#az');if(z)z.hidden=!v;if(!q)toast(v===2?'버드뷰: 화면 가운데를 밀면 시점이 돌고, 톡 누르면 부위를 골라요':v?'1인칭: 화면 가운데를 밀거나 눌러 레이저로 부위를 고르세요':'중계: 붉은 부위가 있으면 자동으로 노려요')}
 /* 화면 가운데: 밀면 레이저 이동, 톡 누르면 그 부위로 바로 이동. 마우스는 움직이기만 해도 됨 */
 const turnV=(x,y)=>{FV.turn(x,y);if(FV.sx||FV.sy)steer(FV.sx,FV.sy)};
@@ -1897,7 +1907,7 @@ function onEv(e){const m=FT.m;if(FT.tr){trainEv(e);return}switch(e.k){
 function frame(dt){const f=FT;f.t+=dt;
  if(f.phase==='intro'){FV.intro.t+=dt;const d=FV.intro;if(d.i===0&&d.t>2.4){FV.intro={i:1,t:0};ttl(1)}else if(d.i===1&&d.t>(f.x.boss?3.6:2.4)){beginFight()}}
  let sp=1;if(f.ov){f.ov.t-=dt;const b=$('#tot');if(b)b.style.width=clamp(f.ov.t/5*100,0,100)+'%';if(f.ov.t<=0)closeTO();sp=.12}
- if(f.pause)sp=0;FV.spd=sp;FV.step(sp?dt:dt*.0001,sp||1,f.phase==='fight'&&!f.pause);
+ if(f.pause)sp=0;FV.spd=sp;FV.step(sp?dt*slo:dt*.0001,sp||1,f.phase==='fight'&&!f.pause);
  if(f.phase==='wait'&&f.t>1.6){f.phase='corner';corner()}
  if(f.phase==='corner'&&f.cr){f.cr-=dt;const c=$('#crn');if(c)c.textContent=Math.ceil(Math.max(0,f.cr));if(f.cr<=0)leaveCorner(null)}
  if(f.phase==='end'){const L=$('#rpl');if(L&&L.hidden===!!FV.rp){L.hidden=!FV.rp;const w=f.m.res;if(FV.rp)L.firstChild.textContent=(w.how==='서브미션'?'서브미션':w.how)+' 다시보기'}}

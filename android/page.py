@@ -11,12 +11,12 @@ R('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.j
 i=s.index("<script>window.THREE||");j=s.index('</script>',s.index('<\\/script>',i))+9;s=s[:i]+s[j:]
 b='''
 /* 안드로이드 뒤로 가기 */
-window.__idle=()=>view==='garage'&&!$('.ov')&&($('#bN')||$('#bC'))?1:0;
+window.__idle=()=>view==='garage'&&!$('.ov')&&$('#home')?1:0;
 window.__back=()=>{const o=$$('.ov').pop();if(o){if(o.id==='res'||o.id==='cor'||o.id==='tov')return 1;const x=o.querySelector('[data-x]');if(x)x.click();else o.remove();return 1}
  if(view==='fight'&&FT){if(FT.tr){trainEnd();return 1}if(!FT.pause){const p=$('#ps');if(p&&FT.phase==='fight'){p.click();return 1}}return 0}
- const b=$('#bb');if(b&&b.offsetParent){b.click();return 1}if($('.tabs')&&S?.me){title();return 1}return 0};
+ if($('#home'))return 0;const b=$('#bb');if(b&&b.offsetParent){b.click();return 1}if($('.tabs')&&S?.me){title();return 1}return 0};
 '''
 k=s.rindex('}</script>');s=s[:k]+b+s[k:]
-v=open(d+'version.txt').read().strip();R('</style></head>','.in h1::after{content:"v'+v+'";font:400 13px "Gothic A1",sans-serif;color:var(--mut);margin-left:8px;letter-spacing:0}</style></head>')
+v=open(d+'version.txt').read().strip();R('</style></head>','.in h1::after,#home .hd .f::after{content:"v'+v+'";font:400 13px "Gothic A1",sans-serif;color:var(--mut);margin-left:8px;letter-spacing:0}</style></head>')
 assert 'src="http' not in s and 'href="http' not in s
 open(d+'assets/index.html','w',encoding='utf8').write(s);print(len(s)//1024,'KB')

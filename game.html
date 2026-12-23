@@ -124,7 +124,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 4px;b
 /* 타임아웃: 오른쪽 단추 자리에만 뜸 */
 #tov{background:none;pointer-events:none;align-items:flex-end;justify-content:flex-end}#tov .bx{pointer-events:auto;width:calc(236px*var(--u) + var(--sr));padding:8px calc(10px + var(--sr)) calc(8px + var(--sb)) 10px;gap:5px;border-radius:12px 0 0 0;max-height:calc(100% - 66px)}#tov h2{font-size:17px!important}#tov .c2{grid-template-columns:1fr;gap:5px}#tov .ch{padding:4px 10px}#tov .ch small{display:none}
 @media (prefers-reduced-motion:reduce){.cells .wk1,#pad .rdy{animation:none}}
-.in h1::after{content:"v7";font:400 13px "Gothic A1",sans-serif;color:var(--mut);margin-left:8px;letter-spacing:0}</style></head><body>
+.in h1::after{content:"v8";font:400 13px "Gothic A1",sans-serif;color:var(--mut);margin-left:8px;letter-spacing:0}</style></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="ui"><div class="scr" id="title"><div class="in"><h1>RoboUFC</h1><p>로봇을 골라 100위부터 챔피언까지. 정비소를 여는 중이에요.</p></div></div></div><div id="toast" hidden role="status"></div></div>
 <script>/**
  * @license
@@ -172,7 +172,7 @@ const ROBOTS=[
  {k:'sona',mine:1,nh:1,mv:0.88,n:'소나',h:1.6,kg:68,mod:{sn:1,fr:1,ai:-1,ar:-1},style:'변칙형, 머리 파손 없음',sh:'머리 대신 회전 감지기 돔, 가슴에 접시 안테나',col:["#dfe6e2", "#17756a", "#5cffc6"],pref:'counter',tune:[0.213,0.251,0.149,0.157]},
  {k:'chee',mine:1,mv:1.24,n:'치타',h:1.78,kg:54,mod:{lg:2,sn:1,fr:-2,cl:-1},style:'킥 전문',sh:'점무늬 외피, 뾰족한 귀, 용수철 종아리와 꼬리',col:["#e6a13a", "#2c1d12", "#8dff6a"],pref:'out',tune:[-0.036,-0.012,-0.017,-0.017]},
  {k:'knig',mine:1,mv:.84,n:'기사',h:1.58,kg:84,mod:{bt:2,tq:1,cl:-2,sn:-1},style:'압박형 펀처',sh:'십자 투구와 깃털 장식, 겹어깨 갑옷, 왼팔 방패',col:["#b9c2ca", "#2a4596", "#ff6a3a"],pref:'press',tune:[-0.022,-0.043,-0.034,-0.04]},
- {k:'pist',mine:1,mv:1.05,n:'피스톤',h:1.80,kg:68,mod:{tq:1,jt:1,bt:-1,cl:-1},style:'유압 타격',sh:'겉장갑 없이 드러난 금속 뼈대, 유압 실린더 마흔 개, 열린 흉곽 속 동력로',col:["#a7afb5", "#3a4148", "#ffa02e"],pref:'press',tune:[-0.091,-0.075,-0.065,-0.054]}];
+ {k:'pist',mine:1,mv:1.05,n:'피스톤',h:1.80,kg:68,mod:{tq:1,jt:1,bt:-1,cl:-1},style:'유압 타격',sh:'움푹한 눈의 금속 두개골, 드러난 뼈대와 유압 실린더, 열린 흉곽 속 동력로',col:["#a7afb5", "#3a4148", "#ffa02e"],pref:'press',tune:[-0.091,-0.075,-0.065,-0.054]}];
 const MYR=ROBOTS.filter(r=>r.mine),MIG={"volt": "opti", "colo": "atls", "spark": "jett", "long": "falc", "velv": "luna", "pris": "musa", "anvi": "dozr", "nohd": "sona", "mant": "chee", "boil": "knig"};
 /* 걸음 속도(m/s). 직접 조종할 때와 컴퓨터가 움직일 때 기본값이 다름 */
 const walkV=(R,lg,hum)=>(hum?1.15+.05*lg:.95+.035*lg)*R.mv;
@@ -1127,7 +1127,6 @@ class RobotMesh{
    /* 등뼈: 층층이 쌓인 마디와 양옆 돌기 */
    for(let i=0;i<5;i++){const y=-.012+i*.036;A('waist','main',rbox(.082-i%2*.006,.02,.072,.008),[0,y,-.012]);A('waist','steel',bx(.03,.013,.034),[0,y+.004,-.062],[-.35,0,0]);both(x=>A('waist','sub',bx(.026,.009,.026),[x*.05,y,-.012],[0,0,x*.25]))}
    both(x=>{rod('waist',[x*.092,-.035,.035],[x*.118,.17,.045],.0135);rod('waist',[x*.07,-.03,-.06],[x*.095,.165,-.07],.0105,.5);tube('waist','sub',.0042,[x*.04,-.03,.045],[x*.062,.06,.062],[x*.04,.16,.05])});
-   both(x=>A('head','main',rbox(.034,.020,.104,.008),[x*.040,hy+.088,-.012],[0,0,x*-.5]));
    /* 골반: 나비 모양 판과 고관절 */
    frame('pelvis','main',[[-.125,.062],[-.05,.04],[0,.052],[.05,.04],[.125,.062],[.135,.02],[.075,-.05],[.03,-.085],[-.03,-.085],[-.075,-.05],[-.135,.02]],[[-.07,.004,.018],[.07,.004,.018],[[-.017,.02],[.017,.02],[.011,-.05],[-.011,-.05]]],.022,[0,0,cd*.33],[-.08,0,0]);A('pelvis','glow',bx(.012,.05,.006),[0,-.014,cd*.33-.004]);frame('pelvis','sub',[[-.115,.05],[.115,.05],[.08,-.05],[-.08,-.05]],[[-.045,0,.022],[.045,0,.022]],.016,[0,0,-cd*.33],[.05,0,0]);both(x=>{A('pelvis','main',rbox(.022,.05,cd*.6,.009),[x*.118,.036,0],[0,0,x*-.25]);bolts('pelvis',[x*.105,.028,cd*.33+.014],.0001,1,'z',.006)});
    /* 흉곽: 열린 갈비뼈 안에 빛나는 동력로 */
@@ -1151,13 +1150,25 @@ class RobotMesh{
     rod(c,[0,-sh*.20,-l*.95],[0,-sh*.95,-l*.62],l*.34,.55);both(s=>rod(c,[s*l*.80,-sh*.27,0],[s*l*.52,-sh*.93,0],l*.22,s*x>0?.5:.64));A(c,'main',cyl(l*.74,l*.66,.026,28),[0,-sh*.93,0]);A(c,'glow',tor(l*.36,.003,24),[x*l*1.0,-sh*.24,0],[0,H,0]);
     /* 발가락과 발등 실린더 */
     const o='fo'+S;for(let i=0;i<4;i++){const X=(i-1.5)*.021;A(o,'main',bx(.017,.022,.046,.006),[X,-.052,.128],[.12,0,0]);cx(o,'steel',.010,.018,[X,-.046,.104],10);A(o,'sub',bx(.015,.017,.03,.005),[X,-.060,.158],[.22,0,0])}both(s=>rod(o,[s*.026,.012,.022],[s*.030,-.036,.094],.0075,.5))});
-   /* 머리: 세로 볏, 가로 한 줄 시야창, 새장 턱. 입과 이빨이 없는 기계 얼굴 */
-   this.headR=.105;A('head','dark',sph(.074,28),[0,hy+.012,-.012],[0,0,0],[.94,1.12,1.08]);
-   both(x=>{frame('head','main',[[-.088,.050],[-.052,.082],[.026,.086],[.078,.060],[.086,.022],[.03,.012],[.012,-.052],[-.05,-.056],[-.084,-.004]],[[-.038,.012,.021],[[-.03,.052],[.024,.055],[.042,.040],[-.036,.040]]],.013,[x*.070,hy,-.006],[0,-H,0]);cx('head','sub',.019,.022,[x*.074,hy+.012,-.044],24);cx('head','glow',.0075,.026,[x*.074,hy+.012,-.044],16);
-    rod('head',[x*.066,hy-.034,-.018],[x*.036,hy-.082,.066],.0085,.5);A('head','main',bx(.012,.052,.014),[x*.030,hy-.060,.076],[.22,0,x*.16]);tube('head','rub',.0055,[x*.05,hy-.03,-.07],[x*.062,hy-.09,-.066],[x*.05,-.01,-.05])});
-   for(let i=0;i<5;i++)A('head','sub',rbox(.030,.026,.046,.008),[0,hy+.112-Math.abs(i-1.6)**2*.010,.058-i*.040],[-.42+i*.30,0,0]);
-   A('head','gls',rbox(.128,.036,.034,.014),[0,hy+.026,.070]);A('head','glow',bx(.104,.0075,.008),[0,hy+.026,.086]);both(x=>{cz('head','steel',.0125,.010,[x*.034,hy+.026,.088],20);cz('head','glow',.0078,.013,[x*.034,hy+.026,.088],16)});A('head','main',rbox(.136,.014,.044,.006),[0,hy+.052,.068],[.22,0,0]);A('head','main',rbox(.110,.012,.036,.005),[0,hy+.000,.068],[-.18,0,0]);
-   for(let i=0;i<3;i++)A('head','dark',bx(.046-i*.007,.006,.012),[0,hy-.026-i*.016,.078]);A('head','main',rbox(.062,.018,.034,.007),[0,hy-.092,.066],[-.12,0,0]);both(x=>rod('neck',[x*.036,-.012,.026],[x*.030,.085,.030],.0085,.5))}
+   /* 머리: 공 모양을 눌러 빚은 금속 두개골. 눈구멍, 광대뼈, 드러난 이, 실린더로 움직이는 턱 */
+   this.headR=.108;{const g=new THREE.SphereGeometry(1,58,44);g.rotateY(H);const P=g.attributes.position,G=(d,s)=>Math.exp(-d*d/(2*s*s));
+    for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),X=Math.abs(x),f=z>0?Math.min(1,z*2.2):0,lo=Math.max(0,-y-.12);let k=1;
+     k-=f*.40*G(X-.40,.165)*G(y-.02+(X-.4)*-.12,.135);k+=f*.15*G(y-.24-(X-.4)*.22,.070)*G(X-.38,.27);k+=f*.12*G(X-.64,.13)*G(y+.27,.10);k-=f*.40*G(X,.075+Math.max(0,-y-.2)*.12)*G(y+.31,.095);k-=.10*G(X-.86,.17)*G(y-.02,.26)*(z>-.2?1:.3);k-=f*.13*G(X-.60,.14)*G(y+.62,.15);k+=f*.05*G(X,.30)*G(y+.60,.14);
+     P.setXYZ(i,x*k*(.081-lo*.030),y*k*(y>0?.098:.090),z*k*(z>0?.088-lo*.004:.104))}
+    g.computeVertexNormals();A('head','main',g,[0,hy+.022,-.006])}
+   both(x=>{A('head','dark',sph(.0205,18),[x*.0325,hy+.023,.044],[0,0,0],[1.15,.95,.7]);A('head','dark',tor(.0098,.0020,22),[x*.0320,hy+.022,.0575],[0,x*.14,0]);A('head','glow',sph(.0066,14),[x*.0320,hy+.022,.0570]);
+    /* 관자놀이 원판과 볼트, 이음선 */
+    cx('head','sub',.021,.016,[x*.070,hy+.022,-.022],26);A('head','steel',tor(.0165,.0024,24),[x*.0785,hy+.022,-.022],[0,H,0]);cx('head','dark',.0085,.020,[x*.070,hy+.022,-.022],16);bolts('head',[x*.0785,hy+.022,-.022],.0122,6,'x',.0021);
+    tube('head','dark',.0014,[x*.022,hy+.106,.040],[x*.050,hy+.092,.030],[x*.066,hy+.068,.008],[x*.070,hy+.050,-.016]);
+    /* 광대에서 턱으로 내려오는 받침과 실린더 */
+    A('head','main',rbox(.012,.052,.022,.005),[x*.056,hy-.040,-.004],[-.22,0,x*-.10]);cx('head','steel',.0085,.016,[x*.058,hy-.022,-.012],16);rod('head',[x*.060,hy-.012,.020],[x*.046,hy-.072,.034],.0062,.5);rod('head',[x*.046,hy-.018,-.050],[x*.050,hy-.066,-.012],.0055,.5);tube('head','rub',.0042,[x*.040,hy-.02,-.075],[x*.050,hy-.075,-.066],[x*.040,-.01,-.048])});
+   /* 이: 위아래 줄, 앞니가 넓고 뒤로 갈수록 좁음 */
+   for(const[y,h,R]of[[-.0445,.0150,.0415],[-.0605,.0135,.0395]]){A('head','dark',new THREE.CylinderGeometry(R*.93,R*.93,h*1.25,26,1,false,-1.45,2.9),[0,hy+y,.026],[0,0,0],[1,1,1.06]);for(let i=0;i<10;i++){const q=(i-4.5)*.262;A('head','main',rbox(.0088-Math.abs(i-4.5)*.0003,h*.96,.0065,.0026,1),[Math.sin(q)*R,hy+y,.026+Math.cos(q)*R*1.06],[0,q,0])}}
+   /* 아래턱: 말굽 모양 뼈대와 갈라진 턱끝 */
+   A('head','main',new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-.054,-.058,-.012],[-.049,-.074,.022],[-.030,-.081,.056],[0,-.085,.066],[.030,-.081,.056],[.049,-.074,.022],[.054,-.058,-.012]].map(p=>V3(p[0],hy+p[1],p[2]))),30,.0125,10));both(x=>A('head','main',rbox(.024,.026,.020,.008),[x*.0135,hy-.088,.067],[-.14,x*.2,0]));A('head','dark',bx(.0035,.020,.012),[0,hy-.086,.071]);
+   /* 피스톤만의 볏: 정수리를 따라 놓인 냉각 마디 */
+   for(let i=0;i<6;i++){const q=.42-i*.36;A('head','sub',rbox(.017,.012,.028,.004),[0,hy+.022+Math.cos(q)*.0985,-.006+Math.sin(q)*(q>0?.088:.104)],[q,0,0])}
+   both(x=>rod('neck',[x*.036,-.012,.026],[x*.030,.085,.030],.0085,.5))}
   /* 센서와 두뇌 등급 표시 */
   if(!this.nohead){if(sn>0)both(x=>A('head','dark',cyl(.008,.009,.035,10),[x*.07,hy+.1,-.055]));if(sn>1)both(x=>A('head','glow',sph(.008,10),[x*.07,hy+.122,-.055]));if(ai>1)A('head','glow',bx(.036,.005,.008),[0,hy+.04,-.115])}
  }

@@ -6,10 +6,11 @@ import android.view.*;
 import android.webkit.*;
 import android.widget.Toast;
 import java.io.*;
-/** 앱 안에 든 게임 파일 하나를 전체 화면 웹뷰로 띄움. 인터넷은 깃허브에서 새 버전을 받을 때만 씀. */
+/** 앱 안에 든 게임 파일 하나를 전체 화면 웹뷰로 띄움. 인터넷은 깃허브에서 새 버전을 받을 때만 씀. 마이크 소리는 폰 안에서만 쓰고 보내지 않음. */
 public class Main extends Activity {
   static final String HOST = "appassets.androidplatform.net", URL = "https://" + HOST + "/index.html";
-  WebView web; long lastBack, lastCheck = -1; boolean fell, busy; Updater up;
+  static final String MIC = "android.permission.RECORD_AUDIO";
+  PermissionRequest ask; WebView web; long lastBack, lastCheck = -1; boolean fell, busy; Updater up;
   InputStream game() throws IOException { InputStream i = up.open(); return i != null ? i : getAssets().open("index.html"); }
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -54,7 +55,19 @@ public class Main extends Activity {
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
     s.setTextZoom(100); s.setUseWideViewPort(true); s.setSupportZoom(false);
     s.setAllowFileAccess(false); s.setAllowContentAccess(false);
-    web.setWebChromeClient(new WebChromeClient());
+    web.setWebChromeClient(new WebChromeClient() {
+      /* 말로 조종하기: 앱 안의 게임이 마이크를 달라고 할 때만, 사용자에게 한 번 물어봄 */
+      @Override public void onPermissionRequest(final PermissionRequest q) {
+        runOnUiThread(new Runnable() { @Override public void run() {
+          boolean mic = false; for (String s : q.getResources()) if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(s)) mic = true;
+          if (!mic || !HOST.equals(q.getOrigin().getHost())) { q.deny(); return; }
+          if (checkSelfPermission(MIC) == android.content.pm.PackageManager.PERMISSION_GRANTED) { q.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); return; }
+          if (ask != null) ask.deny();
+          ask = q; requestPermissions(new String[]{MIC}, 7);
+        } });
+      }
+      @Override public void onPermissionRequestCanceled(PermissionRequest q) { if (ask == q) ask = null; }
+    });
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
         if (HOST.equals(r.getUrl().getHost()) && "/index.html".equals(r.getUrl().getPath())) try {
@@ -83,6 +96,10 @@ public class Main extends Activity {
       public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { if (v == web) { v.destroy(); make(); } return true; }
     });
     setContentView(web); full(); web.loadUrl(URL);
+  }
+  @Override public void onRequestPermissionsResult(int c, String[] p, int[] g) {
+    PermissionRequest q = ask; ask = null; if (c != 7 || q == null) return;
+    if (g.length > 0 && g[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) q.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else q.deny();
   }
   void full() {
     getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION

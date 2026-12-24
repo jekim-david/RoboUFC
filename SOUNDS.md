@@ -32,3 +32,7 @@ Files taken from the `zuujis-cc0/opengameart-music` mirrors on GitHub.
 # Commentary voice
 
 112 Korean lines written for this game, spoken by synthetic voices generated offline with Supertonic 3 (Supertone Inc., code MIT, model under its own OpenRAIL-M licence) through sherpa-onnx.
+
+# Voice control
+
+The small word recognizer in the game was trained from scratch for it. Training material: synthetic Korean voices (Supertonic 3 and eSpeak NG), the game's own sounds as background noise, and the Korean part of [FLEURS](https://huggingface.co/datasets/google/fleurs) (Google, CC BY 4.0) for everyday speech. None of those recordings are included. Microphone sound is processed on the device and is never stored or sent.

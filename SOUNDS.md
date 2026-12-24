@@ -28,3 +28,7 @@ Four tracks from OpenGameArt, listed there under CC0. Each is cut to a loop of 2
 | [Trance Boss Battle](https://opengameart.org/content/trance-boss-battle) | MintoDog | fights |
 
 Files taken from the `zuujis-cc0/opengameart-music` mirrors on GitHub.
+
+# Commentary voice
+
+112 Korean lines written for this game, spoken by synthetic voices generated offline with Supertonic 3 (Supertone Inc., code MIT, model under its own OpenRAIL-M licence) through sherpa-onnx.

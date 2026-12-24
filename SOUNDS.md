@@ -15,3 +15,16 @@ The game mixes these recordings into one file. The two collections used as sourc
 | Warfork (CC0 sounds) | electric arcs |
 
 Sources: `Boyquotes/kenney-impact-sounds-for-godot`, `Robj1925/free-sfx-library` on GitHub.
+
+# Music
+
+Four tracks from OpenGameArt, listed there under CC0. Each is cut to a loop of 26 to 32 seconds with the low end reduced.
+
+| Track | Author | Used for |
+| --- | --- | --- |
+| [Mecha Collection](https://opengameart.org/content/mecha-collection) | Jonathan So | menus |
+| [Heavy Battle 2](https://opengameart.org/content/heavy-battle-2) | MintoDog | fights |
+| [Urban Battle](https://opengameart.org/content/urban-battle) | MintoDog | fights |
+| [Trance Boss Battle](https://opengameart.org/content/trance-boss-battle) | MintoDog | fights |
+
+Files taken from the `zuujis-cc0/opengameart-music` mirrors on GitHub.

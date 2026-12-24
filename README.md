@@ -5,6 +5,7 @@
 - `web/index.html`: 게임 원본. 고칠 때는 이 파일만 고칩니다.
 - `game.html`, `latest.txt`: 앱이 받아 가는 파일. 직접 고치지 않습니다.
 - `android/`: 앱 프로젝트
+- `docs/pc/GUIDE.md`: PC판을 새로 만들 때 읽는 지침서. 규칙 코드와 검사가 함께 있음
 
 ## 새 버전 내보내기
 

@@ -166,7 +166,16 @@ dl.sp2{grid-template-columns:36px minmax(0,1fr);gap:0 8px;margin:0;font-size:13p
 #zv .nav{top:50%;transform:translateY(-50%)}#zl{left:calc(12px + var(--sl))}#zr{right:calc(12px + var(--sr))}
 #zv .bar{position:absolute;left:calc(12px + var(--sl));right:calc(12px + var(--sr));bottom:calc(10px + var(--sb));display:flex;justify-content:center;gap:6px}#zv .bar button{position:static;font-size:14px}#zv .bar button.on{background:var(--me);color:#06222a}#zv .bar i{flex:1}#zp{min-width:52px;text-align:center;align-self:center;font-weight:700}
 #zv .tip{position:absolute;left:0;right:0;top:calc(16px + var(--st));text-align:center;font-size:13px;color:var(--mut);text-shadow:0 1px 3px #000;transition:opacity .4s}
-.in h1::after,#home .hd .f::after{content:"v18";font:400 13px "Gothic A1",sans-serif;color:var(--mut);margin-left:8px;letter-spacing:0}</style></head><body>
+
+/* 크게 보기 부품표, 강화 줄 */
+#zv.pk #zr,#zv.pk #zx{right:calc(var(--pw2) + 10px)}#zv.pk .bar{right:calc(var(--pw2) + 8px);left:calc(8px + var(--sl));gap:4px}#zv.pk .bar button{padding:4px;min-width:46px;font-size:13px}#zv.pk #zp,#zv.pk .tip{display:none}
+#zk{position:absolute;right:0;top:0;bottom:0;width:var(--pw2);box-sizing:border-box;pointer-events:auto;background:var(--bg);display:flex;flex-direction:column;padding-right:var(--sr);animation:zk .22s}@keyframes zk{from{transform:translateX(24px);opacity:0}}
+#zv #zk button{position:static;background:var(--pan2)}#zk .zh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(6px + var(--st)) 8px 4px 12px}#zk h2{font-size:19px;min-width:0;flex:1;line-height:1.1}#zks .bdg{padding:1px 6px;letter-spacing:-.04em}
+.zc{display:flex;gap:5px;padding:0 10px 6px 12px}#zv #zk .zc button{flex:1;min-width:0;min-height:44px;padding:4px 2px;font-size:13px;letter-spacing:-.03em}#zv #zk .zc .on{background:var(--me);color:#06222a}
+#zks{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 10px 10px 12px}#zv #zk .tc button{background:var(--pan);min-width:0;padding:5px 2px 7px}#zks .hr{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px}#zks #p3b{min-height:120px}
+.upb{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--pan);border-top:2px solid var(--go);padding:7px 10px;line-height:1.3}.upb>span{min-width:0}.upb button,#zv #zk .upb button{flex:none;min-width:88px;min-height:46px;padding:4px 8px;background:var(--go);color:var(--goi);font-weight:700;line-height:1.15}#zk .upb{padding-bottom:calc(7px + var(--sb))}.upb button:disabled{opacity:.42}
+.dd .upb{position:sticky;bottom:calc(-14px - var(--sb));margin:4px -6px 0;border-radius:10px 10px 0 0;z-index:2}
+.in h1::after,#home .hd .f::after{content:"v19";font:400 13px "Gothic A1",sans-serif;color:var(--mut);margin-left:8px;letter-spacing:0}</style></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="ui"><div class="scr" id="title"><div class="in"><h1>RoboUFC</h1><p>Loading garage…</p></div></div></div><div id="toast" hidden role="status"></div></div>
 <script>/**
  * @license
@@ -2208,26 +2217,28 @@ const RN=()=>{const r=Career.rank(S);return r===101?'Unranked':r===1?'Champion':
 const mySpec=()=>({...S.me,g:{...S.me.g},name:S.me.name,deco:0});
 /* ===== 3D 무대 ===== */
 /* 로봇 확대: gz 배율, gy 위아래 위치 */
-let gz=1,gy=0,zv=null,zMan=0,cz=1,cy0=0;
-const setZ=z=>{gz=clamp(z,1,4.2);const r=1.02*(1-1/gz);gy=clamp(gy,-r,r);zUI()},zReset=()=>{gz=1;gy=0;zUI()},zTouch=()=>{zMan=1;$('#zt')?.style.setProperty('opacity',0)},zUI=()=>{const e=$('#zp');if(e)e.textContent=Math.round(gz*100)+'%'};
+let gz=1,gy=0,gx=0,zv=null,zMan=0,cz=1,cy0=0,cx0=0,zD=4.05;const ZMAX=8.4,DOL=2.6,PW=()=>zv?.k?Math.round(clamp(W0*.45,256,400)):0;let W0=0;
+/* 가장 가까운 거리까지 다가간 뒤에는 망원으로 더 확대 */
+const perPx=()=>2*Math.tan(15*Math.PI/180)*zD/gz/H3,baseY=z=>gmode==='hq'?1.2-.22*(1-1/z):gmode==='zoom'?.91:.98;
+const setZ=z=>{gz=clamp(z,1,ZMAX);const r=1.1*(1-1/gz),q=.8*(1-1/gz);gy=clamp(gy,-r,r);gx=clamp(gx,-q,q);zUI()},zReset=()=>{gz=1;gy=gx=0;zUI()},zTouch=()=>{zMan=1;$('#zt')?.style.setProperty('opacity',0)},zUI=()=>{const e=$('#zp');if(e)e.textContent=Math.round(gz*100)+'%'};
 const ANG=[['Front',0],['Side',Math.PI/2],['Back',Math.PI]],zSel=()=>{if(zv)$$('#zv [data-g]').forEach(b=>b.classList.toggle('on',Math.cos(ry-ANG[b.dataset.g][1])>.985))};
 /* nav: {name(), sub(), go(±1)} */
 function openZ(nav){if(zv)return;zv={nav,m:gmode};zMan=0;zReset();const U=$('#ui');U.classList.add('zv');const e=document.createElement('div');e.id='zv';const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
- e.innerHTML=`<div class="t"><div class="f" id="zn"></div><div class="sm" id="zs"></div></div><button id="zx" aria-label="Close">${ic('M5 5L19 19M19 5L5 19')}</button><button class="nav" id="zl" aria-label="Previous">◀</button><button class="nav" id="zr" aria-label="Next">▶</button><div class="tip" id="zt">Drag to turn · Pinch to zoom</div><div class="bar">${ANG.map((a,i)=>`<button data-g="${i}">${a[0]}</button>`).join('')}<i></i><button id="zo" aria-label="Zoom out">${ic('M5 12H19')}</button><span id="zp" class="num">100%</span><button id="zi" aria-label="Zoom in">${ic('M5 12H19M12 5V19')}</button></div>`;
+ e.innerHTML=`<div class="t"><div class="f" id="zn"></div><div class="sm" id="zs"></div></div><button id="zx" aria-label="Close">${ic('M5 5L19 19M19 5L5 19')}</button><button class="nav" id="zl" aria-label="Previous">◀</button><button class="nav" id="zr" aria-label="Next">▶</button><div class="tip" id="zt">Drag to turn · Pinch to zoom · Tap a part</div><div class="bar">${ANG.map((a,i)=>`<button data-g="${i}">${a[0]}</button>`).join('')}<i></i><button id="zo" aria-label="Zoom out">${ic('M5 12H19')}</button><span id="zp" class="num">100%</span><button id="zi" aria-label="Zoom in">${ic('M5 12H19M12 5V19')}</button></div>`;
  U.append(e);const nm=()=>{$('#zn').textContent=nav.name();$('#zs').textContent=nav.sub()};nm();mode('zoom');hlSet2(0);
- click('#zx',closeZ);const go=d=>{nav.go(d);nm();hlSet2(0);zUI()};if(!nav.go){$('#zl').remove();$('#zr').remove()}click('#zl',()=>go(-1));click('#zr',()=>go(1));click('#zo',()=>{zTouch();setZ(gz/1.35)});click('#zi',()=>{zTouch();setZ(gz*1.35)});
- $$('#zv [data-g]').forEach(b=>b.onclick=()=>{SND.ui();zTouch();zv.to=ANG[b.dataset.g][1]})}
-function closeZ(){if(!zv)return;const m=zv.m,n=zv.nav;zv=null;$('#zv')?.remove();$('#ui').classList.remove('zv');zReset();mode(m);n.end?.()}
+ click('#zx',closeZ);const go=d=>{nav.go(d);nm();hlSet2(0);zUI();if(zv.k)drawZ()};if(!nav.go){$('#zl').remove();$('#zr').remove()}click('#zl',()=>go(-1));click('#zr',()=>go(1));click('#zo',()=>{zTouch();setZ(gz/1.45)});click('#zi',()=>{zTouch();setZ(gz*1.45)});
+ $$('#zv [data-g]').forEach(b=>b.onclick=()=>{SND.ui();zTouch();gx=0;zv.to=ANG[b.dataset.g][1]})}
+function closeZ(){if(!zv)return;const m=zv.m,n=zv.nav;zv=null;$('#zv')?.remove();$('#zk')?.remove();hlSet2();$('#ui').classList.remove('zv');zReset();mode(m);n.end?.()}
 /* 크게 볼 때는 형광 위치 표시를 끔 */
 const hlSet2=()=>{if(hlG.length)hlSet([])};
 let AR,GR,view='garage',rig=null,ry=.5,drag=null,FV=null,gcam,last=0,slowN=0,ema=16,lock=null,gmode='full';
 function boot(){
  initGL($('#gl'));GR=mkGarage();AR=mkArena();gcam=new THREE.PerspectiveCamera(30,1,.1,40);let q=2;try{const v=localStorage.getItem('rf_q');if(v!==null)q=+v;if(localStorage.getItem('rf_mute')==='1')SND.on=false}catch(e){}
  if(window.__Q!=null){q=window.__Q;lock=1}setQ(q,[GR.S,AR.S]);fit();SND.bake();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));
- const c=$('#gl');{const P=new Map();let d0=0,z0=1,m0=0,g0=0,mv=0,lt=0,ly=0;const re=()=>{const a=[...P.values()];if(a.length>1){drag=null;d0=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;z0=gz}else if(a.length){drag={x:a[0].x,y:a[0].y,r:ry,g:gy};d0=0}else{drag=null;d0=0}};
+ const c=$('#gl');{const P=new Map();let d0=0,z0=1,m0=0,mv=0,lt=0,ly=0,tm=0;const re=()=>{const a=[...P.values()];if(a.length>1){drag=null;d0=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;z0=gz;m0={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}}else if(a.length){drag={x:a[0].x,y:a[0].y,r:ry,g:gy};d0=0}else{drag=null;d0=0}};
   c.addEventListener('pointerdown',e=>{if(view!=='garage')return;P.set(e.pointerId,loc(e));mv=P.size>1?99:0;zTouch();re()});
-  addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||view!=='garage')return;const p=loc(e),o=P.get(e.pointerId);mv+=Math.hypot(p.x-o.x,p.y-o.y);P.set(e.pointerId,p);const a=[...P.values()];if(d0&&a.length>1)setZ(z0*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/d0);else if(drag){ry=drag.r+(p.x-drag.x)*.011/Math.sqrt(gz);if(gz>1.02){gy=drag.g+(p.y-drag.y)*2.3/gz/H3;setZ(gz)}}zSel()});
-  ['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{if(!P.delete(e.pointerId))return;re();if(t==='pointerup'&&!P.size&&mv<8){const n=performance.now(),y=loc(e).y;if(n-lt<330&&Math.abs(y-ly)<40){if(gz>1.3)zReset();else{gy=(.5-y/H3)*2.2;setZ(2.4)}lt=0}else{lt=n;ly=y}}}));
+  addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||view!=='garage')return;const p=loc(e),o=P.get(e.pointerId);mv+=Math.hypot(p.x-o.x,p.y-o.y);P.set(e.pointerId,p);const a=[...P.values()];if(d0&&a.length>1){const m={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},u=m.x-W3/2,v=m.y-H3/2,p0=perPx();gx-=(m.x-m0.x)*p0;gy+=(m.y-m0.y)*p0;m0=m;gz=clamp(z0*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/d0,1,ZMAX);const k=p0-perPx();gx+=u*k;gy-=v*k;setZ(gz)}else if(drag){ry=drag.r+(p.x-drag.x)*.011/Math.sqrt(gz);if(gz>1.02){gy=drag.g+(p.y-drag.y)*perPx();setZ(gz)}}zSel()});
+  ['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{if(!P.delete(e.pointerId))return;re();if(t==='pointerup'&&!P.size&&mv<8){const n=performance.now(),q=loc(e),y=q.y;clearTimeout(tm);if(n-lt<300&&Math.abs(y-ly)<40){lt=0;if(gz>1.3)zReset();else{const p0=perPx();gx=(q.x-W3/2)*p0;gy=-(y-H3/2)*p0;setZ(3)}}else{lt=n;ly=y;tm=setTimeout(()=>tapPart(q),240)}}}));
   c.addEventListener('wheel',e=>{if(view!=='garage')return;e.preventDefault();zTouch();setZ(gz*Math.exp(-e.deltaY*.0015))},{passive:false})}
  addEventListener('pointerdown',()=>SND.init(),true);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(view==='fight'&&FT)FT.pause=true,hudPause();SND.ac?.suspend()}else SND.ac?.resume()});
  c.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('화면을 다시 준비하고 있어요. 멈추면 새로고침해 주세요')});
@@ -2236,13 +2247,13 @@ function boot(){
 let rot=false;const loc=e=>rot?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX-$('#app').offsetLeft,y:e.clientY-$('#app').offsetTop};
 function fit(){const a=$('#app'),iw=innerWidth,ih=innerHeight,touch=matchMedia('(pointer:coarse)').matches;const typing=/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName);if(typing&&touch&&W3)return;rot=ih>iw&&touch;const w=rot?ih:iw,h=rot?iw:Math.min(ih,Math.max(320,Math.round(iw*.66)));
  a.className=rot?'rot':'';a.style.width=w+'px';a.style.height=h+'px';a.style.top=rot?'0':Math.round((ih-h)/2)+'px';a.style.transform=rot?`translate(${iw}px,0) rotate(90deg)`:'';a.style.setProperty('--u',Math.min(1.25,h/390));
- const cw=Math.round(gmode==='full'||gmode==='zoom'?w:w*.42),gh=gmode==='hq'?h-72:h;$('#gl').style.width=cw+'px';$('#gl').style.height=gh+'px';sizeGL(cw,gh);if(FV){FV.cam.aspect=cw/h;if(FV.intro||FV.rest||FT?.phase==='done'||FT?.clean)FV.cam.clearViewOffset();else FV.cam.setViewOffset(cw,h,0,Math.round(h*.02),cw,h);FV.cam.updateProjectionMatrix()}gcam.aspect=cw/gh;gcam.updateProjectionMatrix()}
+ W0=w;const cw=Math.round(gmode==='zoom'?w-PW():gmode==='full'?w:w*.42),gh=gmode==='hq'?h-72:h;$('#gl').style.width=cw+'px';$('#gl').style.height=gh+'px';sizeGL(cw,gh);if(FV){FV.cam.aspect=cw/h;if(FV.intro||FV.rest||FT?.phase==='done'||FT?.clean)FV.cam.clearViewOffset();else FV.cam.setViewOffset(cw,h,0,Math.round(h*.02),cw,h);FV.cam.updateProjectionMatrix()}gcam.aspect=cw/gh;gcam.updateProjectionMatrix()}
 const mode=m=>{gmode=m;fit()};
 function showRobot(sp,col){if(rig){GR.S.remove(rig.m.root);rig.m.dispose()}rig=new Rig({...sp,col:col||sp.col},0,0);GR.S.add(rig.m.root);for(let i=0;i<12;i++)rig.update(.05,IDLE);if(dS.length&&hlK.length){rigT0=rig;hlSet(hlK)}}
 const IDLE=PO({p:[0,.875,0],pit:.02,yaw:0,cp:.02,L:[.12,.86,-.33],R:[.12,.86,.33]});
 function loop(t){requestAnimationFrame(loop);const raw=Math.min(100,t-last);last=t;const dt=Math.min(.05,raw/1000);if(document.hidden)return;
  if(view==='fight'&&FV){FT.frame(dt);draw3(AR.S,FV.cam)}
- else if(rig){hlTick(dt);pTick(dt);if(zv?.to!=null){const d=Math.atan2(Math.sin(zv.to-ry),Math.cos(zv.to-ry));ry+=d*Math.min(1,dt*9);if(Math.abs(d)<.01||drag)zv.to=null;zSel()}else if(!drag&&!(zv&&zMan)&&gz<1.05)ry+=dt*(hlG.length?.45:.22);rig.a=Math.PI/2-ry;rig.pf=[null,null];rig.update(dt,IDLE);rig.m.root.position.y=.1;const asp=gcam.aspect,F=gmode==='full',Q=gmode==='hq',Z=gmode==='zoom',D=Math.max(Q?4.75:Z?4.05:4.1,2.5/asp);cz+=(gz-cz)*Math.min(1,dt*14);cy0+=(gy-cy0)*Math.min(1,dt*14);const X=F?-.85:0,y=(Q?1.2:Z?.91:.98)+cy0-(Q?.22*(1-1/cz):0);gcam.position.set(X,y+.17/cz,D/cz);gcam.lookAt(X,y,0);draw3(GR.S,gcam)}
+ else if(rig){hlTick(dt);pTick(dt);if(zv?.to!=null){const d=Math.atan2(Math.sin(zv.to-ry),Math.cos(zv.to-ry));ry+=d*Math.min(1,dt*9);if(Math.abs(d)<.01||drag)zv.to=null;zSel()}else if(!drag&&!(zv&&zMan)&&gz<1.05)ry+=dt*(hlG.length?.45:.22);rig.a=Math.PI/2-ry;rig.pf=[null,null];rig.update(dt,IDLE);rig.m.root.position.y=.1;const asp=gcam.aspect,F=gmode==='full',Q=gmode==='hq',Z=gmode==='zoom',D=Math.max(Q?4.75:Z?4.05:4.1,2.5/asp);cz+=(gz-cz)*Math.min(1,dt*14);cy0+=(gy-cy0)*Math.min(1,dt*14);cx0+=(gx-cx0)*Math.min(1,dt*14);zD=D;const X=F?-.85:cx0,y=baseY(cz)+cy0,dz=Math.min(cz,DOL);gcam.zoom=cz/dz;gcam.updateProjectionMatrix();gcam.position.set(X,y+.17/cz,D/dz);gcam.lookAt(X,y,0);if(zv?.hl>0&&(zv.hl-=dt)<=0)hlSet2();draw3(GR.S,gcam)}
  /* 느리면 화질을 자동으로 낮춤 */
  if(!lock){ema+=(raw-ema)*.04;if(ema>36)slowN++;else slowN=Math.max(0,slowN-1);if(slowN>75&&QL>0){slowN=0;ema=20;setQ(QL-1,[GR.S,AR.S]);toast('부드럽게 움직이도록 그림자와 효과를 줄였어요')}}}
 /* ===== 공통 조각 ===== */
@@ -2360,10 +2371,35 @@ function thumb(k,t){const id=k+t;if(pThumb[id])return pThumb[id];if(!pInit())ret
 /* 보이는 자리에 작은 그림을 하나씩 채움 */
 function fillThumbs(){const L=[...document.querySelectorAll('canvas[data-th]')].filter(c=>{const s=pThumb[c.dataset.th.replace(',','')];if(s){c.width=176;c.height=132;c.getContext('2d').drawImage(s,0,0)}return !s});const go=()=>{const c=L.shift();if(!c)return;if(c.isConnected){const[k,t]=c.dataset.th.split(','),s=thumb(k,+t);if(s){c.width=176;c.height=132;c.getContext('2d').drawImage(s,0,0)}}setTimeout(go,8)};go()}
 const th=(k,t)=>`<canvas class="th" data-th="${k},${t}" aria-hidden="true"></canvas>`;
-function heroSet(k,t){const b=$('#p3b');if(pNow){pFree(pNow.o);pNow=null}if(!b)return;if(!pInit()){b.innerHTML='<p class="sm mut">3D not supported</p>';return}b.append(PR.domElement);if(heroK!==k){heroK=k;pRy=k==='ar'||k==='lg'?-.1:.2}pNow={k,o:pModel(k,t)};pSkip=0;pTick(0)}
-function pTick(dt){if(!pNow)return;const b=$('#p3b');if(!b||!b.contains(PR.domElement)){pFree(pNow.o);pNow=null;return}if(!pDrag)pRy+=dt*.7;if(pSkip++%2)return;PR.setPixelRatio(Math.min(2,devicePixelRatio||1));pDraw(pNow.k,pNow.o,pRy,b.clientWidth,b.clientHeight)}
+function heroSet(k,t){const b=$('#zk #p3b')||$('#p3b');if(pNow){pFree(pNow.o);pNow=null}if(!b)return;if(!pInit()){b.innerHTML='<p class="sm mut">3D not supported</p>';return}b.append(PR.domElement);if(heroK!==k){heroK=k;pRy=k==='ar'||k==='lg'?-.1:.2}pNow={k,o:pModel(k,t)};pSkip=0;pTick(0)}
+function pTick(dt){if(!pNow)return;const b=$('#zk #p3b')||$('#p3b');if(!b||!b.contains(PR.domElement)){pFree(pNow.o);pNow=null;return}if(!pDrag)pRy+=dt*.7;if(pSkip++%2)return;PR.setPixelRatio(Math.min(2,devicePixelRatio||1));pDraw(pNow.k,pNow.o,pRy,b.clientWidth,b.clientHeight)}
 /* ===== 로봇 위 장착 위치 형광 표시 ===== */
 const LOC={tq:'Shoulders, elbows, hips, knees',sp:'Joint output shafts',jt:'All joints',bt:'Lower torso',cl:'Back plate',fr:'Full skeleton',ar:'Both arms',lg:'Both legs',ai:'Inside head',sn:'Eyes, pelvis'};
+/* 화면에서 누른 자리의 뼈대와 위치로 그 자리의 부품을 찾음 (첫 번째가 대표 부품) */
+function partsAt(n,p,w){const B=rig.m.B,b=n.slice(0,2),nh=rig.headless||!rig.m.bones.head,R=rig.m.headR||.1,x=Math.abs(p.x),q=new THREE.Vector3(),jn=[['ua',B.arm,'ar'],['fa',B.arm,'ar'],['th',B.leg,'lg'],['sh',B.leg,'lg']].find(j=>b===j[0]||j[0]==='fa'&&b==='ua'||j[0]==='sh'&&b==='th'?(q.setFromMatrixPosition(rig.m.bones[j[0]+n[2]].matrixWorld),Math.hypot(q.x-w.x,q.y-w.y)<j[1]*rig.m.s*1.35):0);if(jn)return[...(x>jn[1]*.95?['sp','tq']:['tq','sp']),'jt',jn[2]];const lim=(a,l,M)=>[M,'fr'];
+ if(n==='head')return p.z>R*.45&&Math.abs(p.y-.125)<R*.55?['sn','ai']:['ai','sn'];if(n==='neck')return['jt','fr'];if(n==='waist')return['jt','fr','bt'];
+ if(n==='pelvis')return p.z>.02&&x<.06?['sn','fr']:x>B.hw*.8?['tq','sp','jt']:['fr','jt','sn'];
+ if(b==='ua')return lim(B.arm,B.ua,'ar',B.arm);if(b==='fa')return -p.y>B.fa-B.arm*.5?['jt','ar']:lim(B.arm,9,'ar',0);if(b==='ha')return['ar','jt'];
+ if(b==='th')return lim(B.leg,B.th,'lg',B.leg);if(b==='sh')return -p.y>B.sh-B.leg*.5?['jt','lg']:lim(B.leg,9,'lg',0);if(b==='fo')return['lg','jt'];
+ if(nh&&p.y>B.ch*.6&&p.z>0&&x<.1)return['sn','ai','fr'];if(x>B.sw*.82&&p.y>B.ch*.5)return['tq','sp','jt'];if(p.z<-B.cd*.3)return['cl','fr','bt'];return p.y<B.ch*.47?['bt','fr','cl']:['fr','bt','cl']}
+let ray=null;function pickAt(q){if(!rig)return null;ray=ray||new THREE.Raycaster();const M=new Map();for(const n in rig.m.bones)M.set(rig.m.bones[n],n);const L=[];rig.m.root.updateMatrixWorld(true);rig.m.root.traverse(o=>{if(o.isMesh&&o.visible&&o.material!==hlM?.f)L.push(o)});gcam.updateMatrixWorld();
+ for(const[a,b]of[[0,0],[0,-9],[0,9],[-9,0],[9,0],[-14,-14],[14,-14],[-14,14],[14,14]]){ray.setFromCamera({x:(q.x+a)/W3*2-1,y:1-(q.y+b)/H3*2},gcam);for(const h of ray.intersectObjects(L,false)){let o=h.object;while(o&&!M.has(o))o=o.parent;if(o)return{n:M.get(o),w:h.point,L:partsAt(M.get(o),o.worldToLocal(h.point.clone()),h.point)}}}return null}
+function tapPart(q){if(view!=='garage'||FT)return;const fix=$('.tabs [data-t="fix"].on'),home=$('#home');if(!zv&&!home&&!fix)return;const h=pickAt(q);if(!h)return;SND.ui();
+ if(zv){zTouch();zv.L=h.L;zv.k=h.L[0];zv.V=null;zv.to=null;if(gz<1.7)gz=1.7;gx=h.w.x;gy=h.w.y-.91;setZ(gz);drawZ(1);return}
+ const k=h.L[0],t=dS[dS.length-1];if(t&&t[0]==='part'&&t[1]===k)return;if(dS.length){dS=[];dT=null}openD('part',k);$('#pn').scrollTop=0}
+/* 크게 보기의 오른쪽 부품표 */
+function drawZ(first){let e=$('#zk');const y=first||!e?0:$('#zks').scrollTop;if(!e){e=document.createElement('div');e.id='zk';$('#zv').append(e)}$('#zv').classList.add('pk');$('#zv').style.setProperty('--pw2',PW()+'px');fit();
+ const k=zv.k,sp=rig.sp,own=!!S?.me&&sp.r===S.me.r&&sp.g===S.me.g,mine=own||!S?.me&&sp.id===undefined&&!!$('#home');
+ e.innerHTML=`<div class="zh"><h2>${PARTS[k].n}</h2>${own?`<span class="num wk">${fmt(S.pts)}P</span>`:''}<button id="zkx" aria-label="Close parts">✕</button></div><div class="zc" role="group" aria-label="Parts here">${zv.L.map(q=>`<button data-zk="${q}" class="${q===k?'on':''}" aria-pressed="${q===k}">${PARTS[q].s}</button>`).join('')}</div><div id="zks" class="g dd">${partPage(k,sp,zv.V)}</div>${mine?upBar(k):''}`;$('#zks').scrollTop=y;
+ if(first){hlSet([k]);zv.hl=1.5}heroSet(k,zv.V??tier(sp.g[k]));fillThumbs();
+ click('#zkx',()=>{zv.k=null;$('#zv').classList.remove('pk');e.remove();hlSet2();fit()});$$('#zk [data-zk]').forEach(b=>b.onclick=()=>{SND.ui();zv.k=b.dataset.zk;zv.V=null;drawZ(1)});$$('#zk [data-tc]').forEach(b=>b.onclick=()=>{SND.ui();zv.V=+b.dataset.tc;drawZ()});
+ bindUp(k,()=>{showRobot(homeSp());zv.V=null;drawZ()})}
+/* 강화 줄: 다음 등급 효과, 가격, 가진 포인트 */
+function upBar(k){if(!S?.me)return`<div class="upb"><span class="sm">Start a run to earn points and upgrade</span><button data-ns>Start Run</button></div>`;const n=S.me.g[k],c=Career.cost(n),mx=n>=10,lo=c>S.pts,t=tier(n);
+ return`<div class="upb"><span class="sm"><b>${mx?'LV 10 · Max level':`LV ${n} → ${n+1}`}</b>${!mx&&tier(n+1)>t?` <b class="wk">${PARTS[k].t[t+1]}</b>`:''}<br>${mx?PARTS[k].d:effTxt(k,n)}${lo&&!mx?`<br><span class="bad">Need ${fmt(c-S.pts)}P more</span>`:''}</span><button data-up ${mx||lo?'disabled':''}>${mx?'MAX':`Upgrade<br><span class="num">${fmt(c)}P</span>`}</button></div>`}
+function bindUp(k,f){const b=$$('[data-up]').pop(),n=$$('[data-ns]').pop();if(b)b.onclick=()=>{const g=S.me.g,c=Career.cost(g[k]);if(c>S.pts||g[k]>=10)return;S.pts-=c;g[k]++;SND.buy();save();f();toast(`${PARTS[k].s} LV ${g[k]}`)};if(n)n.onclick=()=>{SND.ui();newGame();f()}}
+/* 상세를 연 채로 화면 전체를 새로 그림 */
+function refD(){const d=dS,z=[gz,gx,gy],y=$('#pn').scrollTop;if(dFrom==='home')title();else hq('fix');showRobot(homeSp());[gz,gx,gy]=z;if(d.length){dS=d;drawD();$('#pn').scrollTop=y}}
 let heroK='',hlK=[],hlG=[],hlM=null,hlT=0;
 function hlClear(){for(const g of hlG){g.parent?.remove(g);pFree(g)}hlG=[]}
 function hlSet(K){hlK=K;hlClear();const el=$('#hlb');if(el)el.remove();if(!K.length||!rig)return hlDim(0);
@@ -2415,15 +2451,17 @@ const pips=v=>`<em>${[0,1,2,3,4].map(q=>`<i class="${q<=v?'y':''}"></i>`).join('
 const partBtn=(k,sp)=>{const t=tier(sp.g[k]);return`<button class="lk" data-dp="${k}">${th(k,t)}<span><b>${PARTS[k].n}</b><br><span class="sm mut">LV ${sp.g[k]} · ${MATL[k][t]}</span></span><span>›</span></button>`};
 /* 등급 1~10 막대. 한 가지 색, 지금 등급만 강조, 0에서 시작 */
 function gBars(k,g,m,R){const V=Array.from({length:10},(_,i)=>PV[k][1](i+1+m,R)),mx=Math.max(...V);return`<div class="gb" role="img" aria-label="${PV[k][0]} by level: ${V.map((_,i)=>'LV '+(i+1)+' '+fV(k,i+1+m,R)).join(', ')}">${V.map((v,i)=>`<div class="${i+1===g?'now':''}"><b class="num">${i+1===g||i===9||(i===0&&g>2)?fV(k,i+1+m,R):''}</b><u style="height:${(v/mx*100).toFixed(1)}%"></u><span>${i+1}</span></div>`).join('')}</div>`}
-function drawD(){const[t,a,b]=dS[dS.length-1],sp=homeSp(),R=RK(sp.r),e=eff(sp),same=q=>({r:q.k,g:sp.g});let h='',n='',K2=[],hero=null;const y0=dT!==null?$('#pn').scrollTop:0;
- if(t==='part'){const P=PARTS[a],g=sp.g[a],m=R.mod[a]||0,T=tier(g),V=dT===null?T:dT,gv=V===T?g:TG[V],W=PWHY[a];n=P.n;K2=[a];hero=[a,V];
+function partPage(a,sp,pv){const R=RK(sp.r),e=eff(sp),P=PARTS[a],g=sp.g[a],m=R.mod[a]||0,T=tier(g),V=pv??T,gv=V===T?g:TG[V],W=PWHY[a];let h='';
   h=`<div class="hr"><div id="p3b" aria-label="${P.n} 3D shape"></div><dl class="sp2"><dt>Level</dt><dd><span class="bdg t${V}">LV ${V===T?g:TR[V]} ${TN[V]}</span></dd><dt>Spec</dt><dd>${P.t[V]}</dd><dt>Material</dt><dd>${MATL[a][V]}</dd><dt>Location</dt><dd>${LOC[a]}</dd></dl></div>
   <p class="ft">${V===T?'Equipped':`Compare <b class="num">${fD(a,g+m,gv+m,R)}</b>`}<span>${MWHY[a][V]}</span></p>
   <h3>Level Comparison</h3><p class="sm mut">${PV[a][0]} · vs LV 1</p><div class="tc">${[0,1,2,3].map(i=>`<button data-tc="${i}" class="${i===V?'sel':''}" aria-pressed="${i===V}">${th(a,i)}<span class="bdg t${i}">${TR[i]}</span><b class="num">${fV(a,TG[i]+m,R)}</b><span class="sm">${i?fD(a,1+m,TG[i]+m,R):'Base'}</span></button>`).join('')}</div>
   ${gBars(a,g,m,R)}<p class="sm mut">X: level, bar: ${PV[a][0]}. ${BASIS[a]||'Index, 100 = LV 1 with no trait'}${m?`. ${R.n} trait ${m>0?'+':'−'}${Math.abs(m)}`:''}</p>
   <h3>Function</h3><dl class="sp2 wd"><dt>Role</dt><dd>${W[0]}</dd><dt>Effect</dt><dd>${W[1]}</dd><dt>Note</dt><dd>${W[2]}</dd>${m?`<dt>Trait</dt><dd class="${m>0?'wk':'bad'}">${R.n} ${m>0?'+':'−'}${Math.abs(m)} LV</dd>`:''}</dl>`;
   if(a==='jt'){const nx=[];for(let x=g+1;x<=10;x++){const w=canT(x+m).filter(q=>!canT(x-1+m).includes(q));if(w.length)nx.push(`<div class="sg"><b>LV ${x}</b><span>${nmT(w)}</span></div>`)}h+=`<h3>Available Moves</h3><p>${nmT(canT(e.jt))}</p>${nx.length?`<h3>Next Unlocks</h3>${nx.join('')}`:''}`}
-  if(S?.me&&dFrom==='home')h+=`<button class="go" id="dgo">Upgrade in Garage</button>`}
+ return h}
+function drawD(){const[t,a,b]=dS[dS.length-1],sp=homeSp(),R=RK(sp.r),e=eff(sp),same=q=>({r:q.k,g:sp.g});let h='',n='',K2=[],hero=null;const y0=dT!==null?$('#pn').scrollTop:0;
+ if(t==='part'){const P=PARTS[a],g=sp.g[a],m=R.mod[a]||0,T=tier(g),V=dT===null?T:dT;n=P.n;K2=[a];hero=[a,V];
+  h=partPage(a,sp,dT)+upBar(a)}
  else if(t==='score'){const s=AD(sp.r,sp.g)[a],A=MYR.map(r=>[r,AD(r.k,sp.g)[a]]).sort((x,y)=>y[1]-x[1]),mx=A[0][1];n=a?'Defense':'Attack';
   h=`<div class="dc row sp ${a?'df':'at'}"><span>${n} Index</span><b class="big num">${s}</b></div><dl class="sp2 wd"><dt>Definition</dt><dd>모의 경기 시간당 ${a?'피해 억제량':'가한 피해량'}</dd><dt>Base</dt><dd>100 = all parts at LV 1</dd></dl><h3>Breakdown</h3>${TRAIT[a].map((q,i)=>`<button class="lk ${a?'df':'at'}" data-dt="${a},${i}"><span><b>${q[0]}</b><br><span class="sm mut">${TWHY[a][i][0]}</span></span><span class="tr5">${pips(lv5(sp,q[1]))}</span><span>›</span></button>`).join('')}
   <h3>Same-Parts Ranking</h3>${A.map(([r,v])=>`<div class="cb ${a?'df':'at'} ${r.k===sp.r?'me2':''}"><span>${r.n}</span><u><i style="width:${v/mx*100}%"></i></u><span class="num">${v}</span></div>`).join('')}<p class="sm mut">공격과 방어는 상호 보완 관계. 동일 부품 시 전 로봇 승률 약 50%</p>`}
@@ -2434,17 +2472,17 @@ function drawD(){const[t,a,b]=dS[dS.length-1],sp=homeSp(),R=RK(sp.r),e=eff(sp),s
  if(rigT0!==rig||hlK.join()!==K2.join()||(K2.length&&!$('#hlb'))){rigT0=rig;hlSet(K2)}
  if(hero)heroSet(...hero);else if(pNow){pFree(pNow.o);pNow=null}fillThumbs();
  p.querySelectorAll('[data-tc]').forEach(x=>x.onclick=()=>{SND.ui();dT=+x.dataset.tc;drawD();p.scrollTop=0});
- p.querySelectorAll('[data-dp]').forEach(x=>x.onclick=()=>{SND.ui();openD('part',x.dataset.dp)});p.querySelectorAll('[data-dt]').forEach(x=>x.onclick=()=>{SND.ui();openD('trait',...x.dataset.dt.split(',').map(Number))});click('#dgo',()=>{hq('fix');const r=$(`[data-i="${a}"]`);if(r)$('#pn').scrollTop=r.offsetTop-$('#pn').offsetTop-20})}
+ p.querySelectorAll('[data-dp]').forEach(x=>x.onclick=()=>{SND.ui();openD('part',x.dataset.dp)});p.querySelectorAll('[data-dt]').forEach(x=>x.onclick=()=>{SND.ui();openD('trait',...x.dataset.dt.split(',').map(Number))});if(t==='part')bindUp(a,()=>{dT=null;refD()})}
 let rigT0=null;
 /* ===== 본부 ===== */
 let tab='fix',buyK=null;
 function recPart(){const f=S.fights[0];return f?.rec||null}
 function hq(t=tab){offD();tab=t;view='garage';SND.crowd(0);if(FV){FV.dispose();FV=null}mode('hq');if(t!=='train'&&(!rig||rig.sp.id!==undefined||t==='fix'||rig.sp.r!==S.me.r||rig.sp.g!==S.me.g))showRobot(S.me);
  show(`<div class="scr m"><div class="hd"><div><div class="f">${esc(S.me.name)}</div><div class="sm">${RN()} · LV ${g1(avgG(S.me.g))} · ${S.w}W ${S.l}L</div></div><div><div class="pts num">${fmt(S.pts)}P</div></div><button id="cr">Change Robot</button></div><div class="top3">${ZB}</div><button class="go gsb" id="gs"></button><div class="pan" id="pn" style="flex:1"></div><nav class="tabs">${[['fix','Garage'],['train','Train'],['rank','Roster'],['fight','Fight'],['log','Log']].map(([k,n])=>`<button data-t="${k}" class="${k===t?'on':''}">${n}</button>`).join('')}</nav></div>`);
- click('#zb',()=>openZ({name:()=>rig&&rig.sp.name||S.me.name,sub:()=>RK(rig.sp.r).style,go:0}));click('#cr',()=>{jy=null;title()});goBtn();$$('.tabs button').forEach(b=>b.onclick=()=>{SND.ui();jy=null;hq(b.dataset.t)});({train:fillTrain,fix:tabFix,rank:tabRank,fight:tabFight,log:tabLog})[t]()}
+ click('#zb',()=>openZ({name:()=>rig&&rig.sp.name||S.me.name,sub:()=>RK(rig.sp.r).style,go:0,end:()=>{const d=dS,y=$('#pn').scrollTop;hq(tab);if(d.length){dS=d;drawD()}$('#pn').scrollTop=y}}));click('#cr',()=>{jy=null;title()});goBtn();$$('.tabs button').forEach(b=>b.onclick=()=>{SND.ui();jy=null;hq(b.dataset.t)});({train:fillTrain,fix:tabFix,rank:tabRank,fight:tabFight,log:tabLog})[t]()}
 const EF={tq:(a,b)=>['Strike damage',Math.exp(K.tq*(b-a))],sp:(a,b)=>['Attack interval',Math.exp(-K.sp*(b-a))],jt:null,bt:(a,b)=>['Max battery',Math.exp(K.bat*.5*(b-a))],cl:(a,b)=>['Heat removal',Math.exp(K.heat*(b-a))],fr:(a,b)=>['Damage taken',Math.exp(-K.fr*(b-a))]};
 function effTxt(k,n){const e=eff(S.me)[k];if(k==='jt'){const cur=Math.max(1,e),nw=TK.filter(t=>!FREE.includes(t)&&TECH[t].jt>cur&&TECH[t].jt<=e+1);return nw.length?'Unlocks: '+nw.map(t=>TECH[t].n).join(', '):'Better submissions, escapes'}
- if(k==='ai'){const r=x=>(.17+.013*x).toFixed(3);return`Perfect block ${r(e)}s → ${r(e+1)}s`}if(k==='sn'){const r=x=>Math.round(100*sig(.35+K.acc*(x-n)));return`Accuracy ${r(e)}% → ${r(e+1)}%`}if(k==='ar'){const r=x=>Math.round(100*sig(.35+K.acc*(x-n)));return`Punch accuracy ${r(e)}% → ${r(e+1)}%`}if(k==='lg'){const q=ROBOTS.find(r=>r.k===S.me.r),r=x=>walkV(q,x,1).toFixed(2);return`Walk ${r(e)} → ${r(e+1)}m/s`}
+ if(k==='ai'){const r=x=>(.17+.013*x).toFixed(3);return`Perfect block ${r(e)}s → ${r(e+1)}s`}if(k==='sn'){const r=x=>(100*sig(.35+K.acc*(x-n))).toFixed(1);return`Accuracy ${r(e)}% → ${r(e+1)}%`}if(k==='ar'){const r=x=>(100*sig(.35+K.acc*(x-n))).toFixed(1);return`Punch accuracy ${r(e)}% → ${r(e+1)}%`}if(k==='lg'){const q=ROBOTS.find(r=>r.k===S.me.r),r=x=>walkV(q,x,1).toFixed(2);return`Walk ${r(e)} → ${r(e+1)}m/s`}
  const f=EF[k](n,n+1);const base=EF[k](1,n)[1];return`${f[0]} ${Math.round(base*100)} → ${Math.round(base*f[1]*100)}`}
 function tabFix(){const rc=recPart(),g=S.me.g,low=PK.slice().sort((a,b)=>g[a]-g[b])[0],p=$('#pn');
  p.innerHTML=(g.tq-g.cl>=3?'<p class="wk sm" style="padding-bottom:6px">Torque far above Cooling: overheat risk.</p>':'')+PK.map(k=>{const P=PARTS[k],n=g[k],c=Career.cost(n),t=tier(n),mx=n>=10;return`<div class="part"><div data-i="${k}" role="button" tabindex="0">${th(k,t)}<div><b>${P.n} <span class="mut">›</span></b>${k===rc?' <span class="wk sm">Best</span>':''}<div class="sm mut">LV ${n} · ${P.t[t]}${!mx&&tier(n+1)>t?` → <span class="wk">${P.t[t+1]}</span>`:''}</div><div class="sm">${mx?P.d:effTxt(k,n)}</div></div><div class="pip">${Array.from({length:10},(_,i)=>`<i class="${i<n?'y':i===n?'n':''}"></i>`).join('')}</div></div><button data-k="${k}" ${mx||c>S.pts?'disabled':''} aria-label="${P.n} Upgrade">${mx?'MAX':`Upgrade<br><span class="num">${fmt(c)}P</span>`}</button></div>`}).join('')+
@@ -2474,7 +2512,7 @@ function player(id){const O=ORD(),i=O.indexOf(id),x=id?Career.rankers()[id]:null
  <p class="sm mut">Arm Length ${sp.arm>0?'+':''}${sp.arm||0}%, Leg Length ${sp.leg>0?'+':''}${sp.leg||0}%</p><p class="sm">Moves: ${tc.join(', ')}</p>
  ${has&&id&&!o?`<p class="sm mut">Available opponents: ${op.map(q=>'#'+(q.pos)+'').join(', ')}</p>`:''}</div></div>
  <div class="tabs thr"><button id="bk">List</button><button id="p0" ${i?'':'disabled'}>◀ ${i?'#'+(i)+'':'None'}</button><button id="p1" ${i<O.length-1&&(i<99||O[100]===0)?'':'disabled'}>${i<99?'#'+(i+2)+'':O[100]===0&&i===99?'My robot':'None'} ▶</button></div></div>`);
- click('#zb',()=>{let c=i;const L=O.slice(0,O[100]===0?101:100).filter(q=>q||has),X=()=>L[c];c=L.indexOf(id);openZ({name:()=>X()?Career.rankers()[X()].n:S.me.name,sub:()=>{const q=X(),R=RK(q?Career.rankers()[q].r:S.me.r),n=O.indexOf(q);return(n===100?'Unranked':'#'+(n+1))+' · '+R.n},go:d=>{c=(c+d+L.length)%L.length;showRobot(X()?Career.spec(X()):mySpec())},end:()=>{if(X()!==id)player(X())}})});if(o)goBtn(o);const near=n=>()=>{const y=jy;player(O[n]);jy=y===null?null:y+(n-i)*56};click('#bk',roster);click('#p0',near(i-1));click('#p1',near(i+1))}
+ click('#zb',()=>{let c=i;const L=O.slice(0,O[100]===0?101:100).filter(q=>q||has),X=()=>L[c];c=L.indexOf(id);openZ({name:()=>X()?Career.rankers()[X()].n:S.me.name,sub:()=>{const q=X(),R=RK(q?Career.rankers()[q].r:S.me.r),n=O.indexOf(q);return(n===100?'Unranked':'#'+(n+1))+' · '+R.n},go:d=>{c=(c+d+L.length)%L.length;showRobot(X()?Career.spec(X()):mySpec())},end:()=>{if(X()!==id||!id)player(X())}})});if(o)goBtn(o);const near=n=>()=>{const y=jy;player(O[n]);jy=y===null?null:y+(n-i)*56};click('#bk',roster);click('#p0',near(i-1));click('#p1',near(i+1))}
 function tabLog(){$('#pn').innerHTML=S.fights.length?S.fights.map(f=>`<div class="rk" style="grid-template-columns:40px minmax(0,1fr) auto"><span class="f" style="color:${f.w?'var(--me)':'var(--op)'}">${f.w?'W':'L'}</span><span><b>${esc(f.n)}</b> <span class="sm mut">#${f.pos}${f.pr?' · Practice':''}</span><br><span class="sm mut">${f.how}, R${f.rd}</span></span><span class="num sm">+${fmt(f.p)}P</span></div>`).join(''):'<p>No fights yet.</p>'}
 const estW=(a,b)=>clamp(Math.round(100*sig(.92*(avgG(a.g)-avgG(b.g))+.0)),4,96);
 let sel=1,prac=false;
@@ -2680,5 +2718,5 @@ if(window.__T)window.__E=s=>eval(s);
 window.__idle=()=>view==='garage'&&!$('.ov')&&$('#home')&&!$('#dx')&&!$('#zv')?1:0;
 window.__back=()=>{const o=$$('.ov').pop();if(o){if(o.id==='res'||o.id==='cor'||o.id==='tov')return 1;const x=o.querySelector('[data-x]');if(x)x.click();else o.remove();return 1}
  if(view==='fight'&&FT){if(FT.tr){trainEnd();return 1}if(!FT.pause){const p=$('#ps');if(p&&FT.phase==='fight'){p.click();return 1}}return 0}
- const z=$('#zx');if(z){z.click();return 1}const q=$('#dx');if(q){q.click();return 1}if($('#home'))return 0;const b=$('#bb');if(b&&b.offsetParent){b.click();return 1}if($('.tabs')&&S?.me){title();return 1}return 0};
+ const z=$('#zkx')||$('#zx');if(z){z.click();return 1}const q=$('#dx');if(q){q.click();return 1}if($('#home'))return 0;const b=$('#bb');if(b&&b.offsetParent){b.click();return 1}if($('.tabs')&&S?.me){title();return 1}return 0};
 }</script></body></html>

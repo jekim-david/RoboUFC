@@ -175,6 +175,8 @@ dl.sp2{grid-template-columns:36px minmax(0,1fr);gap:0 8px;margin:0;font-size:13p
 #zks{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 10px 10px 12px}#zv #zk .tc button{background:var(--pan);min-width:0;padding:5px 2px 7px}#zks .hr{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px}#zks #p3b{min-height:120px}
 .upb{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--pan);border-top:2px solid var(--go);padding:7px 10px;line-height:1.3}.upb>span{min-width:0}.upb button,#zv #zk .upb button{flex:none;min-width:88px;min-height:46px;padding:4px 8px;background:var(--go);color:var(--goi);font-weight:700;line-height:1.15}#zk .upb{padding-bottom:calc(7px + var(--sb))}.upb button:disabled{opacity:.42}
 .dd .upb{position:sticky;bottom:calc(-14px - var(--sb));margin:4px -6px 0;border-radius:10px 10px 0 0;z-index:2}
+
+.fins{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.fins button,#zv #zk .fins button{display:grid;gap:3px;justify-items:center;min-width:0;min-height:52px;padding:4px 1px;background:var(--pan);font-size:11.5px;font-weight:400;letter-spacing:-.05em}.fins i{width:100%;max-width:38px;height:24px;border-radius:6px;border:1px solid rgba(255,255,255,.25)}.fins .sel{outline:2px solid var(--me);outline-offset:-2px}.fins button:disabled{opacity:.45}#zk .fins{grid-template-columns:repeat(3,minmax(0,1fr))}
 </style></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="ui"><div class="scr" id="title"><div class="in"><h1>RoboUFC</h1><p>Loading garage…</p></div></div></div><div id="toast" hidden role="status"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -193,6 +195,11 @@ const PARTS={
  ai:{n:'AI Brain',s:'AI',t:['Reactive','Pattern learning','Opponent prediction','World model'],d:'Move choice, tactics, reads'},
  sn:{n:'Sensors',s:'Sensors',t:['Camera','Stereo + IMU','LiDAR','360° sensor fusion'],d:'Accuracy, evasion, recovery'}};
 const PK=Object.keys(PARTS);
+/* 세부 부품. 기본 10개와 달리 상대 수치에는 없고, 없으면 평균 등급으로 봄 */
+Object.assign(PARTS,{hd:{n:'Hands',s:'Hands',t:['2-finger grip','3-finger fist','Armored fist','Titanium fist'],d:'Punch and ground strike damage'},
+ ft:{n:'Feet',s:'Feet',t:['Flat sole','Split toe','Spring sole','Titanium blade sole'],d:'Kick and knee damage'},
+ sk:{n:'Armor Skin',s:'Skin',t:['Mild steel','Hardened steel','Titanium plate','Ceramic-carbon'],d:'Less damage taken'}});
+const XK=['hd','ft','sk'],AK=PK.concat(XK),KX=.02;
 
 /* mod=부품 보정(합계 0), pref=성향, tune=체격 특성(시뮬레이션으로 맞춘 작은 보정) */
 const ROBOTS=[
@@ -318,7 +325,7 @@ const BOSSES={
 /* ===== 경기 계산 (화면과 분리, 시드 고정 가능) ===== */
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, sig=x=>1/(1+Math.exp(-x));
 function RNG(a){a|=0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const avgG=g=>PK.reduce((s,k)=>s+g[k],0)/10;
+const avgG=g=>PK.reduce((s,k)=>s+g[k],0)/10,xl=(g,k)=>g[k]??Math.round(avgG(g)*10)/10;
 /* 밸런스 상수 */
 const K={dmg:1.03,tq:.025,fr:.034,acc:.025,evd:.018,sp:.026,bat:.085,heat:.085,td:.042,sub:.034,kd:.84,subRate:1.0,ai:.03,edge:.12};
 const BST={mul:2.4,fill:1.5,bat:9,heat:9};
@@ -574,7 +581,7 @@ class Match{
    else{if(c.d&&DEF[c.d].bad.includes(t))acc+=.5;else if(c.d&&!good)acc-=c.d==='back'?.5:.1;
     e.res=this.r()<sig(acc)||this.o.train?.mode==='still'&&D.i?'hit':'miss'}}
   if(c_d(e))D.s.def[e.def]=(D.s.def[e.def]||0)+1;
-  e.pw=T.dmg*K.dmg*Math.exp(K.tq*A.e.tq-K.fr*D.e.fr+(K.fr-K.tq)*(D.e.fr*0+5))*A.mult()*TAC[A.tac].dmg*this.R(.75,1.3)*(A.hum?H.dmg:1)*(o.ctr?TAC[A.tac].ctr*1.12:1)*(1+(D.sp.weak?.[t]?D.sp.weak[t]-1:0));
+  e.pw=T.dmg*K.dmg*this.xm(A,D,T.limb)*Math.exp(K.tq*A.e.tq-K.fr*D.e.fr+(K.fr-K.tq)*(D.e.fr*0+5))*A.mult()*TAC[A.tac].dmg*this.R(.75,1.3)*(A.hum?H.dmg:1)*(o.ctr?TAC[A.tac].ctr*1.12:1)*(1+(D.sp.weak?.[t]?D.sp.weak[t]-1:0));
   if(t==='upper'){e.pw*=1-1.2*A.la;if(D.plan==='double'||D.plan==='single')e.pw*=1.15}
   if(t==='knee'&&this.cl)e.pw*=1.12;
   /* 직접 고른 부위: 가슴 장갑이 두꺼워 머리용 주먹은 몸통에 덜 박힘 */
@@ -583,6 +590,7 @@ class Match{
   this.ex=e;this.emit('start',{ex:e})}
  /* 고장 직전 부위인지 */
  weak(f,z){const w=k=>f.hp[k]>0&&f.hp[k]/f.max[k]<WEAKQ;return z==='head'?w('head')&&!f.nohead:z==='body'||z==='chest'?w('body'):z==='arm'?w('al')||w('ar'):w('ll')||w('lr')}
+ xm(A,D,l){const a=A.sp.g,b=D.sp.g;return a.sk===undefined&&b.sk===undefined?1:Math.exp(KX*(xl(a,l==='leg'?'ft':'hd')-xl(b,'sk')))}
  hurt(D,A,z,dm,e){
   let k=z;if(z==='chest')k='body',dm*=.92;if(e&&e.tp&&e.res!=='guard'&&D.hp[e.tp]>0&&zoneOf(e.tp)===z)k=e.tp;
   if(k==='leg'){k=D.hp.ll<=0?'lr':D.hp.lr<=0?'ll':(e?.side==='l'?'lr':'ll');if(D.hp[k]<=0)k='body'}
@@ -738,7 +746,7 @@ class Match{
   const hit=this.o.train?.mode==='still'&&T.hum||this.r()<sig(.65+lv*.12+K.acc*(T.e.ar-B.e.ar)*.7+K.acc*(T.e.sn-B.e.sn)*.7+this.edge(T,B)+(o.acc||0));
   let tp=T.hum&&T.aimP&&o.z!=='body'&&HITP.pound.includes(T.aimP)&&B.hp[T.aimP]>0&&!(T.aimP==='head'&&B.nohead)?T.aimP:null;let z=tp?zoneOf(tp):o.z||(T.aim==='body'?'body':T.aim==='head'?'head':this.r()<.68?'head':'body');if(z==='head'&&(B.headoff||B.nohead))z=B.nohead?'chest':'body';
   let side=this.r()<.5?'l':'r';if(o.side)side=o.side;if(T.hp['a'+side]<=0)side=side==='l'?'r':'l';
-  let pw=P.dmg*(.78+lv*.13)*K.dmg*Math.exp(K.tq*T.e.tq-K.fr*B.e.fr+(K.fr-K.tq)*5)*T.mult()*this.R(.75,1.25)*(df?.4:1)*(o.mul||1)*(T.hum?H.dmg:1);const bo=this.useBoost(T,7.5);if(bo)pw*=BST.mul;
+  let pw=P.dmg*(.78+lv*.13)*K.dmg*this.xm(T,B,'arm')*Math.exp(K.tq*T.e.tq-K.fr*B.e.fr+(K.fr-K.tq)*5)*T.mult()*this.R(.75,1.25)*(df?.4:1)*(o.mul||1)*(T.hum?H.dmg:1);const bo=this.useBoost(T,7.5);if(bo)pw*=BST.mul;
   const sl=this.tempo(T)*(B.hum?H.tele*.9:1)*(o.slow||1)*(bo?1.5:1);
   const e={type:'gnp',boost:bo,a:T.i,tech:'pound',up,gt:o.gt,elbow:!!o.elbow,zone:z,tp,side,res:hit?(df?'cguard':'hit'):'miss',def:df,t0:this.t,ti:this.t+P.pre*sl,te:this.t+P.pre*sl+P.rec*this.tempo(T),fn:e=>{
    if(B.hum&&hit&&!df){const q=this.hblk(B);if(q||B.hug>this.t){df='cguard';e.res=e.def=df;pw*=q===2?.1:.4;B.s.def.cguard=(B.s.def.cguard||0)+1;if(q===2){B.ctrT=this.t+1.8;B.next=this.t;this.emit('perfect',{a:B.i})}}}
@@ -843,12 +851,12 @@ function range(s){const r=rank(s);if(r===101)return 1;let m=s.lost?3:[3,5,8,12][
  let lo=Math.max(1,r-m);for(const b of[25,10])if(!s.bd[b]){const p=s.order.indexOf(b)+1;if(p&&p<r&&lo<p)lo=p}return r-lo}
 function options(s){const r=rank(s);if(r===1){const p=[2,3,4,5].map(q=>q);const k=s.defn%2;return[[4+k,'Safe'],[3,'Best'],[2,'Risky']].map(([q,l])=>({pos:q,l,id:s.order[q-1]}))}
  const m=range(s),o=[...new Set([1,Math.ceil((m+1)/2),m])];const lb=o.length===1?['Risky']:o.length===2?['Safe','Risky']:['Safe','Best','Risky'];return o.map((d,i)=>({pos:r-d,l:lb[i],id:s.order[r-d-1]}))}
-const base=p=>400+30*(100-p),MUL=[1,1.3,1.6,2],TN=['Close Win','Clear Win','Finish','Dominant'];
-const cost=n=>Math.round(100*Math.pow(n,1.3)/10)*10;
+const base=p=>300+20*(100-p),MUL=[1,1.15,1.3,1.5],TN=['Close Win','Clear Win','Finish','Dominant'];
+const RUSH=.3,cost=(n,k,q=0)=>Math.round((XK.includes(k)?.6:1)*180*Math.pow(n,1.05)*(1+RUSH*q)/10)*10;/* q: 지난 경기 뒤 강화한 횟수 */
 function pin(s){for(const b of[50,25,10,5,3,1])if(!s.bd[b]){const i=s.order.indexOf(b);if(i!==b-1){s.order.splice(i,1);s.order.splice(b-1,0,b)}}}
 /* 결과 반영: win, tier, id, practice → 획득 포인트 등 */
 function settle(s,id,win,tier,practice){
- const pos=s.order.indexOf(id)+1,r0=rank(s),b=base(Math.min(pos,100));let p=0;
+ s.rush=0;const pos=s.order.indexOf(id)+1,r0=rank(s),b=base(Math.min(pos,100));let p=0;
  if(practice){p=b*.2}
  else if(win){p=b*MUL[tier];const me=s.order.indexOf(0);if(id&&rankers()[id].boss)s.bd[id]=1;
   if(pos<r0){s.order.splice(me,1);s.order.splice(pos-1,0,0)}else if(r0===1)s.defn++;
@@ -856,7 +864,7 @@ function settle(s,id,win,tier,practice){
  else{p=b*.4;s.l++;s.lost=1;if(r0<=100){const me=s.order.indexOf(0),to=Math.min(99,me+(r0===1?Math.max(1,1):2));s.order.splice(me,1);s.order.splice(to,0,0);
    pin(s)}}
  p=Math.round(p/10)*10;s.pts+=p;return{p,r0,r1:rank(s),mul:win?MUL[tier]:.4,base:b}}
-return{rankers,spec,fresh,rank,range,options,base,cost,settle,WEAK,STRONG,TN,MUL,gradeOf}})();
+return{RUSH,rankers,spec,fresh,rank,range,options,base,cost,settle,WEAK,STRONG,TN,MUL,gradeOf}})();
 
 /* ===== 3D 도형과 로봇 만들기 ===== */
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -1057,9 +1065,14 @@ class RobotMesh{
   /* 구동부 쇠: 무딘 강철 → 크롬강 → 푸른 티타늄 → 금빛 코팅 티타늄 */
   M.steel.color.copy(mix(['#a4a9ad','#d3dae0','#7ea3dc','#efc163'],tq));M.steel.roughness=lp(.44,.16,tq);M.steel.envMapIntensity=lp(1.05,1.65,tq);re(M.steel,tq);
   M.dark.color.copy(mix(['#1b1d20','#23272c','#343b45'],jt));M.dark.roughness=lp(.78,.4,jt);M.dark.envMapIntensity=lp(1.05,1.6,jt);re(M.dark,jt);
-  M.cop=new THREE.MeshStandardMaterial({color:C('#d07a42'),metalness:1,roughness:.3,envMapIntensity:1.4})}
+  M.cop=new THREE.MeshStandardMaterial({color:C('#d07a42'),metalness:1,roughness:.3,envMapIntensity:1.4});
+  /* 외장재 등급: 높을수록 흠집이 적음. 고른 마감 적용 */
+  if(cloth)return;const sk=clampA((xl(sp.g,'sk')-1)/9,1),fn=sp.fin,L=[M.main,M.sub];if(sp.g.sk!==undefined)for(const m of L)re(m,sk*.7);if(!fn)return;
+  const st=(m,me,ro,cc,en,c,u)=>{re(m,fn==='matte'?.4:1);m.metalness=me;m.roughness=ro;m.clearcoat=cc;m.clearcoatRoughness=.05;m.envMapIntensity=en;if(c)m.color.lerp(C(c),u);m.map=null};
+  if(fn==='matte')L.forEach(m=>st(m,.1,.95,0,.4));if(fn==='brush')L.forEach(m=>st(m,1,.4,0,1.25,'#a9b0b5',.4));if(fn==='chrome')L.forEach((m,i)=>st(m,1,.07,1,1.9,'#dfe7ec',i?.3:.6));
+  if(fn==='carbon')L.forEach((m,i)=>{st(m,.35,.34,1,1.3,i?'#0f1113':'#2b3036',i?.5:.8);m.map=carbonTex();m.color.multiplyScalar(1.5)});if(fn==='gold')L.forEach((m,i)=>st(m,1,i?.3:.17,1,1.6,i?'#2a221a':'#e3a52e',i?.7:.88))}
  /* 부품 등급에 따라 덧붙는 장치 */
- kit(sp){const B=this.B,A=(...a)=>this.add(...a),T=k=>tier(sp.g[k]),H=Math.PI/2,a=B.arm,l=B.leg,cw=B.cw,cd=B.cd,ch=B.ch,tq=T('tq'),spd=T('sp'),jt=T('jt'),bt=T('bt'),cl=T('cl'),kn=1+tq*.08;
+ kit(sp){const B=this.B,A=(...a)=>this.add(...a),T=k=>tier(xl(sp.g,k)),hd=T('hd'),ft=T('ft'),H=Math.PI/2,a=B.arm,l=B.leg,cw=B.cw,cd=B.cd,ch=B.ch,tq=T('tq'),spd=T('sp'),jt=T('jt'),bt=T('bt'),cl=T('cl'),kn=1+tq*.08;
   /* 바깥쪽 구동기 뚜껑: ax=x축 원판 */
   const act=(b,x,r,o)=>{const at=d=>[x*(o+d),0,0],ro=[0,H,0],cy=(k,R,h,d,s)=>A(b,k,cyl(R,R,h,s||28),at(d),[0,0,H]);if(tq<1)return;
    cy('steel',r,.012,.004);A(b,'dark',new THREE.TorusGeometry(r*.72,r*.07,6,26),at(.011),ro);
@@ -1069,6 +1082,9 @@ class RobotMesh{
   this.both((x,S)=>{act('fa'+S,x,a*.98,a*1.17);act('sh'+S,x,l*.96*kn,l*1.07*kn);act('th'+S,x,l*.86,l*1.12);
    /* 속도: 종아리 뒤 보조 추진 노즐 */
    if(spd>0){const c='sh'+S,y=-B.sh*.36,z=-l*1.22;for(const e of spd>1?[-1,1]:[0]){A(c,'steel',cyl(l*.2,l*.27,B.sh*.17,16),[e*l*.34,y,z],[.12,0,0]);A(c,'dark',cyl(l*.2,l*.2,.006,16),[e*l*.34,y-B.sh*.088,z-.01],[.12,0,0]);if(spd>2)A(c,'glow',new THREE.TorusGeometry(l*.2,.0045,6,18),[e*l*.34,y-B.sh*.09,z-.011],[H+.12,0,0])}}
+   /* 손: 손목 보호대와 너클, 발: 발등 판과 발끝 날 */
+   if(hd>0){const h='ha'+S,f=B.fs;A(h,'steel',cyl(a*.86,a*.78,.022,22),[0,-.006,0]);if(hd>1){A(h,'cop',new THREE.TorusGeometry(a*.88,.005,6,26),[0,-.006,0],[H,0,0]);for(let i=0;i<3;i++)A(h,'steel',new THREE.BoxGeometry(.012,.034*f,.02*f),[x*.045*f,-.062*f,(i-1)*.026*f],[0,0,x*.12])}if(hd>2)A(h,'glow',new THREE.TorusGeometry(a*.9,.0035,6,26),[0,-.02,0],[H,0,0])}
+   if(ft>0){const o='fo'+S;for(let i=0;i<=ft;i++)A(o,'steel',new THREE.BoxGeometry(l*1.02,.009,.026),[0,-.006-i*.012,.046+i*.023],[.5,0,0]);if(ft>1)for(const e of[-1,1])A(o,'cop',cyl(.0065,.0065,.12,10),[e*l*.72,-.045,.045],[H,0,0]);if(ft>2)for(const e of[-1,1])A(o,'glow',new THREE.BoxGeometry(.004,.006,.11),[e*l*.86,-.056,.05])}
    /* 배터리: 허리 양옆 전지통 */
    for(let i=0;i<bt;i++){const p=[x*cw*(.27+.0*i),.0+i*.048,-cw*.12];A('waist',i%2?'dark':'steel',cyl(.021,.021,.04,18),p,[H,0,0],[1,1.7,1]);if(bt>2)A('waist','glow',new THREE.TorusGeometry(.0215,.003,6,20),[p[0],p[1],p[2]-.035])}
    /* 냉각: 등 위쪽 방열 장치 */
@@ -2195,7 +2211,7 @@ const K=(k,v)=>D.kick(k,v),t={elb:'hook',sback:'hook',skick:z==='head'?'high':'s
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],UI=$('#ui');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='robofight1';let S=null,store=true;
-const migr=o=>{const nn={opti:'\uc635\ud2f0\uba38\uc2a4',atls:'\uc544\ud2c0\ub77c\uc2a4'}[o?.me?.r];if(nn&&o.me.name===nn)o.me.name=ROBOTS.find(r=>r.k===o.me.r).n;const k=MIG[o?.me?.r];if(k){const a=ROBOTS.find(r=>r.k===o.me.r),b=ROBOTS.find(r=>r.k===k);if(o.me.col.join()===a.col.join())o.me.col=[...b.col];if(o.me.name===a.n)o.me.name=b.n;o.me.r=k}return oldSave(o)};
+const migr=o=>{const nn={opti:'\uc635\ud2f0\uba38\uc2a4',atls:'\uc544\ud2c0\ub77c\uc2a4'}[o?.me?.r];if(nn&&o.me.name===nn)o.me.name=ROBOTS.find(r=>r.k===o.me.r).n;const k=MIG[o?.me?.r];if(k){const a=ROBOTS.find(r=>r.k===o.me.r),b=ROBOTS.find(r=>r.k===k);if(o.me.col.join()===a.col.join())o.me.col=[...b.col];if(o.me.name===a.n)o.me.name=b.n;o.me.r=k}if(o?.me?.g)for(const[a,b]of[['hd','ar'],['ft','lg'],['sk','fr']])if(!(o.me.g[a]>=1&&o.me.g[a]<=10))o.me.g[a]=o.me.g[b];return oldSave(o)};
 /* 한글 이름을 로마자로, 예전 저장의 한글 이름을 영어로 */
 const roN=t=>{const A={카:'Ka',제:'Je',도:'Do',라:'Ra',베:'Ve',모:'Mo',시:'Si',타:'Ta',오:'O',누:'Nu',키:'Ky',바:'Ba',렉:'Rex',볼:'Vol',아:'A',트:'Tro',하:'Ha',미:'Mi',쿠:'Ku',펠:'Fel',론:'Lon',칸:'Kan'},B={르크:'rok',빅스:'vix',덱:'dek',모스:'mos',타르:'tar',닉스:'nix',로스:'ros',벨:'bel',간:'gan',토르:'tor',쥬크:'juke',레온:'leon',만:'man',스터:'ster',크론:'kron',다인:'dyne',릭:'rik',제로스:'zero',론:'lon',칸:'kan'},C={르:'r',빅:'v',덱:'d',모:'mo',타:'ta',닉:'n',로:'ro',벨:'l',간:'n',토:'to',쥬:'ju',레:'le',만:'n',스:'s',크:'k',다:'da',릭:'k',제:'z',론:'n',칸:'kn'};
  let o=A[t[0]]||'',r=t.slice(1);if(!o)return t;const k=Object.keys(B).sort((a,b)=>b.length-a.length).find(q=>r.startsWith(q)&&r.length-q.length<2);if(!k)return t;o+=B[k];r=r.slice(k.length);return o+(r?'-'+(C[r]||'x').toUpperCase():'')};
@@ -2252,7 +2268,7 @@ function loop(t){requestAnimationFrame(loop);const raw=Math.min(100,t-last);last
  if(!lock){ema+=(raw-ema)*.04;if(ema>36)slowN++;else slowN=Math.max(0,slowN-1);if(slowN>75&&QL>0){slowN=0;ema=20;setQ(QL-1,[GR.S,AR.S]);toast('부드럽게 움직이도록 그림자와 효과를 줄였어요')}}}
 /* ===== 공통 조각 ===== */
 const HEX=[['Power',e=>e.tq],['Speed',e=>e.sp],['Skill',e=>(e.jt+e.ai)/2],['Stamina',e=>(e.bt+e.cl)/2],['Armor',e=>e.fr],['Reach',e=>(e.ar+e.lg+e.sn)/3]];
-const eff=sp=>{const m=ROBOTS.find(r=>r.k===sp.r).mod,o={};for(const k of PK)o[k]=sp.g[k]+(m[k]||0);return o};
+const XE=.068,eff=sp=>{const m=ROBOTS.find(r=>r.k===sp.r).mod,o={};for(const k of PK)o[k]=sp.g[k]+(m[k]||0);for(const k of XK)o[k]=xl(sp.g,k);return o};
 function hex(sp,mid){const e=eff(sp),c=66,R=42;const pt=(i,r)=>{const a=-Math.PI/2+i*Math.PI/3;return[(c+Math.cos(a)*r).toFixed(1),(c+Math.sin(a)*r).toFixed(1)]};const v=HEX.map(h=>clamp((h[1](e)-(mid??5.5))/7+.55,.1,1));
  return `<svg viewBox="-6 0 144 132" width="100%" role="img" aria-label="Stats: ${HEX.map((h,i)=>h[0]+' '+g1(h[1](e))).join(', ')}">${[1,.66,.33].map(q=>`<polygon points="${HEX.map((_,i)=>pt(i,R*q)).join(' ')}" fill="none" stroke="#3b626b"/>`).join('')}<polygon points="${v.map((x,i)=>pt(i,R*x)).join(' ')}" fill="rgba(79,214,232,.45)" stroke="#4fd6e8" stroke-width="2"/>${HEX.map((h,i)=>{const p=pt(i,R+13);return`<text x="${p[0]}" y="${+p[1]+4}" text-anchor="middle" font-size="11.5" fill="#f3efe4">${h[0]}</text>`}).join('')}</svg>`}
 const sw=c=>`<i class="sw" style="background:${c}"></i>`;
@@ -2276,20 +2292,20 @@ function codeBox(){const o=document.createElement('div');o.className='ov';o.inne
 const BASE={opti:[102,99],atls:[90,104],pist:[101,99],hamr:[103,99],jade:[96,103],shrf:[101,103],chro:[104,104],furn:[101,97],onyx:[93,110],skul:[107,94],jett:[104,104],falc:[103,105],luna:[94,107],musa:[94,105],dozr:[93,110],sona:[104,124],chee:[102,101],knig:[107,97]};
 /* 부품 한 등급이 공격과 방어를 올리는 정도. 역시 모의 경기로 잼 */
 const GA={tq:.0229,sp:.0127,jt:.0234,bt:.0192,cl:.0103,fr:0,ar:.0078,lg:.0019,ai:.0159,sn:.013},GD={tq:0,sp:.0138,jt:.0124,bt:.0006,cl:0,fr:.0422,ar:.0049,lg:.0039,ai:.0113,sn:.0142};
-const AD=(k,g)=>[GA,GD].map((W,i)=>Math.round((BASE[k]||[100,100])[i]*Math.exp(PK.reduce((s,q)=>s+W[q]*(g[q]-1),0))));
+const AD=(k,g)=>[GA,GD].map((W,i)=>Math.round((BASE[k]||[100,100])[i]*Math.exp(PK.reduce((s,q)=>s+W[q]*(g[q]-1),0)+KX*(i?xl(g,'sk')-1:xl(g,'hd')*.6+xl(g,'ft')*.4-1))));
 const TRAIT=[[['Hit Power',e=>e.tq],['Hit Speed',e=>e.sp],['Accuracy',e=>(e.ar+e.sn)/2],['Moves',e=>e.jt]],[['Toughness',e=>e.fr],['Defense',e=>(e.ai+e.sn)/2],['Endurance',e=>(e.bt+e.cl)/2],['Walk',0]]];
 const LV5=['Very low','Low','Medium','High','Very high'],lv5=(sp,f)=>{if(!f){const v=ROBOTS.find(r=>r.k===sp.r).mv;return v>=1.2?4:v>=1.05?3:v>=.93?2:v>=.8?1:0}const d=f(eff(sp))-avgG(sp.g);return d>=1.5?4:d>=.5?3:d>-.5?2:d>-1.5?1:0};
 const TN=['Basic','Mid','High','Top'];
 /* 등급대별 재질 */
-const MATL={tq:['Aluminum, copper coil','Chrome steel gears','Carburized steel gears','Titanium gears, NdFeB magnets'],sp:['Resin gears','Hardened steel gears','Ni-Cr steel rollers','Ceramic bearings'],jt:['Brass bushings','Steel ball bearings','Titanium shaft','Titanium shaft, ceramic bearings'],bt:['Aluminum cans','Ni-Co electrodes','Gel electrolyte','Ceramic electrolyte'],cl:['Aluminum heatsink','Copper fins','Copper pipes','Vapor chamber, graphene'],fr:['Fiberglass resin','7075 aluminum','Magnesium alloy','Titanium, carbon fiber'],ar:['Resin frame','Aluminum frame','Carbon frame','Titanium-carbon frame'],lg:['Resin frame','Aluminum frame','Carbon frame','Titanium-carbon frame'],ai:['Copper PCB','Gold-plated PCB','Ceramic PCB','Stacked ceramic PCB'],sn:['Resin lens','Tempered glass lens','Sapphire window','Gold-coated sapphire']};
+const MATL={tq:['Aluminum, copper coil','Chrome steel gears','Carburized steel gears','Titanium gears, NdFeB magnets'],sp:['Resin gears','Hardened steel gears','Ni-Cr steel rollers','Ceramic bearings'],jt:['Brass bushings','Steel ball bearings','Titanium shaft','Titanium shaft, ceramic bearings'],bt:['Aluminum cans','Ni-Co electrodes','Gel electrolyte','Ceramic electrolyte'],cl:['Aluminum heatsink','Copper fins','Copper pipes','Vapor chamber, graphene'],fr:['Fiberglass resin','7075 aluminum','Magnesium alloy','Titanium, carbon fiber'],ar:['Resin frame','Aluminum frame','Carbon frame','Titanium-carbon frame'],lg:['Resin frame','Aluminum frame','Carbon frame','Titanium-carbon frame'],ai:['Copper PCB','Gold-plated PCB','Ceramic PCB','Stacked ceramic PCB'],hd:['Resin fingers','Aluminum, steel joints','Carbon, steel knuckles','Titanium, tungsten knuckles'],ft:['Rubber pad','Aluminum, rubber','Carbon spring plate','Titanium, tungsten edge'],sk:['Low-carbon steel','Hardened steel','Titanium alloy','Boron carbide, carbon fiber'],sn:['Resin lens','Tempered glass lens','Sapphire window','Gold-coated sapphire']};
 const SKIN={opti:'Satin white painted metal',atls:'Brushed aluminum',pist:'Bare steel',hamr:'Hammered steel plate',jade:'Cast bronze',shrf:'Rusted painted steel',chro:'Mirror chrome steel',furn:'Red painted cast iron',onyx:'Gloss black steel',skul:'Matte black steel, bone plates',luna:'Spacesuit fabric'};
 function scoreBox(sp){const s=AD(sp.r,sp.g);return`<div class="ad">${[0,1].map(i=>{const O=MYR.map(r=>AD(r.k,sp.g)[i]),rk=O.filter(v=>v>s[i]).length+1,mine=MYR.some(r=>r.k===sp.r);return`<button class="sc ${i?'df':'at'}" data-ds="${i}"><h3>${i?'Defense':'Attack'} <b class="num">${s[i]}</b></h3><u><i style="width:${clamp(s[i]/3.3,4,100)}%"></i></u><p class="sm mut">${mine?`#${rk} of ${MYR.length}`:'Classic robot'}</p>${TRAIT[i].map(t=>{const v=lv5(sp,t[1]);return`<div class="tr5"><span>${t[0]}</span><em aria-label="${LV5[v]}">${[0,1,2,3,4].map(q=>`<i class="${q<=v?'y':''}"></i>`).join('')}</em></div>`}).join('')}<span class="mo">Details ›</span></button>`}).join('')}</div>`}
-function partBox(sp){const R=ROBOTS.find(r=>r.k===sp.r),e=eff(sp);return`<button class="skin lk" id="dsk"><span><span class="mut">Armor Skin</span> <b>${SKIN[R.k]||'Painted metal'}</b><br><span class="sm mut">Looks only</span></span><span>›</span></button>${PK.map(k=>{const P=PARTS[k],n=sp.g[k],m=R.mod[k]||0,t=tier(n);return`<button class="pr" data-dp="${k}">${th(k,t)}<div class="row sp"><b>${P.n}</b><span><span class="bdg t${t}">LV ${n} ${TN[t]}</span> ›</span></div><div class="sm">${P.t[t]} <span class="mut">· ${MATL[k][t]}</span></div><div class="pp"><div class="pip" aria-hidden="true">${Array.from({length:12},(_,i)=>i>=10&&i>=e[k]?'':`<i class="${i<Math.min(n,e[k])?'y':i<e[k]?'n':i<n?'x':''}"></i>`).join('')}</div>${m?`<span class="sm ${m>0?'wk':'bad'}">Trait ${m>0?'+':'−'}${Math.abs(m)}</span>`:''}</div></button>`}).join('')}<p class="sm mut">Yellow: trait bonus. Red: trait penalty.</p>`}
+function partBox(sp){const R=ROBOTS.find(r=>r.k===sp.r),e=eff(sp);return`${AK.map(k=>{const P=PARTS[k],n=xl(sp.g,k),m=R.mod[k]||0,t=tier(n);return`<button class="pr" data-dp="${k}">${th(k,t)}<div class="row sp"><b>${P.n}</b><span><span class="bdg t${t}">LV ${n} ${TN[t]}</span> ›</span></div><div class="sm">${P.t[t]} <span class="mut">· ${MATL[k][t]}</span></div><div class="pp"><div class="pip" aria-hidden="true">${Array.from({length:12},(_,i)=>i>=10&&i>=e[k]?'':`<i class="${i<Math.min(n,e[k])?'y':i<e[k]?'n':i<n?'x':''}"></i>`).join('')}</div>${m?`<span class="sm ${m>0?'wk':'bad'}">Trait ${m>0?'+':'−'}${Math.abs(m)}</span>`:''}</div></button>`}).join('')}<p class="sm mut">Yellow: trait bonus. Red: trait penalty.</p>`}
 /* ===== 첫 화면: 켜자마자 로봇 고르기 ===== */
 let pk={k:'opti',col:null},hTab='perf',rigT=0;const RK=k=>ROBOTS.find(r=>r.k===k);
-const homeSp=()=>S?.me||{r:pk.k,g:Object.fromEntries(PK.map(k=>[k,1])),col:pk.col||(pk.col=[...RK(pk.k).col]),arm:0,leg:0,name:pk.name||RK(pk.k).n,cards:[]};
+const homeSp=()=>S?.me||{r:pk.k,fin:pk.fin||'',g:Object.fromEntries(AK.map(k=>[k,1])),col:pk.col||(pk.col=[...RK(pk.k).col]),arm:0,leg:0,name:pk.name||RK(pk.k).n,cards:[]};
 /* 로봇을 바꿔도 부품 등급, 포인트, 순위는 그대로. 이름, 색, 팔다리 길이는 로봇마다 따로 기억 */
-function useRobot(k){const R=RK(k);if(S?.me){if(S.me.r===k)return;const G=S.gar||(S.gar={}),m=S.me;G[m.r]={col:m.col,name:m.name,arm:m.arm,leg:m.leg};const q=G[k]||{col:[...R.col],name:m.name===RK(m.r).n?R.n:m.name,arm:0,leg:0};S.me={...m,r:k,col:q.col,name:q.name,arm:q.arm||0,leg:q.leg||0};trR=null;save()}else if(pk.k!==k)pk={k,col:null}}
+function useRobot(k){const R=RK(k);if(S?.me){if(S.me.r===k)return;const G=S.gar||(S.gar={}),m=S.me;G[m.r]={col:m.col,name:m.name,arm:m.arm,leg:m.leg,fin:m.fin};const q=G[k]||{col:[...R.col],name:m.name===RK(m.r).n?R.n:m.name,arm:0,leg:0};S.me={...m,r:k,col:q.col,name:q.name,arm:q.arm||0,leg:q.leg||0,fin:q.fin||''};trR=null;save()}else if(pk.k!==k)pk={k,col:null}}
 function newGame(){const m=homeSp();S=Career.fresh();S.me={...m,g:{...m.g},name:String(m.name).trim().slice(0,10)||RK(m.r).n};sel=0;save()}
 const ZB='<button id="zb" aria-label="Zoom view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H20V10M20 4L14 10M10 20H4V14M4 20L10 14"/></svg></button>';
 function title(){offD();if(!zv)zReset();view='garage';SND.crowd(0);if(FV){FV.dispose();FV=null}mode('hq');const has=!!S?.me,sp=homeSp(),R=RK(sp.r),L=myR(),i=L.findIndex(r=>r.k===sp.r);
@@ -2308,7 +2324,7 @@ function homeBody(){const sp=homeSp(),R=RK(sp.r),b=$('#hb');
  else{b.innerHTML=`<div><label for="nm">Robot name</label><input type="text" id="nm" maxlength="10" value="${esc(sp.name)}" autocomplete="off"></div><div class="g c3">${['Main','Second','Glow'].map((n,j)=>`<div><label for="c${j}">${n}</label><input type="color" id="c${j}" value="${sp.col[j]}"></div>`).join('')}</div>`;
   const keep=()=>{if(S?.me)save()};$('#nm').oninput=e=>{const v=e.target.value.trim().slice(0,10)||R.n;if(S?.me)S.me.name=v;else pk.name=v;$('#hn').textContent=v;keep()};
   [0,1,2].forEach(j=>$('#c'+j).oninput=e=>{sp.col[j]=e.target.value;const m=rig.m.M;(j<2?[m.main,m.sub][j].color:m.glow.emissive).set(e.target.value).convertSRGBToLinear();keep()})}
- b.querySelectorAll('[data-ds]').forEach(x=>x.onclick=()=>{SND.ui();openD('score',+x.dataset.ds)});b.querySelectorAll('[data-dp]').forEach(x=>x.onclick=()=>{SND.ui();openD('part',x.dataset.dp)});click('#dsk',()=>openD('skin'))}
+ b.querySelectorAll('[data-ds]').forEach(x=>x.onclick=()=>{SND.ui();openD('score',+x.dataset.ds)});b.querySelectorAll('[data-dp]').forEach(x=>x.onclick=()=>{SND.ui();openD('part',x.dataset.dp)});}
 /* ===== 부품 3D 모형: 부품 10종 × 등급 4단계 ===== */
 let PR=null,PS=null,PC=null,pNow=null,pRy=.6,pDrag=0,pSkip=0,pMat=null;const pThumb={};
 function pInit(){if(PR!==null)return PR;try{const c=document.createElement('canvas');c.className='p3';PR=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});PR.outputEncoding=THREE.sRGBEncoding;PR.toneMapping=THREE.ACESFilmicToneMapping;PR.toneMappingExposure=.52;
@@ -2356,8 +2372,15 @@ function pModel(k,t){const M=pMats(),G=new THREE.Group(),H=Math.PI/2,T=THREE;
   if(!t){bx(.8,.62,.4,'pl');lens(0,0,.26,.22);bx(.3,.14,.12,'bk',[0,-.37,0]);cy(.03,.03,.02,'cu',[.3,.22,.21],Z)}
   else if(t<3){bx(1.35,.42,.32,t>1?'dk':'al');lens(-.42,0,.2,.16);lens(.42,0,.2,.16);bx(.26,.2,.06,'gn',[0,0,.18]);bx(.13,.1,.05,'bk',[0,0,.22]);if(t>1){cy(.3,.34,.1,'dk',[0,.27,0]);cy(.28,.28,.26,'gl',[0,.44,0]);cy(.3,.3,.07,'dk',[0,.6,0]);to(.283,.012,'lt',[0,.44,0],Z)}else bx(.5,.1,.3,'st',[0,-.26,0])}
   else{cy(.62,.68,.16,'ti',[0,-.36,0]);to(.62,.035,'gd',[0,-.27,0],Z);const o=put(new T.SphereGeometry(.56,36,20,0,Math.PI*2,0,H),'sa',[0,-.26,0]);ring(8,a=>{const g=new T.Group();g.rotation.y=a;G.add(g);const l=new T.Group();l.position.set(0,-.05,.5);l.rotation.x=-.25;g.add(l);lens(0,0,0,.1,l)});cy(.12,.12,.1,'gd',[0,.3,0]);sp(.09,'gl',[0,.35,0]);to(.67,.012,'lt',[0,-.42,0],Z)}}
+ if(k==='hd'){const m=['pl','al','cf','ti'][t],j=['al','st','dk','dk'][t],n=[2,3,4,4][t],w=t>1?.2:.24;cy(.3,.34,.24,j,[0,-.68,0]);cy(.36,.36,.07,t>2?'gd':'st',[0,-.54,0]);bx(.92,.72,.36,m,[0,-.14,0]);if(t>1)bx(.8,.5,.06,'dk',[0,-.14,.2]);
+  for(let i=0;i<n;i++){const X=(i-(n-1)/2)*(.86/n),g=new T.Group();g.position.set(X,.24,0);g.rotation.x=.35;G.add(g);cy(.09,.09,w+.03,j,[0,0,0],[0,0,H],g,20);bx(w*.82,.34,.2,m,[0,.2,0],[0,0,0],g);const q=new T.Group();q.position.set(0,.4,0);q.rotation.x=.75;g.add(q);cy(.08,.08,w+.02,'st',[0,0,0],[0,0,H],q,20);bx(w*.74,.3,.17,t?m:'al',[0,.17,0],[0,0,0],q);if(t>1)bx(w*.84,.16,.09,t>2?'gd':'st',[0,.06,-.15],[0,0,0],g);if(t>2)bx(w*.3,.02,.012,'lt',[0,.2,.105],[0,0,0],g)}
+  const g=new T.Group();g.position.set(.52,-.2,.04);g.rotation.z=-.7;G.add(g);cy(.1,.1,.26,j,[0,0,0],Z,g,20);bx(.2,.4,.2,m,[0,.24,0],[0,0,0],g);bx(.17,.24,.17,'st',[0,.52,.03],[.3,0,0],g)}
+ if(k==='ft'){const m=['pl','al','cf','ti'][t],j=['al','st','dk','dk'][t],n=[1,2,3,3][t];cy(.24,.24,.62,j,[0,.42,-.25],[0,0,H]);cy(.12,.12,.7,t>2?'gd':'st',[0,.42,-.25],[0,0,H]);[-1,1].forEach(s=>bx(.1,.5,.32,m,[s*.24,.2,-.25]));bx(.66,.2,.9,m,[0,0,-.16]);bx(.56,.12,.5,m,[0,.13,.1],[.3,0,0]);
+  for(let i=0;i<n;i++){const W=.66/n,X=(i-(n-1)/2)*W;bx(W*.86,.17,.5,m,[X,-.02,.52],[.08,0,0]);if(t)bx(W*.8,.14,.16,t>2?'gd':'st',[X,-.05,.82],[.15,0,0]);if(t)cy(.07,.07,W*.88,'st',[X,.03,.29],[0,0,H],G,18)}
+  if(t<2)bx(.72,.12,1.45,'bk',[0,-.16,.12]);else{for(let i=0;i<t;i++)bx(.62,.035,1.4,i%2?'cf':'dk',[0,-.17-i*.075,.12],[.02*i,0,0]);[-.4,.1,.5].forEach(z=>[-1,1].forEach(s=>cy(.045,.045,.16,'cu',[s*.24,-.2,z],[0,0,0],G,14)));bx(.7,.06,1.46,'bk',[0,-.38,.12])}if(t>2)[-1,1].forEach(s=>bx(.012,.03,.9,'lt',[s*.34,.0,-.1]))}
+ if(k==='sk'){const L=[['st'],['dk','st'],['ti','dk','al'],['wh','cf','ti','cf']][t],P=(R)=>{const s=new T.Shape();[[-.75,-.5],[.45,-.62],[.8,-.1],[.62,.55],[-.5,.62],[-.82,.12]].forEach(([x,y],i)=>s[i?'lineTo':'moveTo'](x*R,y*R));s.closePath();return s};L.forEach((m,i)=>ex(P(1-.13*(L.length-1-i)),.075,m,[i*.2-.1*L.length,0,-i*.24+.12*L.length]));const z=.12*L.length+.06,X=-.1*L.length,q=1-.13*(L.length-1);[[-.58,-.38],[.38,-.48],[.6,-.08],[.45,.4],[-.4,.46],[-.62,.1]].forEach(([x,y])=>cy(.045,.045,.05,t>2?'gd':'bk',[x*q+X,y*q,z],Z,G,10));if(t)bx(.8,.03,.02,t>2?'lt':'dk',[X,.0,z],[0,0,.25])}
  const b=new T.Box3().setFromObject(G),c=b.getCenter(V3()),r=b.getSize(V3()).length()/2,W=new T.Group();G.position.copy(c).negate();W.add(G);W.userData.r=r;return W}
-const pTilt={tq:.32,sp:.3,jt:.3,bt:.42,cl:.42,fr:.4,ar:.12,lg:.12,ai:.75,sn:.35};
+const pTilt={hd:.15,ft:.45,sk:.35,tq:.32,sp:.3,jt:.3,bt:.42,cl:.42,fr:.4,ar:.12,lg:.12,ai:.75,sn:.35};
 /* scale: 같은 부품끼리는 같은 배율로 그려 크기 차이가 보이게 함 */
 function pDraw(k,o,ry,w,h){const S=k==='ar'||k==='lg'?1.22:o.userData.r;PR.setSize(w,h,false);PC.aspect=w/h;const f=Math.tan(13*Math.PI/180)*Math.min(1,PC.aspect),d=S/f*(k==='ar'||k==='lg'?.86:.9);PC.position.set(0,Math.sin(pTilt[k])*d,Math.cos(pTilt[k])*d);PC.lookAt(0,0,0);PC.updateProjectionMatrix();o.rotation.y=ry;PS.add(o);PR.render(PS,PC);PS.remove(o)}
 const pFree=o=>o.traverse(q=>q.geometry&&q.geometry.dispose());
@@ -2368,14 +2391,15 @@ const th=(k,t)=>`<canvas class="th" data-th="${k},${t}" aria-hidden="true"></can
 function heroSet(k,t){const b=$('#zk #p3b')||$('#p3b');if(pNow){pFree(pNow.o);pNow=null}if(!b)return;if(!pInit()){b.innerHTML='<p class="sm mut">3D not supported</p>';return}b.append(PR.domElement);if(heroK!==k){heroK=k;pRy=k==='ar'||k==='lg'?-.1:.2}pNow={k,o:pModel(k,t)};pSkip=0;pTick(0)}
 function pTick(dt){if(!pNow)return;const b=$('#zk #p3b')||$('#p3b');if(!b||!b.contains(PR.domElement)){pFree(pNow.o);pNow=null;return}if(!pDrag)pRy+=dt*.7;if(pSkip++%2)return;PR.setPixelRatio(Math.min(2,devicePixelRatio||1));pDraw(pNow.k,pNow.o,pRy,b.clientWidth,b.clientHeight)}
 /* ===== 로봇 위 장착 위치 형광 표시 ===== */
-const LOC={tq:'Shoulders, elbows, hips, knees',sp:'Joint output shafts',jt:'All joints',bt:'Lower torso',cl:'Back plate',fr:'Full skeleton',ar:'Both arms',lg:'Both legs',ai:'Inside head',sn:'Eyes, pelvis'};
+const LOC={tq:'Shoulders, elbows, hips, knees',sp:'Joint output shafts',jt:'All joints',bt:'Lower torso',cl:'Back plate',fr:'Full skeleton',ar:'Upper arms, forearms',lg:'Thighs, shins',hd:'Fists, fingers',ft:'Feet, soles',sk:'Outer shell',ai:'Inside head',sn:'Eyes, pelvis'};
 /* 화면에서 누른 자리의 뼈대와 위치로 그 자리의 부품을 찾음 (첫 번째가 대표 부품) */
-function partsAt(n,p,w){const B=rig.m.B,b=n.slice(0,2),nh=rig.headless||!rig.m.bones.head,R=rig.m.headR||.1,x=Math.abs(p.x),q=new THREE.Vector3(),jn=[['ua',B.arm,'ar'],['fa',B.arm,'ar'],['th',B.leg,'lg'],['sh',B.leg,'lg']].find(j=>b===j[0]||j[0]==='fa'&&b==='ua'||j[0]==='sh'&&b==='th'?(q.setFromMatrixPosition(rig.m.bones[j[0]+n[2]].matrixWorld),Math.hypot(q.x-w.x,q.y-w.y)<j[1]*rig.m.s*1.35):0);if(jn)return[...(x>jn[1]*.95?['sp','tq']:['tq','sp']),'jt',jn[2]];const lim=(a,l,M)=>[M,'fr'];
- if(n==='head')return p.z>R*.45&&Math.abs(p.y-.125)<R*.55?['sn','ai']:['ai','sn'];if(n==='neck')return['jt','fr'];if(n==='waist')return['jt','fr','bt'];
- if(n==='pelvis')return p.z>.02&&x<.06?['sn','fr']:x>B.hw*.8?['tq','sp','jt']:['fr','jt','sn'];
- if(b==='ua')return lim(B.arm,B.ua,'ar',B.arm);if(b==='fa')return -p.y>B.fa-B.arm*.5?['jt','ar']:lim(B.arm,9,'ar',0);if(b==='ha')return['ar','jt'];
- if(b==='th')return lim(B.leg,B.th,'lg',B.leg);if(b==='sh')return -p.y>B.sh-B.leg*.5?['jt','lg']:lim(B.leg,9,'lg',0);if(b==='fo')return['lg','jt'];
- if(nh&&p.y>B.ch*.6&&p.z>0&&x<.1)return['sn','ai','fr'];if(x>B.sw*.82&&p.y>B.ch*.5)return['tq','sp','jt'];if(p.z<-B.cd*.3)return['cl','fr','bt'];return p.y<B.ch*.47?['bt','fr','cl']:['fr','bt','cl']}
+function partsAt(n,p,w){const B=rig.m.B,b=n.slice(0,2),nh=rig.headless||!rig.m.bones.head,R=rig.m.headR||.1,x=Math.abs(p.x),q=new THREE.Vector3();
+ if(n==='head')return p.z>R*.45&&Math.abs(p.y-.125)<R*.55?['sn','ai','sk']:['ai','sn','sk'];if(b==='ha')return['hd','jt','sk'];if(b==='fo')return['ft','jt','sk'];
+ const at=(m,a)=>{q.setFromMatrixPosition(rig.m.bones[m].matrixWorld);return Math.hypot(q.x-w.x,q.y-w.y)<a*rig.m.s*1.35},J=()=>[...(x>(b==='ua'||b==='fa'?B.arm:B.leg)*.95?['sp','tq']:['tq','sp']),'jt','sk'],d=n[2];
+ if(b==='ua'||b==='fa')return b==='ua'&&at(n,B.arm)||at('fa'+d,B.arm)?J():at('ha'+d,B.arm*.7)?['hd','jt','ar','sk']:['ar','fr','sk'];
+ if(b==='th'||b==='sh')return b==='th'&&at(n,B.leg)||at('sh'+d,B.leg)?J():at('fo'+d,B.leg*.7)?['ft','jt','lg','sk']:['lg','fr','sk'];
+ if(n==='neck')return['jt','fr'];if(n==='waist')return['jt','fr','bt'];if(n==='pelvis')return p.z>.02&&x<.06?['sn','fr','sk']:x>B.hw*.8?['tq','sp','jt','sk']:['fr','jt','sk'];
+ if(nh&&p.y>B.ch*.6&&p.z>0&&x<.1)return['sn','ai','fr','sk'];if(x>B.sw*.82&&p.y>B.ch*.5)return['tq','sp','jt','sk'];if(p.z<-B.cd*.3)return['cl','fr','bt','sk'];return p.y<B.ch*.47?['bt','fr','cl','sk']:['fr','bt','cl','sk']}
 let ray=null;function pickAt(q){if(!rig)return null;ray=ray||new THREE.Raycaster();const M=new Map();for(const n in rig.m.bones)M.set(rig.m.bones[n],n);const L=[];rig.m.root.updateMatrixWorld(true);rig.m.root.traverse(o=>{if(o.isMesh&&o.visible&&o.material!==hlM?.f)L.push(o)});gcam.updateMatrixWorld();
  for(const[a,b]of[[0,0],[0,-9],[0,9],[-9,0],[9,0],[-14,-14],[14,-14],[-14,14],[14,14]]){ray.setFromCamera({x:(q.x+a)/W3*2-1,y:1-(q.y+b)/H3*2},gcam);for(const h of ray.intersectObjects(L,false)){let o=h.object;while(o&&!M.has(o))o=o.parent;if(o)return{n:M.get(o),w:h.point,L:partsAt(M.get(o),o.worldToLocal(h.point.clone()),h.point)}}}return null}
 function tapPart(q){if(view!=='garage'||FT)return;const fix=$('.tabs [data-t="fix"].on'),home=$('#home');if(!zv&&!home&&!fix)return;const h=pickAt(q);if(!h)return;SND.ui();
@@ -2385,13 +2409,13 @@ function tapPart(q){if(view!=='garage'||FT)return;const fix=$('.tabs [data-t="fi
 function drawZ(first){let e=$('#zk');const y=first||!e?0:$('#zks').scrollTop;if(!e){e=document.createElement('div');e.id='zk';$('#zv').append(e)}$('#zv').classList.add('pk');$('#zv').style.setProperty('--pw2',PW()+'px');fit();
  const k=zv.k,sp=rig.sp,own=!!S?.me&&sp.r===S.me.r&&sp.g===S.me.g,mine=own||!S?.me&&sp.id===undefined&&!!$('#home');
  e.innerHTML=`<div class="zh"><h2>${PARTS[k].n}</h2>${own?`<span class="num wk">${fmt(S.pts)}P</span>`:''}<button id="zkx" aria-label="Close parts">✕</button></div><div class="zc" role="group" aria-label="Parts here">${zv.L.map(q=>`<button data-zk="${q}" class="${q===k?'on':''}" aria-pressed="${q===k}">${PARTS[q].s}</button>`).join('')}</div><div id="zks" class="g dd">${partPage(k,sp,zv.V)}</div>${mine?upBar(k):''}`;$('#zks').scrollTop=y;
- if(first){hlSet([k]);zv.hl=1.5}heroSet(k,zv.V??tier(sp.g[k]));fillThumbs();
+ if(first){hlSet([k]);zv.hl=1.5}heroSet(k,zv.V??tier(xl(sp.g,k)));fillThumbs();
  click('#zkx',()=>{zv.k=null;$('#zv').classList.remove('pk');e.remove();hlSet2();fit()});$$('#zk [data-zk]').forEach(b=>b.onclick=()=>{SND.ui();zv.k=b.dataset.zk;zv.V=null;drawZ(1)});$$('#zk [data-tc]').forEach(b=>b.onclick=()=>{SND.ui();zv.V=+b.dataset.tc;drawZ()});
- bindUp(k,()=>{showRobot(homeSp());zv.V=null;drawZ()})}
+ const re=()=>{showRobot(homeSp());zv.V=null;drawZ()};bindUp(k,re);bindFin(re)}
 /* 강화 줄: 다음 등급 효과, 가격, 가진 포인트 */
-function upBar(k){if(!S?.me)return`<div class="upb"><span class="sm">Start a run to earn points and upgrade</span><button data-ns>Start Run</button></div>`;const n=S.me.g[k],c=Career.cost(n),mx=n>=10,lo=c>S.pts,t=tier(n);
- return`<div class="upb"><span class="sm"><b>${mx?'LV 10 · Max level':`LV ${n} → ${n+1}`}</b>${!mx&&tier(n+1)>t?` <b class="wk">${PARTS[k].t[t+1]}</b>`:''}<br>${mx?PARTS[k].d:effTxt(k,n)}${lo&&!mx?`<br><span class="bad">Need ${fmt(c-S.pts)}P more</span>`:''}</span><button data-up ${mx||lo?'disabled':''}>${mx?'MAX':`Upgrade<br><span class="num">${fmt(c)}P</span>`}</button></div>`}
-function bindUp(k,f){const b=$$('[data-up]').pop(),n=$$('[data-ns]').pop();if(b)b.onclick=()=>{const g=S.me.g,c=Career.cost(g[k]);if(c>S.pts||g[k]>=10)return;S.pts-=c;g[k]++;SND.buy();save();f();toast(`${PARTS[k].s} LV ${g[k]}`)};if(n)n.onclick=()=>{SND.ui();newGame();f()}}
+function upBar(k){if(!S?.me)return`<div class="upb"><span class="sm">Start a run to earn points and upgrade</span><button data-ns>Start Run</button></div>`;const n=S.me.g[k],c=price(k),mx=n>=10,lo=c>S.pts,t=tier(n);
+ return`<div class="upb"><span class="sm"><b>${mx?'LV 10 · Max level':`LV ${n} → ${n+1}`}</b>${!mx&&tier(n+1)>t?` <b class="wk">${PARTS[k].t[t+1]}</b>`:''}<br>${mx?PARTS[k].d:effTxt(k,n)}${mx?'':lo?`<br><span class="bad">Need ${fmt(c-S.pts)}P more</span>`:S.rush?'<br>'+rushTxt():''}</span><button data-up ${mx||lo?'disabled':''}>${mx?'MAX':`Upgrade<br><span class="num">${fmt(c)}P</span>`}</button></div>`}
+function bindUp(k,f){const b=$$('[data-up]').pop(),n=$$('[data-ns]').pop();if(b)b.onclick=()=>{if(!buyP(k))return;f();toast(`${PARTS[k].s} LV ${S.me.g[k]}`)};if(n)n.onclick=()=>{SND.ui();newGame();f()}}
 /* 상세를 연 채로 화면 전체를 새로 그림 */
 function refD(){const d=dS,z=[gz,gx,gy],y=$('#pn').scrollTop;if(dFrom==='home')title();else hq('fix');showRobot(homeSp());[gz,gx,gy]=z;if(d.length){dS=d;drawD();$('#pn').scrollTop=y}}
 let heroK='',hlK=[],hlG=[],hlM=null,hlT=0;
@@ -2399,7 +2423,7 @@ function hlClear(){for(const g of hlG){g.parent?.remove(g);pFree(g)}hlG=[]}
 function hlSet(K){hlK=K;hlClear();const el=$('#hlb');if(el)el.remove();if(!K.length||!rig)return hlDim(0);
  const HC=Lin('#b6ff1a');if(!hlM){hlM={f:new THREE.MeshBasicMaterial({color:HC,transparent:true,opacity:.4,depthTest:false,depthWrite:false,toneMapped:false}),l:new THREE.LineBasicMaterial({color:HC.clone().multiplyScalar(1.8),transparent:true,opacity:.95,depthTest:false,toneMapped:false})}}
  const B=rig.m.B,b=rig.m.bones,H=Math.PI/2,nh=rig.headless||!b.head,R=rig.m.headR||.1,by={},T=THREE;
- const add=(n,g,p=[0,0,0],r=[0,0,0])=>{if(!b[n])return;const q=by[n]||(by[n]=new T.Group(),hlG.push(by[n]),b[n].add(by[n]),by[n]);const m=new T.Mesh(g,hlM.f),e=new T.LineSegments(new T.EdgesGeometry(g,15),hlM.l);[m,e].forEach((o,i)=>{o.position.set(...p);o.rotation.set(...r);o.renderOrder=900+i;o.frustumCulled=false;q.add(o)})};
+ const add=(n,g,p=[0,0,0],r=[0,0,0])=>{if(!b[n])return;const q=by[n]||(by[n]=new T.Group(),hlG.push(by[n]),b[n].add(by[n]),by[n]);const m=new T.Mesh(g,hlM.f),e=new T.LineSegments(g.attributes.position.count>3000?new T.BufferGeometry():new T.EdgesGeometry(g,15),hlM.l);[m,e].forEach((o,i)=>{o.position.set(...p);o.rotation.set(...r);o.renderOrder=900+i;o.frustumCulled=false;q.add(o)})};
  const cy=(a,h)=>new T.CylinderGeometry(a,a,h,28),bx=(x,y,z)=>new T.BoxGeometry(x,y,z),sp=a=>new T.SphereGeometry(a,12,8),J=f=>['L','R'].forEach(s=>{f('ua'+s,B.arm*1.25);f('fa'+s,B.arm*1.05);f('th'+s,B.leg*1.15);f('sh'+s,B.leg*1)}),seg=(n,a,l)=>add(n,cy(a,l),[0,-l/2,0]);
  for(const k of K){
   if(k==='tq')J((n,a)=>add(n,cy(a,a*1.9),[0,0,0],[0,0,H]));
@@ -2408,8 +2432,10 @@ function hlSet(K){hlK=K;hlClear();const el=$('#hlb');if(el)el.remove();if(!K.len
   if(k==='bt')add('chest',bx(B.cw*.5,B.ch*.42,B.cd*.55),[0,B.ch*.26,0]);
   if(k==='cl')add('chest',bx(B.cw*.72,B.ch*.62,B.cd*.2),[0,B.ch*.52,-B.cd*.55]);
   if(k==='fr'){['L','R'].forEach(s=>{seg('ua'+s,B.arm*.36,B.ua);seg('fa'+s,B.arm*.32,B.fa);seg('th'+s,B.leg*.34,B.th);seg('sh'+s,B.leg*.3,B.sh)});add('chest',cy(.022,B.ch+.05),[0,B.ch*.5,-B.cd*.12]);add('waist',cy(.022,.12),[0,.05,0]);[.35,.55,.75].forEach(y=>{const g=new T.TorusGeometry(B.cw*.38,.009,6,28);g.scale(1,B.cd/B.cw*.95,1);add('chest',g,[0,B.ch*y,0],[H,0,0])});add('chest',cy(.018,B.sw*2),[0,B.ch*.84,0],[0,0,H]);add('pelvis',cy(.024,B.hw*2.2),[0,-.02,0],[0,0,H])}
-  if(k==='ar')['L','R'].forEach(s=>{add('ua'+s,sp(B.arm*1.35));seg('ua'+s,B.arm*1.05,B.ua);seg('fa'+s,B.arm*1.05,B.fa);add('ha'+s,sp(B.arm*1.25),[0,-.05,0])});
-  if(k==='lg')['L','R'].forEach(s=>{seg('th'+s,B.leg*1.08,B.th);seg('sh'+s,B.leg*.95,B.sh);add('fo'+s,bx(B.leg*1.5,.06,.2),[0,-.03,.04])});
+  if(k==='ar')['L','R'].forEach(s=>{add('ua'+s,sp(B.arm*1.35));seg('ua'+s,B.arm*1.05,B.ua);seg('fa'+s,B.arm*1.05,B.fa)});
+  if(k==='hd')['L','R'].forEach(s=>add('ha'+s,sp(B.arm*1.35),[0,-.05,.01]));if(k==='ft')['L','R'].forEach(s=>add('fo'+s,bx(B.leg*1.7,.08,.24),[0,-.03,.045]));
+  if(k==='sk')for(const n in b)b[n].children.forEach(m=>{if(m.isMesh&&(m.material===rig.m.M.main||m.material===rig.m.M.sub))add(n,m.geometry.clone())});
+  if(k==='lg')['L','R'].forEach(s=>{seg('th'+s,B.leg*1.08,B.th);seg('sh'+s,B.leg*.95,B.sh)});
   if(k==='ai'){if(nh)add('chest',sp(.075),[0,B.ch*.78,0]);else add('head',sp(R*.62),[0,.12,-.012])}
   if(k==='sn'){if(nh)add('chest',cy(.05,.04),[0,B.ch*.75,B.cd*.5],[H,0,0]);else add('head',bx(R*1.5,R*.42,R*.35),[0,.125,R*.82]);add('pelvis',cy(.045,.04),[0,.02,0])}}
  hlDim(1);const w=$('#home .top3')||$('.m .top3');if(w){const e=document.createElement('div');e.id='hlb';e.innerHTML=`<i></i>${K.length>1?K.map(k=>PARTS[k].s).join(' + '):LOC[K[0]]}`;w.append(e)}}
@@ -2426,15 +2452,18 @@ cl:['자연 대류. 동력 불필요','강제 공랭. 구리의 높은 열전도
 fr:['경량. 강한 충격에 균열 발생','비강도 우수. 변형 저항 확보','진동·충격 흡수성 우수','티타늄 절점과 탄소 봉 구조. 최고 강성'],
 ar:['짧은 링크. 처짐으로 오차 발생','표준 링크. 직진성 확보','장축 링크. 원거리에서도 처짐 최소','신축 링크. 타격 순간 길이 보정'],
 lg:['짧은 링크. 보폭 제한','표준 링크. 하중 지지 안정','장축 링크. 탄성으로 보폭 증가','신축 링크. 최대 보폭과 추진력'],
+hd:['단순 집게. 충격 시 변형','3지 구조. 관절부 강철 보강','탄소 외피와 강철 너클. 타격력 집중','티타늄 골격과 텅스텐 너클. 손실 최소'],
+ft:['평면 고무 밑창. 충격력 분산','분할 발가락. 접지력 확보','탄소 판스프링. 킥 반발력 증가','티타늄 날과 텅스텐 테두리. 충격력 집중'],
+sk:['연강판. 찌그러짐 발생','표면 경화 강판. 긁힘과 함몰 감소','티타늄 판. 경량, 높은 내충격성','세라믹과 탄소 적층. 충격 분산 최대'],
 ai:['단일 칩. 피격 후 반응','이중 칩. 반복 동작 학습','4칩 구성. 다음 동작 예측','3단 적층. 경기 전개 사전 계산'],
 sn:['단안 카메라. 거리 오차 큼','양안 카메라와 자세 센서. 거리 측정 가능','레이저 거리 측정 추가','전방위 동시 감지. 흔들림 보정']};
 /* [이름, 값, 단위, 비교 방식, 기준] 값이 클수록 좋게 통일. 경기 계산식 그대로 */
-const ix=c=>x=>100*Math.exp(c*(x-1)),PV={tq:['Strike power',ix(K.tq),'','%'],sp:['Attack speed',ix(K.sp),'','%'],bt:['Power capacity',ix(K.bat*.5),'','%'],cl:['Cooling rate',ix(K.heat),'','%'],fr:['Impact resistance',ix(K.fr),'','%'],ar:['Punch accuracy',x=>100*sig(.35+K.acc*(x-1)),'%','%p'],lg:['Move speed',(x,R)=>walkV(R,x,1),'m/s','%'],ai:['Perfect block window',x=>.17+.013*x,'s','%'],sn:['Base accuracy',x=>100*sig(.35+K.acc*(x-1)),'%','%p'],jt:['Moves',x=>canT(x).length,'','']};
+const ix=c=>x=>100*Math.exp(c*(x-1)),PV={tq:['Strike power',ix(K.tq),'','%'],sp:['Attack speed',ix(K.sp),'','%'],bt:['Power capacity',ix(K.bat*.5),'','%'],cl:['Cooling rate',ix(K.heat),'','%'],fr:['Impact resistance',ix(K.fr),'','%'],ar:['Punch accuracy',x=>100*sig(.35+K.acc*(x-1)),'%','%p'],lg:['Move speed',(x,R)=>walkV(R,x,1),'m/s','%'],ai:['Perfect block window',x=>.17+.013*x,'s','%'],hd:['Punch power',ix(KX),'','%'],ft:['Kick power',ix(KX),'','%'],sk:['Skin strength',ix(KX),'','%'],sn:['Base accuracy',x=>100*sig(.35+K.acc*(x-1)),'%','%p'],jt:['Moves',x=>canT(x).length,'','']};
 const canT=x=>TK.filter(q=>TECH[q].jt<=Math.max(1,x)||FREE.includes(q)),nmT=L=>[...new Set(L.map(q=>TECH[q].n))].join(', ');
 const fV=(k,x,R)=>{const v=PV[k][1](x,R);return(k==='lg'?v.toFixed(2):k==='ai'?v.toFixed(3):Math.round(v))+PV[k][2]};
 const fD=(k,a,b,R)=>{const f=PV[k][1],u=PV[k][3],p=f(a,R),q=f(b,R),d=Math.round(u==='%'?(q/p-1)*100:q-p);return(d>0?'+':d<0?'−':'±')+Math.abs(d)+u};
 const BASIS={ar:'1등급 상대 기준. 거리와 상대 동작에 따라 변동',sn:'1등급 상대 기준. 펀치·킥 공통',lg:'직접 조종 시 초당 이동 거리',ai:'피격 직전 방어 입력이 인정되는 시간',jt:'직접 조종 시 사용 가능한 타격·관절기 합계'};
-const PWHY={tq:['관절 회전력 발생','타격, 테이크다운, 조르기 위력 증가','전력 소모와 발열 증가. 배터리·냉각 동반 강화 권장'],sp:['모터 회전을 관절 속도로 변환','공격 간격 단축, 연속기 연결률 상승','전력 소모와 발열 증가'],jt:['관절 회전축 수와 가동 범위 결정','상위 기술 해금, 서브미션 공격·탈출 강화','단계별 해금 기술은 아래 표 참조'],bt:['전 구동부 전력 공급','최대 전력 증가, 라운드 후반 출력 유지','방전 시 출력 40% 감소'],cl:['구동부 열 배출','과열 지연, 연속 공격 시간 연장','열 80% 초과 시 출력 저하 시작'],fr:['하중 지지, 충격 분산','전 부위 피해 감소','머리 내구 0은 즉시 KO. 생존력에 가장 큰 영향'],ar:['펀치 궤적과 도달 정밀도 결정','펀치 명중률, 클린치 유지력 증가','No effect on kicks'],lg:['보행, 킥, 하중 지지','이동 속도, 킥 명중률, 테이크다운 방어 증가','이동 속도는 로봇 체급의 영향이 더 큼'],ai:['상대 동작 분석, 방어 시점 계산','방어 판정 시간 연장, 자동 전투 판단력 향상','미조작 시 자동 전투 성능에도 적용'],sn:['거리·자세 측정, 균형 제어','명중률, 회피율, 균형 회복 속도 증가','공격과 방어 양쪽에 적용']};
+const PWHY={tq:['관절 회전력 발생','타격, 테이크다운, 조르기 위력 증가','전력 소모와 발열 증가. 배터리·냉각 동반 강화 권장'],sp:['모터 회전을 관절 속도로 변환','공격 간격 단축, 연속기 연결률 상승','전력 소모와 발열 증가'],jt:['관절 회전축 수와 가동 범위 결정','상위 기술 해금, 서브미션 공격·탈출 강화','단계별 해금 기술은 아래 표 참조'],bt:['전 구동부 전력 공급','최대 전력 증가, 라운드 후반 출력 유지','방전 시 출력 40% 감소'],cl:['구동부 열 배출','과열 지연, 연속 공격 시간 연장','열 80% 초과 시 출력 저하 시작'],fr:['하중 지지, 충격 분산','전 부위 피해 감소','머리 내구 0은 즉시 KO. 생존력에 가장 큰 영향'],ar:['펀치 궤적과 도달 정밀도 결정','펀치 명중률, 클린치 유지력 증가','No effect on kicks'],lg:['보행, 킥, 하중 지지','이동 속도, 킥 명중률, 테이크다운 방어 증가','이동 속도는 로봇 체급의 영향이 더 큼'],hd:['타격 지점 접촉, 충격 전달','펀치와 그라운드 타격 피해 증가','킥에는 영향 없음'],ft:['접지, 킥 충격 전달','킥과 니킥 피해 증가','이동 속도는 Leg Module이 결정'],sk:['외부 충격 1차 흡수','모든 타격 피해 감소','마감 선택은 외형만 변경. 성능 영향 없음'],ai:['상대 동작 분석, 방어 시점 계산','방어 판정 시간 연장, 자동 전투 판단력 향상','미조작 시 자동 전투 성능에도 적용'],sn:['거리·자세 측정, 균형 제어','명중률, 회피율, 균형 회복 속도 증가','공격과 방어 양쪽에 적용']};
 const TWHY=[[['1회 적중 시 피해량','스트레이트, 어퍼컷 등 고위력 기술 중심','연타로 누적 피해 확보',['tq']],['공격 사이 간격','잽 이후 연속기 연결','단타 후 즉시 방어 전환',['sp']],['목표 부위 적중 정밀도','원거리에서 머리 공략','근접 후 몸통 우선 공략',['ar','sn']],['사용 가능 기술 수와 서브미션 위력','테이크다운 후 관절기·초크 마무리','입식 타격 중심',['jt']]],[['피격 시 피해 감소율','근접 난타전 유리','맞교환 회피, 치고 빠지기',['fr']],['방어·회피 성공률','방어 후 반격 중심','방어 입력을 한 박자 일찍',['ai','sn']],['전력과 열의 지속 능력','후반 라운드까지 연속 공세','휴식 시 냉각·배터리 보충 우선',['bt','cl']],['전후 이동과 회전 속도','거리 조절 후 진입 타격','케이지 중앙 유지, 상대 접근 대기',['lg']]]];
 const SKWHY={opti:'백색 무광 도장. 쓸림 다수, 부식 없음',atls:'절삭 가공 결 노출. 청색 도장 모서리 박리',pist:'무도장 강철. 가공 결과 유막 노출',hamr:'단조 타흔, 용접선, 부분 부식',jade:'주조 표면. 청록색 산화 피막 형성',shrf:'청록 도장 박리. 노출부 적갈색 부식',chro:'경면 크롬 도금. 잔흠집과 함몰 다수',furn:'거친 주철에 후막 도장. 대형 박리와 그을음',onyx:'흑색 유광 도장. 깊은 긁힘 노출',skul:'흑색 무광 분체 도장. 변색된 골격형 판 부착',luna:'고밀도 직물 외피. 오염 외 손상 적음'};
 let dS=[],dY=0,dFrom='home',dT=null;
@@ -2445,28 +2474,32 @@ const pips=v=>`<em>${[0,1,2,3,4].map(q=>`<i class="${q<=v?'y':''}"></i>`).join('
 const partBtn=(k,sp)=>{const t=tier(sp.g[k]);return`<button class="lk" data-dp="${k}">${th(k,t)}<span><b>${PARTS[k].n}</b><br><span class="sm mut">LV ${sp.g[k]} · ${MATL[k][t]}</span></span><span>›</span></button>`};
 /* 등급 1~10 막대. 한 가지 색, 지금 등급만 강조, 0에서 시작 */
 function gBars(k,g,m,R){const V=Array.from({length:10},(_,i)=>PV[k][1](i+1+m,R)),mx=Math.max(...V);return`<div class="gb" role="img" aria-label="${PV[k][0]} by level: ${V.map((_,i)=>'LV '+(i+1)+' '+fV(k,i+1+m,R)).join(', ')}">${V.map((v,i)=>`<div class="${i+1===g?'now':''}"><b class="num">${i+1===g||i===9||(i===0&&g>2)?fV(k,i+1+m,R):''}</b><u style="height:${(v/mx*100).toFixed(1)}%"></u><span>${i+1}</span></div>`).join('')}</div>`}
-function partPage(a,sp,pv){const R=RK(sp.r),e=eff(sp),P=PARTS[a],g=sp.g[a],m=R.mod[a]||0,T=tier(g),V=pv??T,gv=V===T?g:TG[V],W=PWHY[a];let h='';
+/* 외장 마감 고르기: 모양만 바뀜 */
+const FINS=[['','Original',1,'linear-gradient(135deg,#7b8a90,#3c474c)'],['matte','Matte',1,'#59646a'],['brush','Brushed',4,'repeating-linear-gradient(90deg,#aab2b8 0 2px,#868f95 2px 4px)'],['carbon','Carbon',7,'repeating-linear-gradient(45deg,#17191c 0 4px,#41474d 4px 8px)'],['chrome','Chrome',7,'linear-gradient(180deg,#f6fbff 0,#93a4b0 45%,#38434b 52%,#dfe9ef 100%)'],['gold','Gold',10,'linear-gradient(135deg,#fff0a8,#d9a02a 55%,#8a5a10)']];
+function finBox(sp){if(sp.id!==undefined)return'';const n=xl(sp.g,'sk'),c=sp.fin||'';return`<h3>Finish</h3><div class="fins" role="group" aria-label="Finish">${FINS.map(([k,t,l,b])=>`<button data-fin="${k}" class="${k===c?'sel':''}" aria-pressed="${k===c}" ${n<l?'disabled':''}><i style="background:${b}"></i><span>${n<l?'LV '+l:t}</span></button>`).join('')}</div>`}
+function bindFin(f){$$('[data-fin]').forEach(b=>{if(b.closest('#zk')||!$('#zk'))b.onclick=()=>{SND.ui();if(S?.me){S.me.fin=b.dataset.fin;save()}else pk.fin=b.dataset.fin;f()}})}
+function partPage(a,sp,pv){const R=RK(sp.r),e=eff(sp),P=PARTS[a],g=xl(sp.g,a),m=R.mod[a]||0,T=tier(g),V=pv??T,gv=V===T?g:TG[V],W=PWHY[a];let h='';
   h=`<div class="hr"><div id="p3b" aria-label="${P.n} 3D shape"></div><dl class="sp2"><dt>Level</dt><dd><span class="bdg t${V}">LV ${V===T?g:TR[V]} ${TN[V]}</span></dd><dt>Spec</dt><dd>${P.t[V]}</dd><dt>Material</dt><dd>${MATL[a][V]}</dd><dt>Location</dt><dd>${LOC[a]}</dd></dl></div>
   <p class="ft">${V===T?'Equipped':`Compare <b class="num">${fD(a,g+m,gv+m,R)}</b>`}<span>${MWHY[a][V]}</span></p>
   <h3>Level Comparison</h3><p class="sm mut">${PV[a][0]} · vs LV 1</p><div class="tc">${[0,1,2,3].map(i=>`<button data-tc="${i}" class="${i===V?'sel':''}" aria-pressed="${i===V}">${th(a,i)}<span class="bdg t${i}">${TR[i]}</span><b class="num">${fV(a,TG[i]+m,R)}</b><span class="sm">${i?fD(a,1+m,TG[i]+m,R):'Base'}</span></button>`).join('')}</div>
   ${gBars(a,g,m,R)}<p class="sm mut">X: level, bar: ${PV[a][0]}. ${BASIS[a]||'Index, 100 = LV 1 with no trait'}${m?`. ${R.n} trait ${m>0?'+':'−'}${Math.abs(m)}`:''}</p>
   <h3>Function</h3><dl class="sp2 wd"><dt>Role</dt><dd>${W[0]}</dd><dt>Effect</dt><dd>${W[1]}</dd><dt>Note</dt><dd>${W[2]}</dd>${m?`<dt>Trait</dt><dd class="${m>0?'wk':'bad'}">${R.n} ${m>0?'+':'−'}${Math.abs(m)} LV</dd>`:''}</dl>`;
   if(a==='jt'){const nx=[];for(let x=g+1;x<=10;x++){const w=canT(x+m).filter(q=>!canT(x-1+m).includes(q));if(w.length)nx.push(`<div class="sg"><b>LV ${x}</b><span>${nmT(w)}</span></div>`)}h+=`<h3>Available Moves</h3><p>${nmT(canT(e.jt))}</p>${nx.length?`<h3>Next Unlocks</h3>${nx.join('')}`:''}`}
+ if(a==='sk')h=finBox(sp)+h+`<h3>Factory Skin</h3><dl class="sp2 wd"><dt>Base</dt><dd>${SKIN[R.k]||'Painted metal'}</dd><dt>Detail</dt><dd>${SKWHY[R.k]||'도장 박리와 긁힘 다수'}</dd></dl>`;
  return h}
 function drawD(){const[t,a,b]=dS[dS.length-1],sp=homeSp(),R=RK(sp.r),e=eff(sp),same=q=>({r:q.k,g:sp.g});let h='',n='',K2=[],hero=null;const y0=dT!==null?$('#pn').scrollTop:0;
- if(t==='part'){const P=PARTS[a],g=sp.g[a],m=R.mod[a]||0,T=tier(g),V=dT===null?T:dT;n=P.n;K2=[a];hero=[a,V];
+ if(t==='part'){const P=PARTS[a],g=xl(sp.g,a),m=R.mod[a]||0,T=tier(g),V=dT===null?T:dT;n=P.n;K2=[a];hero=[a,V];
   h=partPage(a,sp,dT)+upBar(a)}
  else if(t==='score'){const s=AD(sp.r,sp.g)[a],A=MYR.map(r=>[r,AD(r.k,sp.g)[a]]).sort((x,y)=>y[1]-x[1]),mx=A[0][1];n=a?'Defense':'Attack';
   h=`<div class="dc row sp ${a?'df':'at'}"><span>${n} Index</span><b class="big num">${s}</b></div><dl class="sp2 wd"><dt>Definition</dt><dd>모의 경기 시간당 ${a?'피해 억제량':'가한 피해량'}</dd><dt>Base</dt><dd>100 = all parts at LV 1</dd></dl><h3>Breakdown</h3>${TRAIT[a].map((q,i)=>`<button class="lk ${a?'df':'at'}" data-dt="${a},${i}"><span><b>${q[0]}</b><br><span class="sm mut">${TWHY[a][i][0]}</span></span><span class="tr5">${pips(lv5(sp,q[1]))}</span><span>›</span></button>`).join('')}
   <h3>Same-Parts Ranking</h3>${A.map(([r,v])=>`<div class="cb ${a?'df':'at'} ${r.k===sp.r?'me2':''}"><span>${r.n}</span><u><i style="width:${v/mx*100}%"></i></u><span class="num">${v}</span></div>`).join('')}<p class="sm mut">공격과 방어는 상호 보완 관계. 동일 부품 시 전 로봇 승률 약 50%</p>`}
  else if(t==='trait'){const q=TRAIT[a][b],w=TWHY[a][b],v=lv5(sp,q[1]);n=q[0];K2=w[3];
   h=`<div class="dc row sp ${a?'df':'at'}"><b>${LV5[v]}</b><span class="tr5">${pips(v)}</span></div><dl class="sp2 wd"><dt>Definition</dt><dd>${w[0]}</dd><dt>Usage</dt><dd>${v>2?w[1]:v<2?w[2]:w[1]+'<br>'+w[2]}</dd></dl><h3>Current Values</h3>${w[3].map(k=>`<div class="sg"><span>${PV[k][0]}<br><span class="sm mut">${BASIS[k]||'Index, 100 = LV 1 with no trait'}</span></span><b class="num">${fV(k,e[k],R)}</b></div>`).join('')}<h3>Related Parts</h3>${w[3].map(k=>partBtn(k,sp)).join('')}<h3>Same-Parts Ranking</h3>${[4,3,2,1,0].map(l=>[l,MYR.filter(r=>lv5(same(r),q[1])===l)]).filter(x=>x[1].length).map(([l,L])=>`<div class="sg ${a?'df':'at'}"><span class="tr5">${pips(l)}</span><span>${L.map(r=>r.k===sp.r?`<b class="wk">${r.n}</b>`:r.n).join(', ')}</span></div>`).join('')}`}
- else{n='Armor Skin';h=`<dl class="sp2 wd"><dt>Material</dt><dd><b>${SKIN[R.k]||'Painted metal'}</b></dd><dt>Condition</dt><dd>${SKWHY[R.k]||'도장 박리와 긁힘 다수'}</dd><dt>Look</dt><dd>${R.sh}</dd><dt>Wear</dt><dd>주먹, 발, 정강이에 집중</dd><dt>Stats</dt><dd>영향 없음. 내충격성은 프레임이 결정</dd></dl><h3>Related Parts</h3>${partBtn('fr',sp)}`}
  const p=$('#pn');p.innerHTML=`<div class="dh"><button id="dx" aria-label="Back">◀ Back</button><h2>${n}</h2></div><div class="g dd">${h}</div>`;p.scrollTop=y0;click('#dx',backD);
  if(rigT0!==rig||hlK.join()!==K2.join()||(K2.length&&!$('#hlb'))){rigT0=rig;hlSet(K2)}
  if(hero)heroSet(...hero);else if(pNow){pFree(pNow.o);pNow=null}fillThumbs();
  p.querySelectorAll('[data-tc]').forEach(x=>x.onclick=()=>{SND.ui();dT=+x.dataset.tc;drawD();p.scrollTop=0});
- p.querySelectorAll('[data-dp]').forEach(x=>x.onclick=()=>{SND.ui();openD('part',x.dataset.dp)});p.querySelectorAll('[data-dt]').forEach(x=>x.onclick=()=>{SND.ui();openD('trait',...x.dataset.dt.split(',').map(Number))});if(t==='part')bindUp(a,()=>{dT=null;refD()})}
+ p.querySelectorAll('[data-dp]').forEach(x=>x.onclick=()=>{SND.ui();openD('part',x.dataset.dp)});p.querySelectorAll('[data-dt]').forEach(x=>x.onclick=()=>{SND.ui();openD('trait',...x.dataset.dt.split(',').map(Number))});if(t==='part'){bindUp(a,()=>{dT=null;refD()});bindFin(refD)}}
 let rigT0=null;
 /* ===== 본부 ===== */
 let tab='fix',buyK=null;
@@ -2474,14 +2507,17 @@ function recPart(){const f=S.fights[0];return f?.rec||null}
 function hq(t=tab){offD();tab=t;view='garage';SND.crowd(0);if(FV){FV.dispose();FV=null}mode('hq');if(t!=='train'&&(!rig||rig.sp.id!==undefined||t==='fix'||rig.sp.r!==S.me.r||rig.sp.g!==S.me.g))showRobot(S.me);
  show(`<div class="scr m"><div class="hd"><div><div class="f">${esc(S.me.name)}</div><div class="sm">${RN()} · LV ${g1(avgG(S.me.g))} · ${S.w}W ${S.l}L</div></div><div><div class="pts num">${fmt(S.pts)}P</div></div><button id="cr">Change Robot</button></div><div class="top3">${ZB}</div><button class="go gsb" id="gs"></button><div class="pan" id="pn" style="flex:1"></div><nav class="tabs">${[['fix','Garage'],['train','Train'],['rank','Roster'],['fight','Fight'],['log','Log']].map(([k,n])=>`<button data-t="${k}" class="${k===t?'on':''}">${n}</button>`).join('')}</nav></div>`);
  click('#zb',()=>openZ({name:()=>rig&&rig.sp.name||S.me.name,sub:()=>RK(rig.sp.r).style,go:0,end:()=>{const d=dS,y=$('#pn').scrollTop;hq(tab);if(d.length){dS=d;drawD()}$('#pn').scrollTop=y}}));click('#cr',()=>{jy=null;title()});goBtn();$$('.tabs button').forEach(b=>b.onclick=()=>{SND.ui();jy=null;hq(b.dataset.t)});({train:fillTrain,fix:tabFix,rank:tabRank,fight:tabFight,log:tabLog})[t]()}
-const EF={tq:(a,b)=>['Strike damage',Math.exp(K.tq*(b-a))],sp:(a,b)=>['Attack interval',Math.exp(-K.sp*(b-a))],jt:null,bt:(a,b)=>['Max battery',Math.exp(K.bat*.5*(b-a))],cl:(a,b)=>['Heat removal',Math.exp(K.heat*(b-a))],fr:(a,b)=>['Damage taken',Math.exp(-K.fr*(b-a))]};
+const EF={tq:(a,b)=>['Strike damage',Math.exp(K.tq*(b-a))],sp:(a,b)=>['Attack interval',Math.exp(-K.sp*(b-a))],jt:null,bt:(a,b)=>['Max battery',Math.exp(K.bat*.5*(b-a))],cl:(a,b)=>['Heat removal',Math.exp(K.heat*(b-a))],fr:(a,b)=>['Damage taken',Math.exp(-K.fr*(b-a))],hd:(a,b)=>['Punch damage',Math.exp(KX*(b-a))],ft:(a,b)=>['Kick damage',Math.exp(KX*(b-a))],sk:(a,b)=>['Damage taken',Math.exp(-KX*(b-a))]};
+const price=k=>Career.cost(S.me.g[k],k,S.rush||0);
+function buyP(k){const c=price(k),g=S.me.g;if(c>S.pts||g[k]>=10)return 0;S.pts-=c;g[k]++;S.rush=(S.rush||0)+1;SND.buy();save();return 1}
+const rushTxt=()=>S.rush?`<span class="wk">Rush price +${Math.round(Career.RUSH*S.rush*100)}%</span>`:'';
 function effTxt(k,n){const e=eff(S.me)[k];if(k==='jt'){const cur=Math.max(1,e),nw=TK.filter(t=>!FREE.includes(t)&&TECH[t].jt>cur&&TECH[t].jt<=e+1);return nw.length?'Unlocks: '+nw.map(t=>TECH[t].n).join(', '):'Better submissions, escapes'}
  if(k==='ai'){const r=x=>(.17+.013*x).toFixed(3);return`Perfect block ${r(e)}s → ${r(e+1)}s`}if(k==='sn'){const r=x=>(100*sig(.35+K.acc*(x-n))).toFixed(1);return`Accuracy ${r(e)}% → ${r(e+1)}%`}if(k==='ar'){const r=x=>(100*sig(.35+K.acc*(x-n))).toFixed(1);return`Punch accuracy ${r(e)}% → ${r(e+1)}%`}if(k==='lg'){const q=ROBOTS.find(r=>r.k===S.me.r),r=x=>walkV(q,x,1).toFixed(2);return`Walk ${r(e)} → ${r(e+1)}m/s`}
  const f=EF[k](n,n+1);const base=EF[k](1,n)[1];return`${f[0]} ${Math.round(base*100)} → ${Math.round(base*f[1]*100)}`}
 function tabFix(){const rc=recPart(),g=S.me.g,low=PK.slice().sort((a,b)=>g[a]-g[b])[0],p=$('#pn');
- p.innerHTML=(g.tq-g.cl>=3?'<p class="wk sm" style="padding-bottom:6px">Torque far above Cooling: overheat risk.</p>':'')+PK.map(k=>{const P=PARTS[k],n=g[k],c=Career.cost(n),t=tier(n),mx=n>=10;return`<div class="part"><div data-i="${k}" role="button" tabindex="0">${th(k,t)}<div><b>${P.n} <span class="mut">›</span></b>${k===rc?' <span class="wk sm">Best</span>':''}<div class="sm mut">LV ${n} · ${P.t[t]}${!mx&&tier(n+1)>t?` → <span class="wk">${P.t[t+1]}</span>`:''}</div><div class="sm">${mx?P.d:effTxt(k,n)}</div></div><div class="pip">${Array.from({length:10},(_,i)=>`<i class="${i<n?'y':i===n?'n':''}"></i>`).join('')}</div></div><button data-k="${k}" ${mx||c>S.pts?'disabled':''} aria-label="${P.n} Upgrade">${mx?'MAX':`Upgrade<br><span class="num">${fmt(c)}P</span>`}</button></div>`}).join('')+
+ p.innerHTML=(g.tq-g.cl>=3?'<p class="wk sm" style="padding-bottom:6px">Torque far above Cooling: overheat risk.</p>':'')+`<p class="sm mut" style="padding-bottom:4px">강화할 때마다 다음 가격 +30%. 경기 후 초기화. ${rushTxt()}</p>`+AK.map(k=>{const P=PARTS[k],n=g[k],c=price(k),t=tier(n),mx=n>=10;return`<div class="part"><div data-i="${k}" role="button" tabindex="0">${th(k,t)}<div><b>${P.n} <span class="mut">›</span></b>${k===rc?' <span class="wk sm">Best</span>':''}<div class="sm mut">LV ${n} · ${P.t[t]}${!mx&&tier(n+1)>t?` → <span class="wk">${P.t[t+1]}</span>`:''}</div><div class="sm">${mx?P.d:effTxt(k,n)}</div></div><div class="pip">${Array.from({length:10},(_,i)=>`<i class="${i<n?'y':i===n?'n':''}"></i>`).join('')}</div></div><button data-k="${k}" ${mx||c>S.pts?'disabled':''} aria-label="${P.n} Upgrade">${mx?'MAX':`Upgrade<br><span class="num">${fmt(c)}P</span>`}</button></div>`}).join('')+
  `<div style="padding-top:14px" class="g"><h3 style="font-size:20px">Limb Length (free)</h3>${[['arm','Arm Length','Longer: more reach, weaker upper, armbar risk'],['leg','Leg Length','Longer: more kick reach, weaker vs takedowns']].map(([k,n,d])=>`<div><div class="row"><button data-l="${k}" data-d="-5" aria-label="${n} shorter">−</button><div style="text-align:center"><b>${n} <span class="num">${S.me[k]>0?'+':''}${S.me[k]}%</span></b></div><button data-l="${k}" data-d="5" aria-label="${n} longer">+</button></div><p class="sm mut" style="padding-top:4px">${d}</p></div>`).join('')}<div class="row"><button id="mt">${SND.on?'Sound: On':'Sound: Off'}</button><button id="ql">Graphics: ${['Low','Medium','High'][QL]}</button></div><div class="row"><button id="cb">Save Code</button><button id="tt">Home</button></div></div>`;
- fillThumbs();p.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{SND.ui();openD('part',b.dataset.i)});p.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,c=Career.cost(g[k]);if(c>S.pts||g[k]>=10)return;S.pts-=c;g[k]++;SND.buy();save();const y=p.scrollTop;hq('fix');$('#pn').scrollTop=y;toast(`${PARTS[k].s} LV ${g[k]}`)});
+ fillThumbs();p.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{SND.ui();openD('part',b.dataset.i)});p.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(!buyP(k))return;const y=p.scrollTop;hq('fix');$('#pn').scrollTop=y;toast(`${PARTS[k].s} LV ${g[k]}`)});
  p.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.me[b.dataset.l]=clamp((S.me[b.dataset.l]||0)+ +b.dataset.d,-10,10);SND.servo();save();const y=p.scrollTop;hq('fix');$('#pn').scrollTop=y});
  click('#mt',()=>{SND.mute(SND.on);try{localStorage.setItem('rf_mute',SND.on?'0':'1')}catch(e){}$('#mt').textContent=SND.on?'Sound: On':'Sound: Off'});click('#ql',()=>{setQ((QL+2)%3,[GR.S,AR.S]);slowN=0;try{localStorage.setItem('rf_q',QL)}catch(e){}$('#ql').textContent='Graphics: '+['Low','Medium','High'][QL]});click('#cb',codeBox);click('#tt',title)}
 /* ===== 선수 명단과 상세 ===== */
@@ -2508,7 +2544,7 @@ function player(id){const O=ORD(),i=O.indexOf(id),x=id?Career.rankers()[id]:null
  <div class="tabs thr"><button id="bk">List</button><button id="p0" ${i?'':'disabled'}>◀ ${i?'#'+(i)+'':'None'}</button><button id="p1" ${i<O.length-1&&(i<99||O[100]===0)?'':'disabled'}>${i<99?'#'+(i+2)+'':O[100]===0&&i===99?'My robot':'None'} ▶</button></div></div>`);
  click('#zb',()=>{let c=i;const L=O.slice(0,O[100]===0?101:100).filter(q=>q||has),X=()=>L[c];c=L.indexOf(id);openZ({name:()=>X()?Career.rankers()[X()].n:S.me.name,sub:()=>{const q=X(),R=RK(q?Career.rankers()[q].r:S.me.r),n=O.indexOf(q);return(n===100?'Unranked':'#'+(n+1))+' · '+R.n},go:d=>{c=(c+d+L.length)%L.length;showRobot(X()?Career.spec(X()):mySpec())},end:()=>{if(X()!==id||!id)player(X())}})});if(o)goBtn(o);const near=n=>()=>{const y=jy;player(O[n]);jy=y===null?null:y+(n-i)*56};click('#bk',roster);click('#p0',near(i-1));click('#p1',near(i+1))}
 function tabLog(){$('#pn').innerHTML=S.fights.length?S.fights.map(f=>`<div class="rk" style="grid-template-columns:40px minmax(0,1fr) auto"><span class="f" style="color:${f.w?'var(--me)':'var(--op)'}">${f.w?'W':'L'}</span><span><b>${esc(f.n)}</b> <span class="sm mut">#${f.pos}${f.pr?' · Practice':''}</span><br><span class="sm mut">${f.how}, R${f.rd}</span></span><span class="num sm">+${fmt(f.p)}P</span></div>`).join(''):'<p>No fights yet.</p>'}
-const estW=(a,b)=>clamp(Math.round(100*sig(.92*(avgG(a.g)-avgG(b.g))+.0)),4,96);
+const estW=(a,b)=>{const m=avgG(b.g);return clamp(Math.round(100*sig(.92*(avgG(a.g)-m)+XE*(xl(a.g,'hd')*.6+xl(a.g,'ft')*.4+xl(a.g,'sk')-2*m))),4,96)};
 let sel=1,prac=false;
 function tabFight(){const L=Career.rankers(),o=Career.options(S),r=Career.rank(S);sel=Math.min(sel,o.length-1);const me=mySpec();
  $('#pn').innerHTML=`<div class="g"><h2 style="font-size:23px">${r===1?'Title Defense':r===101?'First Opponent: #100':'Next Opponent'}</h2>${o.map((q,i)=>{const x=L[q.id];return`<button class="card ${i===sel?'sel':''}" data-i="${i}"><div class="row sp"><span class="sty">${r===101?'First Fight':q.l}</span><span class="num sm" id="wp${i}">Win chance ${estW(me,Career.spec(q.id))}%</span></div><div class="f">#${q.pos} ${x.n} ${x.boss?'<span class="bossT sm">Boss</span>':''}</div><div class="sm mut">${x.nick} · ${STYLES[x.st].n} · LV ${g1(avgG(x.g))}</div><div class="sm">${fmt(Career.base(q.pos))}P${x.boss?' · '+BOSSES[x.boss].d:''}</div></button>`}).join('')}

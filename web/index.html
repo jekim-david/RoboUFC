@@ -288,7 +288,6 @@ dl.sp2{grid-template-columns:36px minmax(0,1fr);gap:0 8px;margin:0;font-size:13p
 #fight.gpd #pad>#bo,#fight.gpd #pad.gd>#bo{left:auto;right:calc(8px + var(--sr) + 2*var(--cw) + 6px)}#fight.gpd #pad>#bd{left:auto;right:calc(8px + var(--sr) + var(--cw) + 3px)}#fight.gpd #pad>#bl{left:auto;right:calc(8px + var(--sr))}
 @media (min-height:380px){#fight.gpd{--ph:calc(var(--c) + 6px)}#gp .gpad{--cx:56px;--cs:calc(var(--ph) - 32px)}#gp .wy{--gf:13.5px}#gp .cp{font-size:14px}}
 #gp .wy{z-index:1}#gp .du{align-items:center}
-@media (max-height:379px){#gp .wy{--gf:11.5px}#gp .wy svg{width:10px;height:10px}}
 #fight.vt #pad,#fight.clean #pad{display:none!important}
 /* 화면을 덜 가리는 크기: 뒤판 없음, 반투명, 가장 작은 손가락 크기 */
 #fight.gpd{--c:max(44px,calc(40px*var(--u)));--w:max(44px,calc(40px*var(--u)));--g:3px;--ph:calc(var(--c) + 2px);--b0:calc(5px + var(--sb));--sd:calc(var(--pw4) + 12px)}
@@ -302,10 +301,16 @@ dl.sp2{grid-template-columns:36px minmax(0,1fr);gap:0 8px;margin:0;font-size:13p
 #fight.gpd #aim{right:calc(8px + var(--sr));bottom:calc(var(--b0) + var(--c) + 2*var(--ph) + 11px);width:var(--pw4);grid-template-columns:repeat(4,1fr);gap:3px}
 #fight.gpd #aim button{flex-direction:column;gap:0;font-size:11.5px;line-height:1.05;border-radius:12px;padding:0;opacity:.88;box-shadow:0 0 0 1px rgba(255,255,255,.3)}#fight.gpd #aim svg{width:13px;height:13px}#fight.gpd #aim #ar.on small,#fight.gpd #aim #at.on small{display:none}
 #fight.gpd #top{opacity:.72}#fight.gpd.pz #top{opacity:1}
-@media (max-height:379px){#gp .wy{--gf:11.5px}}
-@media (min-height:600px){#fight.gpd #gp .gpad{--cx:52px}#gp .wy{--gf:14px}#gp .cp{font-size:14px}}
 #gp .wy svg{filter:drop-shadow(0 0 1.5px #000)}
 #gp .cp{padding:0;border:0}#gp .cp b{margin:0;padding:0;width:auto}
+
+/* 세로 20% 크게. 화면 높이 구분은 돌려 든 폰에서도 맞게 data-vsz 로 */
+#fight.gpd{--rh:calc(var(--c)*1.2);--ph:calc((var(--c) + 2px)*1.2)}[data-vsz="s"] #fight.gpd{--rh:var(--c);--ph:calc(var(--c) + 5px)}
+#gp .gz0,#gp .gz2{bottom:calc(var(--b0) + var(--rh) + var(--ph) + 6px)}#gp .gz1,#gp .gz3{bottom:calc(var(--b0) + var(--rh) + 3px)}
+#js,#gp .gb,#fight.gpd #pad>#bo,#fight.gpd #pad>#bl,#fight.gpd #pad>#bd{height:var(--rh)!important}
+#fight.gpd #aim{bottom:calc(var(--b0) + var(--rh) + 2*var(--ph) + 11px)}#fight.gpd #aim button{height:calc(var(--c)*1.2)}
+[data-vsz="s"] #gp .wy,[data-vsz="m"] #gp .wy{--gf:11.5px}
+[data-vsz="l"] #fight.gpd #gp .gpad{--cx:52px}[data-vsz="l"] #gp .wy{--gf:14px}[data-vsz="l"] #gp .cp{font-size:14px}
 </style></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="ui"><div class="scr" id="title"><div class="in"><h1>RoboUFC</h1><p>Loading garage…</p></div></div></div><div id="toast" hidden role="status"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -2635,7 +2640,7 @@ function boot(){
 /* 가로 화면: 폰을 세로로 들고 있으면 게임 전체를 90도 돌려 그림 */
 let rot=false;const loc=e=>rot?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX-$('#app').offsetLeft,y:e.clientY-$('#app').offsetTop};
 function fit(){const a=$('#app'),iw=innerWidth,ih=innerHeight,touch=matchMedia('(pointer:coarse)').matches;const typing=/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName);if(typing&&touch&&W3)return;rot=ih>iw&&touch;const w=rot?ih:iw,h=rot?iw:Math.min(ih,Math.max(320,Math.round(iw*.66)));
- a.className=rot?'rot':'';a.style.width=w+'px';a.style.height=h+'px';a.style.top=rot?'0':Math.round((ih-h)/2)+'px';a.style.transform=rot?`translate(${iw}px,0) rotate(90deg)`:'';a.style.setProperty('--u',Math.min(1.25,h/390));
+ a.className=rot?'rot':'';a.dataset.vsz=h<348?'s':h<380?'m':h<600?'n':'l';a.style.width=w+'px';a.style.height=h+'px';a.style.top=rot?'0':Math.round((ih-h)/2)+'px';a.style.transform=rot?`translate(${iw}px,0) rotate(90deg)`:'';a.style.setProperty('--u',Math.min(1.25,h/390));
  W0=w;const cw=Math.round(gmode==='zoom'?w-PW():gmode==='full'?w:w*.42),gh=gmode==='hq'?h-72:h;$('#gl').style.width=cw+'px';$('#gl').style.height=gh+'px';sizeGL(cw,gh);if(FV){FV.cam.aspect=cw/h;if(FV.intro||FV.rest||FT?.phase==='done'||FT?.clean)FV.cam.clearViewOffset();else FV.cam.setViewOffset(cw,h,0,Math.round(h*.02),cw,h);FV.cam.updateProjectionMatrix()}gcam.aspect=cw/gh;gcam.updateProjectionMatrix()}
 const mode=m=>{gmode=m;fit()};
 function showRobot(sp,col){if(rig){GR.S.remove(rig.m.root);rig.m.dispose()}rig=new Rig({...sp,col:col||sp.col},0,0);GR.S.add(rig.m.root);for(let i=0;i<12;i++)rig.update(.05,IDLE);if(dS.length&&hlK.length){rigT0=rig;hlSet(hlK)}}

@@ -207,7 +207,7 @@ class Match{
  reach(f){return Math.max(.96,this.range(f,'cross')*.94)}
  isAuto(){return false}
  /* 기본 자세는 가드: 공격, 이동 입력이 없어도 두 손이 올라가 있어 절반쯤은 막음. Guard 를 누르면 확실히 막음 */
- pgd(f){return f.hum&&!f.blk&&!f.hot&&!f.buf&&!f.chase&&!((f.stag||0)>this.t)&&!this.count&&!this.sub&&!(this.g&&this.g.top===f.i)&&![this.ex,this.bg].some(e=>e&&e.a===f.i&&this.t<e.te)}
+ pgd(f){return !this.o.train&&f.hum&&!f.blk&&!f.hot&&!f.buf&&!f.chase&&!((f.stag||0)>this.t)&&!this.count&&!this.sub&&!(this.g&&this.g.top===f.i)&&![this.ex,this.bg].some(e=>e&&e.a===f.i&&this.t<e.te)}
  /* ===== 바닥에서 흔들어 빠져나오기 =====
     왼쪽, 오른쪽을 번갈아 흔들면 게이지가 참. 반쯤 차면 나쁜 자세에서 빠지고, 다 차면 일어섬. 흔드는 동안은 가드가 느슨함 */
  shake(i,d){const f=this.f[i],g=this.g;if(this.res)return 0;f.inp=this.t;const was=f.shD,dt=this.t-(f.shT??-9);if(this.sub||this.count){if(d!==was||dt>.3){f.shD=d;f.shT=this.t;this.tap(f)}return 1}
@@ -231,7 +231,7 @@ class Match{
   if(s.a===f.i)s.p+=.8*Math.exp(adv);else{s.p-=2.1*Math.exp(adv);if(s.p<=0)this.subEsc(f,o)}}
  act(i,k){const f=this.f[i];/* 손을 놓았다가 다시 누르면 기다리지 않고 바로 */if(this.hm&&this.isAuto(f)&&!(this.ex&&this.ex.a===i))f.next=Math.min(f.next,this.t);f.inp=this.t;if(this.sub||this.count&&this.count.a===i){this.tap(f);return}const q=f.hum&&this.slots(i).find(q=>q.k===k);if(this.count){if(this.count.a!==i)this.pnc=1;return}if(q&&q.cd>.45){this.emit('cool',{a:i,b:k});return}if(f.hum&&!(q&&q.ok)){this.emit('drop',{a:i,b:k});return}
   /* 누를 때의 상황과 기술을 함께 기억. 기다리는 입력은 둘까지, 더 누르면 새것이 앞 것을 대신함 */
-  const b={k,t:q?.t,md:this.mode(i),till:this.t+.75,at:this.t,tn:this.turn(f),z:f.aimP,vo:f.vo},Q=f.q||(f.q=[]);if(f.buf&&this.hm){if(Q.length)this.rej(f,Q.pop());Q.push(b)}else f.buf=b}
+  const b={k,t:f.vt||q?.t,md:this.mode(i),till:this.t+.75,at:this.t,tn:this.turn(f),z:f.aimP,vo:f.vo},Q=f.q||(f.q=[]);if(f.buf&&this.hm){if(Q.length)this.rej(f,Q.pop());Q.push(b)}else f.buf=b}
  /* 버린 입력은 단추가 흔들리게 알림 */
  rej(f,b,why){if(b&&f.hum)this.emit('drop',{a:f.i,b:b.k,id:b,why})}
  clr(f,why){if(f.buf)this.rej(f,f.buf,why);for(const b of f.q||[])this.rej(f,b,why);f.buf=null;if(f.q)f.q.length=0}
@@ -260,18 +260,21 @@ class Match{
   if(this.g){const g=this.g,lv=STK.indexOf(g.st),adv=K.td*(f.e.jt*.4+f.e.tq*.4+f.e.lg*.2-D.e.jt*.5-D.e.sn*.3-D.e.lg*.2)+f.tune-D.tune+(ctr?.8:0),nx=x=>{f.next=this.t+x};
    if(GPK[t]){const P=GPK[t],bt=g.top!==f.i;this.pound(f,{...P,mul:P.mul*(t==='gjab'&&bt?.7:1),side:s.side,gt:t});nx(.02);return done()}
    if(TECH[t]?.sub){this.startSub(f,t,f.i,0);return done()}
-   if(t==='pass'){if(lv>=4){this.rej(f,b);f.buf=null;return false}const ok=this.r()<sig(.05+adv);f.bat=Math.max(0,f.bat-1.6);this.gAct(f,'pass',.95,()=>{if(ok)this.setPos(STK[lv+1]);else this.emit('gfail',{a:f.i,pass:1});nx(.25)},{ok});return done()}
+   if(t==='pass'){if(lv>=4){this.rej(f,b);f.buf=null;return false}const ok=this.r()<sig(.05+adv)||this.o.train?.mode==='still';f.bat=Math.max(0,f.bat-1.6);this.gAct(f,'pass',.95,()=>{if(ok)this.setPos(STK[lv+1]);else this.emit('gfail',{a:f.i,pass:1});nx(.25)},{ok});return done()}
    if(t==='up'){this.toStand(f.i,'Backed off');nx(.3);return done()}
    if(t==='press'){this.gAct(f,'pass',.9,()=>{f.bat=Math.min(f.bmax,f.bat+3);D.bat=Math.max(0,D.bat-3.5);f.heat=Math.max(0,f.heat-3);g.next=Math.max(g.next,this.t+.5)});return done()}
    if(t==='hug'){f.hug=this.t+2.6;this.gAct(f,'hug',.4,()=>{});nx(.5);return done()}
-   if(t==='sweep'||t==='stand'){const ok=this.r()<sig((t==='sweep'?-1.15:-.75)-lv*.2+adv-(f.low?.4:0)+(f.esc||0)*.035);f.esc=ok?0:(f.esc||0)*.4;f.s.def.bridge=(f.s.def.bridge||0)+1;f.bat=Math.max(0,f.bat-2);
+   if(t==='sweep'||t==='stand'){const ok=this.r()<sig((t==='sweep'?-1.15:-.75)-lv*.2+adv-(f.low?.4:0)+(f.esc||0)*.035)||this.o.train?.mode==='still';f.esc=ok?0:(f.esc||0)*.4;f.s.def.bridge=(f.s.def.bridge||0)+1;f.bat=Math.max(0,f.bat-2);
     this.gAct(f,'bridge',.9,()=>{nx(.35);if(!ok){this.emit('gfail',{a:f.i});return}if(lv>=2&&t==='stand')this.setPos(lv>=3?'half':'guard');else if(t==='sweep')this.setPos('guard',f.i);else{this.ex=null;this.toStand(f.i,'Technical stand-up')}},{ok,def:'bridge'});return done()}
    this.rej(f,b);f.buf=null;return false}
   if(t==='push'){this.cl=null;this.push(f,D,.6);this.emit('break',{a:f.i});D.next=Math.max(D.next,this.t+.5);f.next=this.t+.2;return done()}
   if(t==='guil'){this.cl=null;this.startSub(f,'guil',f.i,1);return done()}
   if(this.cl){if(TECH[t].td){this.takedown(f,t);return done()}this.hAtk(f,t,ctr,s.side);return done()}
   /* 멀면 짧게 파고들고, 그래도 닿지 않으면 헛침 */
-  const d=this.dist(),rg=this.range(f,t);b.go=1;f.chase=t;
+  const d=this.dist(),rg=this.range(f,t);
+  /* 훈련에서는 스스로 다가가지 않음 */
+  if(this.o.train&&f.hum&&d>rg+.3){if(TECH[t].td||t==='clinch'){this.emit('no',{a:f.i,why:'Too far. Go Forward'});f.buf=null;return false}this.attack(f,t,{whiff:1,side:s.side});f.ch=0;return done()}
+  b.go=1;f.chase=t;
   if(d>rg+.04){if(this.t<=b.till)return false;if(t==='clinch'){this.rej(f,b);f.buf=null;f.chase=null;return false}if(!TECH[t].td){this.attack(f,t,{whiff:1,side:s.side});f.ch=0;return done()}if(d>rg+.35){this.rej(f,b);f.buf=null;f.chase=null;return false}}
   if(t==='clinch'){this.enterClinch(f);return done()}
   if(TECH[t].td){if(ctr)f.force={t,b:.8};this.takedown(f,t);return done()}

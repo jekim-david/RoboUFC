@@ -35,4 +35,4 @@ Files taken from the `zuujis-cc0/opengameart-music` mirrors on GitHub.
 
 # Voice control
 
-The small word recognizer in the game was trained from scratch for it. Training material: synthetic Korean voices (Supertonic 3 and eSpeak NG), the game's own sounds as background noise, and the Korean part of [FLEURS](https://huggingface.co/datasets/google/fleurs) (Google, CC BY 4.0) for everyday speech. None of those recordings are included. Microphone sound is processed on the device and is never stored or sent.
+The small word recognizer in the game was trained from scratch for it. Training material: synthetic Korean voices (Supertonic 3 and eSpeak NG), synthetic English voices (Piper LibriTTS-R, trained on [LibriTTS-R](http://www.openslr.org/141/), CC BY 4.0), the game's own sounds as background noise, and the Korean part of [FLEURS](https://huggingface.co/datasets/google/fleurs) (Google, CC BY 4.0) for everyday speech. None of those recordings are included. Microphone sound is processed on the device and is never stored or sent. Voice Training keeps only a small table of numbers on the device.

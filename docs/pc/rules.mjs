@@ -50,7 +50,27 @@ const ROBOTS=[
  {k:'chro',mine:1,mv:1.3,n:'Chrome',h:1.72,kg:55,mod:{sp:2,sn:1,fr:-2,tq:-1},style:'Speed Striker',sh:'거울처럼 매끈한 몸, 한 줄로 이어진 노란 눈 띠',col:["#d5dadd", "#6d7880", "#ffe23a"],pref:'out',tune:[-0.012, 0.031, 0.009, -0.003]},
  {k:'furn',mine:1,mv:.76,n:'Furnace',h:1.82,kg:98,mod:{tq:2,fr:1,cl:-2,sp:-1},style:'Hard Puncher',sh:'붉은 장갑, 가슴 계기 세 개, 달아오른 코일, 냉각핀 주먹',col:["#a3262b", "#34302f", "#ff6a1c"],pref:'press',tune:[-0.089, -0.117, -0.084, -0.097]},
  {k:'onyx',mine:1,mv:1,n:'Onyx',h:1.86,kg:84,mod:{jt:2,bt:1,sn:-1,cl:-2},style:'Submission',sh:'검은 유광 갑옷 틈으로 비치는 초록 속살',col:["#14181f", "#222a30", "#3dff9a"],pref:'ground',tune:[-0.004, -0.133, -0.045, -0.051]},
- {k:'skul',mine:1,mv:1.16,n:'Skull',h:1.82,kg:74,mod:{lg:2,tq:1,fr:-2,bt:-1},style:'Kick Specialist',sh:'검은 몸에 도드라진 흰 뼈, 해골 가면, 붉은 눈',col:["#15161a", "#dcdad2", "#ff2a1a"],pref:'press',tune:[-0.053, -0.05, -0.014, -0.037]}];
+ {k:'skul',mine:1,mv:1.16,n:'Skull',h:1.82,kg:74,mod:{lg:2,tq:1,fr:-2,bt:-1},style:'Kick Specialist',sh:'검은 몸에 도드라진 흰 뼈, 해골 가면, 붉은 눈',col:["#15161a", "#dcdad2", "#ff2a1a"],pref:'press',tune:[-0.053, -0.05, -0.014, -0.037]},
+ /* 상대 전용. 능력은 위 기본형과 같은 줄기 */
+ {k:'capt',nw:1,mv:1,n:'Captain',h:1.8,kg:75,mod:{},style:'All-Rounder',sh:'자줏빛 베레모, 턱이 각진 강철 얼굴, 어깨 미사일통, 계급 줄무늬',col:['#59626a','#2a2e33','#ff8a2a'],ac:'#8e1f3c',pref:'press',tune:[-0.072,-0.04,-0.041,-0.033]},
+ {k:'gour',nw:1,mv:.84,n:'Gourd',h:1.86,kg:84,mod:{bt:2,tq:1,cl:-2,sn:-1},style:'Pressure Puncher',sh:'호박 머리에 크게 휜 뿔, 가시 박힌 어깨, 앞가리개',col:['#363c5c','#8a3a32','#ffcf2e'],ac:'#d9822b',pref:'press',tune:[-0.022,-0.043,-0.034,-0.04]},
+ {k:'jack',nw:1,mv:1.12,n:'Pharaoh',h:1.84,kg:70,mod:{ar:1,lg:1,fr:-1,bt:-1},style:'Out-Fighter',sh:'솟은 귀와 긴 주둥이, 줄무늬 두건, 기둥 모양 팔뚝',col:['#d8923a','#2f4f8f','#ff4a3a'],ac:'#dfe3e4',pref:'out',tune:[0.023,0.035,0.022,0.018]},
+ {k:'scor',nw:1,mv:1.24,n:'Scorpio',h:1.82,kg:54,mod:{lg:2,sn:1,fr:-2,cl:-1},style:'Kick Specialist',sh:'머리 위로 휘어 올라온 전갈 꼬리, 송곳니 가면, 발톱 발',col:['#474c56','#b0833f','#38e0d0'],ac:'#d9d6cc',pref:'out',tune:[-0.036,-0.012,-0.017,-0.017]},
+ {k:'turb',nw:1,mv:.84,n:'Turbine',h:1.8,kg:84,mod:{bt:2,tq:1,cl:-2,sn:-1},style:'Pressure Puncher',sh:'가슴 한가운데 큰 터빈, 뒤로 넘긴 금속 볏, 둥근 주먹',col:['#d9541e','#34383d','#ffd21f'],ac:'#f0c020',pref:'press',tune:[-0.022,-0.043,-0.034,-0.04]},
+ {k:'glad',nw:1,mv:1,n:'Gladius',h:1.8,kg:75,mod:{},style:'All-Rounder',sh:'부채처럼 선 붉은 볏의 투구, 황동 가슴판, 정강이 보호대',col:['#c9a24a','#7a3b2c','#ffe04a'],ac:'#e0561c',pref:'press',tune:[-0.072,-0.04,-0.041,-0.033]},
+ {k:'brui',nw:1,mv:0.66,n:'Bruiser',h:1.78,kg:95,mod:{fr:3,sp:-2,lg:-1},style:'Counter Tank',sh:'둥근 철모, 갈비뼈 같은 입마개, 주름관 허리, 장화 발',col:['#8f2a26','#2b2d31','#ff5a2a'],ac:'#c79a3a',pref:'counter',tune:[-0.02,-0.06,-0.06,-0.061]},
+ {k:'rony',nw:1,mv:1.08,n:'Ronin',h:1.8,kg:57,mod:{jt:2,ai:1,fr:-2,tq:-1},style:'Submission',sh:'초승달 뿔 투구, 층층이 겹친 갑옷, 날 세운 어깨',col:['#d3dade','#17786f','#4af0e0'],ac:'#1d2a2e',pref:'ground',tune:[-0.001,-0.106,-0.035,-0.035]},
+ {k:'goal',nw:1,mv:0.66,n:'Goalie',h:1.86,kg:95,mod:{fr:3,sp:-2,lg:-1},style:'Counter Tank',sh:'구멍 뚫린 가면, 네모난 큰 어깨, 네모난 주먹',col:['#e4e8ec','#2457b8','#c8f03a'],ac:'#1c2530',pref:'counter',tune:[-0.02,-0.06,-0.06,-0.061]},
+ {k:'totm',nw:1,mv:0.95,n:'Totem',h:1.82,kg:61,mod:{cl:1,bt:1,tq:-2},style:'Endurance',sh:'뿔 달린 가면과 이빨, 가슴의 해 모양 조각, 붉은 주먹',col:['#7d8088','#3f4a86','#ff5a2a'],ac:'#8f2f2a',pref:'rest',tune:[0.007,0.015,0.003,0.009]},
+ {k:'ampr',nw:1,mv:.84,n:'Amp',h:1.82,kg:84,mod:{bt:2,tq:1,cl:-2,sn:-1},style:'Pressure Puncher',sh:'가슴 가득한 스피커, 어깨 조명, 가시 팔찌, 등에 멘 기타',col:['#34373f','#7a66b0','#ff4a1f'],ac:'#c8b89a',pref:'press',tune:[-0.022,-0.043,-0.034,-0.04]},
+ {k:'ranc',nw:1,mv:1.12,n:'Rancher',h:1.86,kg:70,mod:{ar:1,lg:1,fr:-1,bt:-1},style:'Out-Fighter',sh:'양옆이 말린 카우보이모자, 큰 허리띠 장식, 나팔바지 다리',col:['#2f7a45','#8a6a4a','#ff9a2a'],ac:'#b9a27c',pref:'out',tune:[0.023,0.035,0.022,0.018]},
+ {k:'dive',nw:1,mv:0.76,n:'Diver',h:1.84,kg:90,mod:{tq:2,jt:1,sp:-2,bt:-1},style:'Power Wrestler',sh:'크고 둥근 물안경, 구리 주름통 허리, 굵은 팔',col:['#3d7a6c','#4a3a72','#ffb03a'],ac:'#c0743a',pref:'ground',tune:[-0.049,-0.07,-0.07,-0.083]},
+ {k:'kage',nw:1,mv:1.35,n:'Kage',h:1.78,kg:35,mod:{sp:2,sn:1,fr:-2,tq:-1},style:'Speed Striker',sh:'뾰족한 삿갓, 어두운 얼굴에 빛나는 눈, 팔다리의 빛나는 고리',col:['#36414e','#5c6a78','#ffb21e'],ac:'#2f8dff',pref:'out',tune:[-0.004,0.009,0.012,0.005]},
+ {k:'rhin',nw:1,mv:0.76,n:'Rhino',h:1.86,kg:90,mod:{tq:2,jt:1,sp:-2,bt:-1},style:'Power Wrestler',sh:'이마의 외뿔, 고리 동력로, 가시 박힌 둥근 주먹',col:['#2f5f8f','#23282e','#3ff0e0'],ac:'#c3cacf',pref:'ground',tune:[-0.049,-0.07,-0.07,-0.083]},
+ {k:'trop',nw:1,mv:0.66,n:'Trooper',h:1.82,kg:95,mod:{fr:3,sp:-2,lg:-1},style:'Counter Tank',sh:'철모와 방독 입마개, 한쪽 어깨 경고 줄무늬, 구멍 뚫린 팔 덮개',col:['#4a5148','#8a5a38','#d8f03a'],ac:'#e0b020',pref:'counter',tune:[-0.02,-0.06,-0.06,-0.061]},
+ {k:'ingo',nw:1,mv:1,n:'Ingot',h:1.8,kg:75,mod:{},style:'All-Rounder',sh:'금괴처럼 각진 머리, 촘촘한 못, 틈으로 비치는 푸른 빛',col:['#b08a2e','#5e4a1c','#3fc0ff'],ac:'#e0c060',pref:'press',tune:[-0.072,-0.04,-0.041,-0.033]},
+ {k:'wing',nw:1,mv:1.24,n:'Skipper',h:1.84,kg:54,mod:{lg:2,sn:1,fr:-2,cl:-1},style:'Kick Specialist',sh:'양옆 날개 투구, 어깨 흡기구, 비스듬한 줄무늬, 둥근 큰 주먹',col:['#1f6f7a','#c9702a','#4aff8a'],ac:'#d8dde0',pref:'out',tune:[-0.036,-0.012,-0.017,-0.017]},
+ {k:'stok',nw:1,mv:0.95,n:'Stoker',h:1.8,kg:61,mod:{cl:1,bt:1,tq:-2},style:'Endurance',sh:'동그란 눈의 방독면, 등에 선 안테나, 가슴의 불꽃 무늬, 손잡이 달린 팔뚝',col:['#e6d6ae','#c9602a','#3fc8ff'],ac:'#8f979c',pref:'rest',tune:[0.007,0.015,0.003,0.009]}];
 const MYR=ROBOTS.filter(r=>r.mine&&!r.old),myR=()=>{const o=ROBOTS.filter(r=>r.old&&(r.k===S?.me?.r||S?.gar?.[r.k]));return o.length?[...MYR,...o]:MYR},MIG={"volt": "opti", "colo": "atls", "spark": "jett", "long": "falc", "velv": "luna", "pris": "musa", "anvi": "dozr", "nohd": "sona", "mant": "chee", "boil": "knig"};
 /* 걸음 속도(m/s). 직접 조종할 때와 컴퓨터가 움직일 때 기본값이 다름 */
 const walkV=(R,lg,hum)=>(hum?1.15+.05*lg:.95+.035*lg)*R.mv;
@@ -175,12 +195,31 @@ Object.assign(SIG,{
  nohd:{n:'Possum Kick',t:'high',s:'r',z:'head',pr:1.4,rc:.75,d:.95,ko:'뒤로 쓰러진 척하다가 두 발을 솟구쳐 턱 차기',av:'Guard로 막거나 Duck으로 숙이기'},
  mant:{n:'Reaper Cross',t:'hook',s:'r',z:'head',pr:1.25,rc:.65,d:.95,ko:'사마귀처럼 두 팔을 들고 노려보다 뛰어들어 엇갈려 베기',av:'Guard로 막거나 Duck으로 숙이기'},
  boil:{n:'Locomotive',bk:1.85,t:'cross',s:'r',z:'body',pr:1.45,rc:.7,d:.92,ko:'증기를 뿜고 두 팔을 기차 바퀴처럼 돌리며 밀고 들어와 두 주먹 치기',av:'Guard로 막거나, Guard를 누른 채 뒤로 피하기'}});
+{const N={capt:['volt','Air Strike','두 주먹을 맞부딪쳐 신호를 보내고 뛰어올라 무릎 찍기'],
+ gour:['colo','Harvest Fall','몸을 던져 날아올라 온몸으로 덮치기'],
+ jack:['spark','Sand Twister','물구나무로 모래바람처럼 돌며 두 다리로 후려치기'],
+ scor:['mant','Venom Cross','두 팔을 집게처럼 들고 노려보다 뛰어들어 엇갈려 치기'],
+ turb:['boil','Turbo Train','두 팔을 터빈처럼 돌리며 밀고 들어와 두 주먹 치기'],
+ glad:['pris','Arena Wheel','옆으로 재주를 넘으며 다리를 크게 돌려 내려차기'],
+ brui:['anvi','Wrecking Roll','몸을 공처럼 말아 굴러 와 튀어 오르며 두 주먹 올려 치기'],
+ rony:['mant','Twin Blades','두 팔을 칼처럼 들고 뛰어들어 엇갈려 베기'],
+ goal:['long','Ice Charge','빙판을 가르듯 발을 구르고 돌진해 두 팔로 들이받기'],
+ totm:['velv','Spirit Clap','춤추듯 두 바퀴 돌고 양 손바닥으로 머리를 짝 치기'],
+ ampr:['nohd','Stage Dive','뒤로 쓰러진 척하다가 두 발을 솟구쳐 턱 차기'],
+ ranc:['long','Rodeo Rush','발을 구르고 돌진해 긴 두 팔로 들이받기'],
+ dive:['colo','Deep Drop','몸을 던져 날아올라 온몸으로 덮치기'],
+ kage:['spark','Shadow Spin','물구나무로 그림자처럼 돌며 두 다리로 후려치기'],
+ rhin:['long','Rhino Rush','뿔을 앞세우고 돌진해 두 팔로 들이받기'],
+ trop:['boil','Tank Push','두 팔을 바퀴처럼 돌리며 밀고 들어와 두 주먹 치기'],
+ ingo:['pris','Gold Wheel','옆으로 재주를 넘으며 다리를 크게 돌려 내려차기'],
+ wing:['volt','Gale Knee','달려들어 바람처럼 뛰어오르며 무릎 찍기'],
+ stok:['anvi','Fire Ball','몸을 공처럼 말아 굴러 와 튀어 오르며 두 주먹 올려 치기']};for(const k in N){const[m,n,ko]=N[k];SIG[k]={...SIG[m],m,n,ko}}}
 for(const[k,m,n]of[['jett','chro','Jet Rush'],['falc','skul','Talon Dive'],['luna','onyx','Moon Drill'],['musa','opti','Blade Storm'],['dozr','pist','Dozer Punch'],['sona','atls','Sonar Spin'],['chee','opti','Cheetah Rush'],['knig','hamr','Royal Smash']])SIG[k]={...SIG[m],m,n};
 const T8=150,KO_T=10,WEAKQ=.35,STOP={n:5,d:16};
 const HP={head:160,body:135,al:85,ar:85,ll:88,lr:88};
 
 /* 직접 조종 상수: tele 상대 준비동작 늘림, dmg 피해 보정 */
-const H={tele:1.75,dmg:0.2,gd:1,idle:1.5,ai:[0.25,0.37,0.62],cost:0.42,pun:2.7,kic:2.1,opp:[2.1,1.9,.95],stg:0.035,kd:0.014,rub:1,mo:2.2,nh:1.5,pg:.5,esc:10,end:[0.65,0.25,0.08],moa:2.4,mda:0.6,md:0.55,def:0.3};
+const H={tele:1.75,dmg:0.2,gd:1,idle:1.5,ai:[0.25,0.37,0.62],cost:0.42,pun:2.97,kic:2.31,opp:[2.27,2.05,1.03],stg:0.035,kd:0.014,rub:1,mo:2.2,nh:1.5,pg:.5,esc:10,end:[0.65,0.25,0.08],moa:2.4,mda:0.6,md:0.55,def:0.3};
 /* 직접 조종할 때 처음부터 쓰는 기술 */
 const FREE=['body','high','knee','upper','elb','sback','skick','slk','guil','rnc','armb','tri','heel'];
 class Fighter{
@@ -781,7 +820,8 @@ const WEAK={fr:{t:'thin armor, hurt by hooks',w:{hook:1.35,cross:1.15},tac:'pres
  ai:{t:'slow reads: counter it',w:{cross:1.25,hook:1.15},tac:'counter',aim:'head',card:'cross'}};
 const STRONG={tq:'hard hits, takedowns',sp:'fast combos',jt:'many submissions',bt:'lasts late rounds',cl:'never overheats',fr:'thick armor',ar:'long, accurate punches',lg:'long kicks, takedown defense',ai:'reads habits fast',sn:'evasive, balanced'};
 let L=null;
-function rankers(){ if(L)return L;const r=RNG(20261222),pk=a=>a[Math.floor(r()*a.length)];L=[null];const nm=new Set(),nk=new Set(),SK=Object.keys(STYLES);
+const NEWR=["capt","gour","jack","scor","turb","glad","brui","rony","goal","totm","ampr","ranc","dive","kage","rhin","trop","ingo","turb","wing","stok"];
+function rankers(){ if(L)return L;const r=RNG(20261222),pk=a=>a[Math.floor(r()*a.length)];L=[null];let nq=0;const nm=new Set(),nk=new Set(),SK=Object.keys(STYLES);
  for(let i=1;i<=100;i++){let n,k;do n=pk(N1)+pk(N2)+(r()<.35?pk(N2)[0]:'');while(nm.has(n)||n.length<2);nm.add(n);do k=pk(A)+' '+pk(B);while(nk.has(k));nk.add(k);
   const bs=BOSSES[i],st=bs?.st||SK[Math.floor(r()*6)],S=STYLES[st],av=gradeOf(i);
   let o={};for(const q of PK)o[q]=(r()-.5)*1.4;S.up.forEach(q=>o[q]+=1.3);S.dn.forEach(q=>o[q]-=1.3);
@@ -789,8 +829,8 @@ function rankers(){ if(L)return L;const r=RNG(20261222),pk=a=>a[Math.floor(r()*a
   for(let z=0;z<12;z++){const e=av-avgG(g);for(const q of PK)g[q]=clamp(g[q]+e,1,10)}
   for(const q of PK)g[q]=Math.round(g[q]*100)/100;
   const c=pk(PAL),w=Math.floor(r()*30)+8;
-  let R=ROBOTS[Math.floor(r()*8)];if(i%9===4)R=ROBOTS[8];if(i%9===7)R=ROBOTS[9];
-  const x={id:i,n:bs?.n||roN(n),nick:bs?.nick||k.split(' ').map(w=>NICK[w]||w).join(' '),st,r:bs?.r||R.k,g,col:bs?.col||[...c,pk(GL)],arm:bs?.arm??Math.round((r()-.5)*16),leg:Math.round((r()-.5)*16),rec:[w+Math.floor((100-i)/4),Math.floor(r()*(4+i/6))],deco:Math.floor(r()*6),boss:bs?i:0};
+  let R=ROBOTS[Math.floor(r()*8)];if(i%9===4)R=ROBOTS[8];if(i%9===7)R=ROBOTS[9];const nw=i<=20?NEWR[i-1]:R.nh?NEWR[nq++*7%20]:null;if(nw)R=ROBOTS.find(q=>q.k===nw);
+  const x={id:i,n:bs?.n||roN(n),nick:bs?.nick||k.split(' ').map(w=>NICK[w]||w).join(' '),st,r:nw||bs?.r||R.k,g,col:(q=>i===18?['#262b31','#d9541e','#5affd0']:i<=20?[...R.col]:q)(bs?.col||[...c,pk(GL)]),arm:bs?.arm??Math.round((r()-.5)*16),leg:Math.round((r()-.5)*16),rec:[w+Math.floor((100-i)/4),Math.floor(r()*(4+i/6))],deco:Math.floor(r()*6),boss:bs?i:0};
   x.lo=S.dn.concat(PK).reduce((a,b)=>g[b]+(ROBOTS.find(z=>z.k===x.r).mod[b]||0)<g[a]+(ROBOTS.find(z=>z.k===x.r).mod[a]||0)?b:a,S.dn[0]);
   x.weak=bs?.weak||WEAK[x.lo].w;if(bs)Object.assign(x,{bias:bs.bias,drain:bs.drain,spin:bs.spin,shift:bs.shift,mirror:bs.mirror});
   const e=q=>g[q]+(ROBOTS.find(z=>z.k===x.r).mod[q]||0);x.hi=PK.slice().sort((a,b)=>e(b)-e(a)).slice(0,2);

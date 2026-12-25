@@ -1,0 +1,6 @@
+/* PC판 모양. 폰판 뒤에 붙으므로 같은 자리는 여기 것이 이김. 앞에 body.pc 를 붙여 씀 */
+/* PC에 없는 움직임 센서 */
+body.pc #mot,body.pc #mcl,body.pc b:has(+ #mcl){display:none!important}
+
+/* 할 일 2: 큰 단추를 작게, 키 이름 표시 */
+/* 할 일 3: 설정 창 */

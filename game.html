@@ -244,7 +244,7 @@ dl.sp2{grid-template-columns:36px minmax(0,1fr);gap:0 8px;margin:0;font-size:13p
 .mds dl,.mrl dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:4px 0 0;font-size:14px;line-height:1.35}.mds dt,.mrl dt{color:var(--me);font-weight:700}.mds dd,.mrl dd{margin:0}.mm{display:flex;align-items:center;gap:6px}.mrl{grid-column:1/-1;overflow-y:auto}.mrl dl{gap:7px 14px}
 #mnb{display:none;position:absolute;left:max(calc(266px + var(--sl)),calc(50% - 54px));top:calc(121px + var(--st));width:108px;min-height:46px;padding:4px;z-index:2;font-size:17px}#fight.pz:not(.vt) #mnb{display:block}#fight.pz #rv{display:none!important}
 #vc.mnv .m{font-weight:500;white-space:normal;line-height:1.25}#vc.mnv .r button{flex:none;width:auto;min-width:46px;padding:4px 10px;font-size:15px;white-space:nowrap}
-.in h1::after,#home .hd .f::after{content:"v36";font:400 13px "Gothic A1",sans-serif;color:var(--mut);margin-left:8px;letter-spacing:0}</style></head><body>
+.in h1::after,#home .hd .f::after{content:"v37";font:400 13px "Gothic A1",sans-serif;color:var(--mut);margin-left:8px;letter-spacing:0}</style></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="ui"><div class="scr" id="title"><div class="in"><h1>RoboUFC</h1><p>Loading garage…</p></div></div></div><div id="toast" hidden role="status"></div></div>
 <script>/**
  * @license
@@ -408,7 +408,7 @@ const T8=150,KO_T=10,WEAKQ=.35,STOP={n:5,d:16};
 const HP={head:160,body:135,al:85,ar:85,ll:88,lr:88};
 
 /* 직접 조종 상수: tele 상대 준비동작 늘림, dmg 피해 보정 */
-const H={tele:1.75,dmg:0.2,gd:1,idle:1.5,ai:[0.25,0.37,0.62],cost:0.42,stg:0.035,kd:0.014,rub:1,mo:2.2,nh:1.5,pg:.5,esc:10,end:[0.65,0.25,0.08],moa:2.4,mda:0.6,md:0.55,def:0.3};
+const H={tele:1.75,dmg:0.2,gd:1,idle:1.5,ai:[0.25,0.37,0.62],cost:0.42,pun:2.7,kic:2.1,opp:[2.1,1.9,.95],stg:0.035,kd:0.014,rub:1,mo:2.2,nh:1.5,pg:.5,esc:10,end:[0.65,0.25,0.08],moa:2.4,mda:0.6,md:0.55,def:0.3};
 /* 직접 조종할 때 처음부터 쓰는 기술 */
 const FREE=['body','high','knee','upper','elb','sback','skick'];
 class Fighter{
@@ -693,7 +693,7 @@ class Match{
    else{if(c.d&&DEF[c.d].bad.includes(t))acc+=.5;else if(c.d&&!good)acc-=c.d==='back'?.5:.1;
     e.res=this.r()<sig(acc)||this.o.train?.mode==='still'&&D.i?'hit':'miss'}}
   if(c_d(e))D.s.def[e.def]=(D.s.def[e.def]||0)+1;
-  e.pw=T.dmg*K.dmg*this.xm(A,D,T.limb)*Math.exp(K.tq*A.e.tq-K.fr*D.e.fr+(K.fr-K.tq)*(D.e.fr*0+5))*A.mult()*TAC[A.tac].dmg*(this.hm?this.R(.88,1.14)*this.press(A,D):this.R(.75,1.3))*(A.hum?H.dmg:this.hm?this.aid(A):1)*(o.ctr?TAC[A.tac].ctr*1.12:1)*(1+(D.sp.weak?.[t]?D.sp.weak[t]-1:0));
+  e.pw=T.dmg*K.dmg*this.xm(A,D,T.limb)*Math.exp(K.tq*A.e.tq-K.fr*D.e.fr+(K.fr-K.tq)*(D.e.fr*0+5))*A.mult()*TAC[A.tac].dmg*(this.hm?this.R(.88,1.14)*this.press(A,D):this.R(.75,1.3))*(A.hum?H.dmg:this.hm?this.aid(A):1)*(this.hm?this.pow(A,T.limb==='arm'):1)*(o.ctr?TAC[A.tac].ctr*1.12:1)*(1+(D.sp.weak?.[t]?D.sp.weak[t]-1:0));
   if(t==='upper'){e.pw*=1-1.2*A.la;if(D.plan==='double'||D.plan==='single')e.pw*=1.15}
   if(t==='knee'&&this.cl)e.pw*=1.12;
   /* 직접 고른 부위: 가슴 장갑이 두꺼워 머리용 주먹은 몸통에 덜 박힘 */
@@ -706,6 +706,8 @@ class Match{
  /* 밀리는 쪽, 위기에서 버티는 쪽은 더 세게 침 */
  /* 순위에 맞춘 상대 힘: 10위, 60위, 80위 사이를 이음 */
  aid(A,T=H.ai){const i=A.sp.id??80,[a,b,c]=T;return i<=10?a:i<=60?lerp(a,b,(i-10)/50):i<=80?lerp(b,c,(i-60)/20):c}
+ /* 타격 힘: 1라운드 KO가 절반을 넘게. 상대는 순위에 맞춤 */
+ pow(A,arm){return A.hum?arm?H.pun:H.kic:this.aid(A,H.opp)*(arm?1:.8)}
  press(A,D){const d=this.vit(D)-this.vit(A);return(A.mo?A.hum?H.mo:H.moa:D.mo?A.hum?H.md:H.mda:1)*(A.hum&&D.nohead?H.nh:1)*(!A.hum&&this.vit(D)<.45?this.aid(A,H.end):1)*(1+clamp(d*H.rub,-.4,.8))*((A.rally||0)>this.t?1.35:1)*((D.stag||0)>this.t?1.2:1)*(D.low?D.hum?1.2:1.7:1)}/* 배터리가 바닥난 쪽은 더 크게 다침 */
  hurt(D,A,z,dm,e){
   let k=z;if(z==='chest')k='body',dm*=.92;if(e&&e.tp&&e.res!=='guard'&&D.hp[e.tp]>0&&zoneOf(e.tp)===z)k=e.tp;
@@ -902,7 +904,7 @@ class Match{
   const hit=this.o.train?.mode==='still'&&T.hum||this.r()<sig(.65+lv*.12+K.acc*(T.e.ar-B.e.ar)*.7+K.acc*(T.e.sn-B.e.sn)*.7+this.edge(T,B)+(o.acc||0));
   let tp=T.hum&&T.aimP&&o.z!=='body'&&HITP.pound.includes(T.aimP)&&B.hp[T.aimP]>0&&!(T.aimP==='head'&&B.nohead)?T.aimP:null;let z=tp?zoneOf(tp):o.z||(T.aim==='body'?'body':T.aim==='head'?'head':this.r()<.68?'head':'body');if(z==='head'&&(B.headoff||B.nohead))z=B.nohead?'chest':'body';
   let side=this.r()<.5?'l':'r';if(o.side)side=o.side;if(T.hp['a'+side]<=0)side=side==='l'?'r':'l';
-  let pw=P.dmg*(.78+lv*.13)*K.dmg*this.xm(T,B,'arm')*Math.exp(K.tq*T.e.tq-K.fr*B.e.fr+(K.fr-K.tq)*5)*T.mult()*this.R(.75,1.25)*(df?.4:1)*(o.mul||1)*(T.hum?H.gd:this.hm?Math.min(1,this.aid(T)*1.6):1);const bo=this.useBoost(T,7.5);if(bo)pw*=BST.mul;
+  let pw=P.dmg*(.78+lv*.13)*K.dmg*this.xm(T,B,'arm')*Math.exp(K.tq*T.e.tq-K.fr*B.e.fr+(K.fr-K.tq)*5)*T.mult()*this.R(.75,1.25)*(df?.4:1)*(o.mul||1)*(T.hum?H.gd*1.5:this.hm?Math.min(1,this.aid(T)*1.6)*1.3:1);const bo=this.useBoost(T,7.5);if(bo)pw*=BST.mul;
   const sl=this.tempo(T)*(B.hum?H.tele*.9:1)*(o.slow||1)*(bo?1.5:1);
   const e={type:'gnp',boost:bo,a:T.i,tech:'pound',up,gt:o.gt,elbow:!!o.elbow,zone:z,tp,side,res:hit?(df?'cguard':'hit'):'miss',def:df,t0:this.t,ti:this.t+P.pre*sl,te:this.t+P.pre*sl+P.rec*this.tempo(T),fn:e=>{
    if(B.hum&&hit&&!df){const q=this.hblk(B);if(q||B.hug>this.t){df='cguard';e.res=e.def=df;pw*=q===2?.1:.4;B.s.def.cguard=(B.s.def.cguard||0)+1;if(q===2){B.ctrT=this.t+1.8;B.next=this.t;this.emit('perfect',{a:B.i})}}}

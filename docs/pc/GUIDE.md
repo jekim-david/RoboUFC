@@ -1,6 +1,6 @@
 # RoboUFC PC판 제작 지침서
 
-폰 게임 v37을 기준으로 씁니다. 이 문서만 읽고도 새 세션이 PC판을 시작할 수 있게 만들었습니다.
+폰 게임 v38을 기준으로 씁니다. 이 문서만 읽고도 새 세션이 PC판을 시작할 수 있게 만들었습니다.
 
 **가장 빠른 길은 `pc/START.md`입니다.** 폰판 화면을 그대로 써서 명령 하나로 PC 게임을 빌드하는 틀이 들어 있습니다. 아래 1장, 4장, 12장은 화면을 처음부터 새로 짤 때만 따릅니다.
 
@@ -319,6 +319,7 @@ function frame(dt){
 
 - 효과음, 음악 4곡, 한국어 해설 112줄이 `web/index.html` 안에 들어 있습니다. `SFX`, `BGM`, `VOL`에 시작 위치와 길이가 적혀 있습니다. 출처와 조건은 `SOUNDS.md`를 봅니다.
 - 해설은 캐스터와 해설자 두 사람이 주고받습니다. 같은 말을 되풀이하지 않고, 중요한 장면이 먼저 나오게 우선순위를 둡니다.
+- **마이크 여는 법:** `echoCancellation`, `noiseSuppression`, `autoGainControl` 을 모두 끄고 엽니다. 켜면 안드로이드가 전화 통화 상태로 바뀌어 게임 소리가 통화음으로 나옵니다. 마이크에 섞인 게임 소리는 게임 안의 `Echo` 가 뺍니다.
 - **음성 조종:** 게임 안의 작은 인식기(`Spot`, `MIC`, `KWS`)가 마이크 소리를 기기 안에서만 처리합니다. 소리를 저장하거나 보내지 않습니다. 훈련 코스에서 배운 숫자만 기기 안에 남습니다. PC에서도 그대로 쓸 수 있습니다.
 - 알아듣는 말: 화면 단추 이름 그대로인 영어와 우리말 둘 다. 목록은 코드의 `HEARD`(영어)와 `ALSO`(우리말)에 있습니다. 치기 Jab, Straight, Hook, Upper, Punch, Elbow, Back Fist, Low/Mid/High Kick, Knee, Spin Kick. 움직임 Forward, Back, Turn, Guard, Duck. 겨냥과 힘 Head, Body, Max(Boost). 붙잡기 Clinch, Takedown, Body Lock, Push, Guillotine. 바닥 Pound, Pass, Press, Choke, Armbar, Heel Hook, Triangle, Shake, Sweep, Hold, Stand Up(Get Up)
 - 낱말이 어떤 기술로 나가는지는 `VT`에 있습니다. 지금 자세에서 쓸 수 없는 말이면 어디서 쓰는 말인지 화면에 알려 줍니다.

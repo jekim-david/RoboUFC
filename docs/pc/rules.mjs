@@ -755,7 +755,7 @@ const rank=s=>s.order.indexOf(0)+1;/* 101=랭킹 없음 */
 function range(s){const r=rank(s);if(r===101)return 1;let m=s.lost?3:[3,5,8,12][s.lastRange]||3;if(r<=3)m=1;else if(r<=10)m=Math.min(m,2);else if(r<=20)m=Math.min(m,5);
  let lo=Math.max(1,r-m);for(const b of[25,10])if(!s.bd[b]){const p=s.order.indexOf(b)+1;if(p&&p<r&&lo<p)lo=p}return r-lo}
 function options(s){const r=rank(s);if(r===1){const p=[2,3,4,5].map(q=>q);const k=s.defn%2;return[[4+k,'Safe'],[3,'Best'],[2,'Risky']].map(([q,l])=>({pos:q,l,id:s.order[q-1]}))}
- const m=range(s),o=[...new Set([1,Math.ceil((m+1)/2),m])];const lb=o.length===1?['Risky']:o.length===2?['Safe','Risky']:['Safe','Best','Risky'];return o.map((d,i)=>({pos:r-d,l:lb[i],id:s.order[r-d-1]}))}
+ const o=[1,2,3].filter(d=>r-d>=1),lb=o.length===1?['Risky']:o.length===2?['Safe','Risky']:['Safe','Best','Risky'];return o.map((d,i)=>({pos:r-d,l:lb[i],id:s.order[r-d-1]}))}
 const base=p=>300+20*(100-p),MUL=[1,1.15,1.3,1.5],TN=['Close Win','Clear Win','Finish','Dominant'];
 const RUSH=.3,cost=(n,k,q=0)=>Math.round((XK.includes(k)?.6:1)*180*Math.pow(n,1.05)*(1+RUSH*q)/10)*10;/* q: 지난 경기 뒤 강화한 횟수 */
 function pin(s){for(const b of[50,25,10,5,3,1])if(!s.bd[b]){const i=s.order.indexOf(b);if(i!==b-1){s.order.splice(i,1);s.order.splice(b-1,0,b)}}}

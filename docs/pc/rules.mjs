@@ -86,7 +86,7 @@ const CDT={high:1.3,sback:1.3,skick:1.5,slk:1.4,clinch:2,double:3,single:3,pound
 /* 직접 누른 공격의 준비 시간(초). 상대 공격은 보고 막을 수 있게 느린 값을 그대로 둠 */
 const HPRE={jab:.08,cross:.13,hook:.18,upper:.18,elb:.15,calf:.2,body:.2,knee:.18,high:.28,sback:.28,skick:.34,slk:.30},HREC={jab:.15,cross:.19,hook:.23,upper:.25,elb:.21,calf:.24,body:.29,knee:.26,high:.4,sback:.4,skick:.46,slk:.42},CRIS=.25;
 const GPK={gjab:{z:'head',mul:.5,slow:.72,acc:.25},pound:{z:'head',mul:1},elbow:{z:'head',mul:1.5,slow:1.45,acc:-.4,elbow:1},pbody:{z:'body',mul:1.15,slow:1.1},pbot:{z:'head',mul:.65},belb:{z:'head',mul:.9,slow:1.3,acc:-.2,elbow:1}};
-const HITP={jab:['head','body','al','ar'],cross:['head','body','al','ar'],hook:['head','body','al','ar'],upper:['head','body','al','ar'],calf:['ll','lr'],slk:['ll','lr'],body:['body','head','al','ar','ll','lr'],knee:['body','head'],high:['head','body','al','ar'],elb:['head','body','al','ar'],sback:['head','body','al','ar'],skick:['head','body','al','ar'],gjab:['head','body','al','ar'],belb:['head','body'],pound:['head','body','al','ar'],elbow:['head','body','al','ar']};
+const HITP={jab:['head','body','al','ar'],cross:['head','body','al','ar'],hook:['head','body','al','ar'],upper:['head','body','al','ar'],calf:['ll','lr'],slk:['ll','lr'],body:['body'],knee:['body','head'],high:['head','body','al','ar'],elb:['head','body','al','ar'],sback:['head','body','al','ar'],skick:['head','body','al','ar'],gjab:['head','body','al','ar'],belb:['head','body'],pound:['head','body','al','ar'],elbow:['head','body','al','ar']};
 const zoneOf=k=>k==='head'||k==='body'?k:k[0]==='a'?'arm':'leg';
 const DEF={
  guard:{n:'High Guard',vs:['hook','cross','high','elb','sback','skick'],e:'-70% damage',bad:['calf','body','knee']},
@@ -252,7 +252,7 @@ class Match{
  sgSide(f){const g=SIG[f.sp?.r],l=g&&(TECH[g.t].limb==='leg'?'l':'a');return!g?null:f.hp[l+g.s]>0?g.s:f.hp[l+(g.s==='r'?'l':'r')]>0?(g.s==='r'?'l':'r'):null}
  sgOk(f){return this.hm&&(f.i===1||f.hum)&&!this.g&&!this.cl&&!this.sub&&!!this.sgSide(f)&&(TECH[SIG[f.sp.r].t].limb==='arm'||f.hp.ll>0&&f.hp.lr>0)}
  /* 상대: 부스터가 찼을 때 공격하려던 순간에 씀. 내가 치는 중이거나 넘어졌거나 휘청일 때는 안 씀 */
- sgAI(f){const D=this.f[0];if(f.bst<100||this.o.train&&this.o.train.mode!=='spar'||!this.sgOk(f)||this.count||(D.stag||0)>this.t||f.hot||this.dist()>2.4||[this.ex,this.bg].some(e=>e&&!e.done)||this.r()>.7)return false;const g=SIG[f.sp.r];f.force=null;f.chase=null;this.ex=this.bg=null;
+ sgAI(f){const D=this.f[0];if(f.bst<100||this.o.train&&this.o.train.mode!=='spar'&&!this.o.train.sg||!this.sgOk(f)||this.count||(D.stag||0)>this.t||f.hot||this.dist()>2.4||[this.ex,this.bg].some(e=>e&&!e.done)||!this.o.train?.sg&&this.r()>.7)return false;const g=SIG[f.sp.r];f.force=null;f.chase=null;this.ex=this.bg=null;
   this.attack(f,g.t,{side:this.sgSide(f),sg:1});const e=this.ex;e.sig=g.m||f.sp.r;e.sn=g.n;e.ctr=false;const z=D.nohead&&g.z==='head'?'chest':g.z;e.zone=z;e.tp=z==='chest'?null:z;e.ti=this.t+g.pr;e.te=e.ti+g.rc;e.dd=g.d;e.pw*=11/TECH[g.t].dmg;return true}
  trySig(f){if(!this.sgOk(f)||f.bst<100){f.sgW=0;if(f.bst>=100&&(this.g||this.cl)){f.arm=this.t+7;this.emit('boost',{a:f.i,on:true})}return}const x=this.ex,D=this.f[1];if(this.count||this.res||this.state!=='fight'||f.hot||(f.stag||0)>this.t)return;
   if([x,this.bg].some(e=>e&&(e.a===0&&!e.done&&e.type!=='atk'||e.a===0&&!e.done&&(e.ti-this.t)<.12||e.a===1&&e.type!=='atk'&&e.type!=='td')))return;

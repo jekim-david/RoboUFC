@@ -327,8 +327,9 @@ class Match{
  /* 부스터가 켜져 있으면 쉬는 시간이 없음 */
  bz(f){return f.fz>this.t}
  /* 큰 공격 뒤: 잽과 로우킥 말고는 모두 쉼. 상대는 그동안 쓸 가벼운 공격을 정해 둠 */
- gc(f,ti){if(!this.hm||this.bz(f))return;f.gcd=ti+GCD;if(!f.hum)f.alt=this.r()<.6||f.hp.ll<=0||f.hp.lr<=0?'jab':'calf'}
- gcT(f,t){return this.hm&&!QK[t]&&!FCD[t]&&!this.bz(f)?Math.max(0,(f.gcd||0)-this.t):0}
+ setNcd(v){v=!!v;if(this.ncd===v)return;this.ncd=v;if(v)this.f.forEach(f=>{f.gcd=0;f.cd={}})}
+ gc(f,ti){if(!this.hm||this.ncd||this.bz(f))return;f.gcd=ti+GCD;if(!f.hum)f.alt=this.r()<.6||f.hp.ll<=0||f.hp.lr<=0?'jab':'calf'}
+ gcT(f,t){return this.hm&&!this.ncd&&!QK[t]&&!FCD[t]&&!this.bz(f)?Math.max(0,(f.gcd||0)-this.t):0}
  lite(f,t){return this.gcT(f,t)>0?f.alt||'jab':t}
  /* 2=정확한 타이밍, 1=막는 중 */
  hblk(f){return f.blk?(f.blkOk&&this.t-f.blkAt<=f.win?2:1):this.pgd(f)&&this.r()<H.pg*(this.t-(f.shT??-9)<.4?.5:1)?1:0}
@@ -367,7 +368,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
   if(this.t>b.till&&!b.go){this.rej(f,b,'late');f.buf=null;f.chase=null;return false}
   if(b.md==='stand'&&!b.vo&&!b.go&&!f.chase&&this.t-Math.max(b.at+.25,b.fr||0)>.35){this.rej(f,b,'late');f.buf=null;return false}
   let s=this.slots(f.i,b.tn).find(q=>q.k===b.k);const D=this.f[1-f.i];if(s&&b.t&&s.t!==b.t){if(b.k==='grap'&&b.md==='stand')s={...s,t:b.t};else s=null}if(!s||!s.ok){this.rej(f,b,s?'na':'mode');f.buf=null;return false}if(s.cd>0){/* 앞 기술이 아직 쉬는 중이면 준비된 다음 입력부터 */const L=f.q&&f.q.length?this.slots(f.i,b.tn):null,n=L?f.q.findIndex(z=>{const w=L.find(q=>q.k===z.k);return w&&w.ok&&!(w.cd>0)}):-1;if(n<0&&s.cd>.45){this.rej(f,b,'cool');f.buf=null;f.chase=null;return false}if(n>=0){f.buf=f.q[n];f.q[n]=b;f.buf.till=this.t+.8}if(s.cd<.8)b.fr=this.t;b.till=Math.max(b.till,this.t+.35);return false}
-  const t=s.t,ctr=this.t<f.ctrT,done=()=>{f.buf=null;if(f.q&&f.q.length){f.buf=f.q.shift();f.buf.till=this.t+.8}f.chase=null;f.ctrT=-9;if(CDT[t])(f.cd||(f.cd={}))[t+(s.side||'')]=this.t+CDT[t];return true};
+  const t=s.t,ctr=this.t<f.ctrT,done=()=>{f.buf=null;if(f.q&&f.q.length){f.buf=f.q.shift();f.buf.till=this.t+.8}f.chase=null;f.ctrT=-9;if(CDT[t]&&!this.ncd)(f.cd||(f.cd={}))[t+(s.side||'')]=this.t+CDT[t];return true};
   if(this.g){const g=this.g,lv=STK.indexOf(g.st),adv=K.td*(f.e.jt*.4+f.e.tq*.4+f.e.lg*.2-D.e.jt*.5-D.e.sn*.3-D.e.lg*.2)+f.tune-D.tune+(ctr?.8:0),nx=x=>{f.next=this.t+x};
    if(GPK[t]){const P=GPK[t],bt=g.top!==f.i;this.pound(f,{...P,mul:P.mul*(t==='gjab'&&bt?.7:1),side:s.side,gt:t});nx(.02);return done()}
    if(TECH[t]?.sub){this.startSub(f,t,f.i,0);return done()}

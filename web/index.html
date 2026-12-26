@@ -709,8 +709,9 @@ class Match{
  /* 부스터가 켜져 있으면 쉬는 시간이 없음 */
  bz(f){return f.fz>this.t}
  /* 큰 공격 뒤: 잽과 로우킥 말고는 모두 쉼. 상대는 그동안 쓸 가벼운 공격을 정해 둠 */
- gc(f,ti){if(!this.hm||this.bz(f))return;f.gcd=ti+GCD;if(!f.hum)f.alt=this.r()<.6||f.hp.ll<=0||f.hp.lr<=0?'jab':'calf'}
- gcT(f,t){return this.hm&&!QK[t]&&!FCD[t]&&!this.bz(f)?Math.max(0,(f.gcd||0)-this.t):0}
+ setNcd(v){v=!!v;if(this.ncd===v)return;this.ncd=v;if(v)this.f.forEach(f=>{f.gcd=0;f.cd={}})}
+ gc(f,ti){if(!this.hm||this.ncd||this.bz(f))return;f.gcd=ti+GCD;if(!f.hum)f.alt=this.r()<.6||f.hp.ll<=0||f.hp.lr<=0?'jab':'calf'}
+ gcT(f,t){return this.hm&&!this.ncd&&!QK[t]&&!FCD[t]&&!this.bz(f)?Math.max(0,(f.gcd||0)-this.t):0}
  lite(f,t){return this.gcT(f,t)>0?f.alt||'jab':t}
  /* 2=정확한 타이밍, 1=막는 중 */
  hblk(f){return f.blk?(f.blkOk&&this.t-f.blkAt<=f.win?2:1):this.pgd(f)&&this.r()<H.pg*(this.t-(f.shT??-9)<.4?.5:1)?1:0}
@@ -749,7 +750,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
   if(this.t>b.till&&!b.go){this.rej(f,b,'late');f.buf=null;f.chase=null;return false}
   if(b.md==='stand'&&!b.vo&&!b.go&&!f.chase&&this.t-Math.max(b.at+.25,b.fr||0)>.35){this.rej(f,b,'late');f.buf=null;return false}
   let s=this.slots(f.i,b.tn).find(q=>q.k===b.k);const D=this.f[1-f.i];if(s&&b.t&&s.t!==b.t){if(b.k==='grap'&&b.md==='stand')s={...s,t:b.t};else s=null}if(!s||!s.ok){this.rej(f,b,s?'na':'mode');f.buf=null;return false}if(s.cd>0){/* 앞 기술이 아직 쉬는 중이면 준비된 다음 입력부터 */const L=f.q&&f.q.length?this.slots(f.i,b.tn):null,n=L?f.q.findIndex(z=>{const w=L.find(q=>q.k===z.k);return w&&w.ok&&!(w.cd>0)}):-1;if(n<0&&s.cd>.45){this.rej(f,b,'cool');f.buf=null;f.chase=null;return false}if(n>=0){f.buf=f.q[n];f.q[n]=b;f.buf.till=this.t+.8}if(s.cd<.8)b.fr=this.t;b.till=Math.max(b.till,this.t+.35);return false}
-  const t=s.t,ctr=this.t<f.ctrT,done=()=>{f.buf=null;if(f.q&&f.q.length){f.buf=f.q.shift();f.buf.till=this.t+.8}f.chase=null;f.ctrT=-9;if(CDT[t])(f.cd||(f.cd={}))[t+(s.side||'')]=this.t+CDT[t];return true};
+  const t=s.t,ctr=this.t<f.ctrT,done=()=>{f.buf=null;if(f.q&&f.q.length){f.buf=f.q.shift();f.buf.till=this.t+.8}f.chase=null;f.ctrT=-9;if(CDT[t]&&!this.ncd)(f.cd||(f.cd={}))[t+(s.side||'')]=this.t+CDT[t];return true};
   if(this.g){const g=this.g,lv=STK.indexOf(g.st),adv=K.td*(f.e.jt*.4+f.e.tq*.4+f.e.lg*.2-D.e.jt*.5-D.e.sn*.3-D.e.lg*.2)+f.tune-D.tune+(ctr?.8:0),nx=x=>{f.next=this.t+x};
    if(GPK[t]){const P=GPK[t],bt=g.top!==f.i;this.pound(f,{...P,mul:P.mul*(t==='gjab'&&bt?.7:1),side:s.side,gt:t});nx(.02);return done()}
    if(TECH[t]?.sub){this.startSub(f,t,f.i,0);return done()}
@@ -2776,6 +2777,8 @@ const SND={on:true,ac:null,B:{},ready:false,
  counter(pan=0){this.play('crack',.8,{pan,rate:1.35,rev:.35});this.play('clank',.55,{pan,rate:1.7,dl:.03});this.play('arc',.35,{pan,rate:1.4,dl:.05})},
  block(pan=0){this.play('guard',.55,{pan,rev:.12,vary:.12})},
  whoosh(tech,pan=0,dl=0){const[k,r,g]={jab:['air',1.25,.26],cross:['air',1.1,.32],hook:['airb',1.2,.34],upper:['airb',1.1,.34],calf:['air',.85,.4],body:['airb',.95,.42],knee:['air',.9,.36],high:['airb',.85,.5],elb:['air',1.15,.32],sback:['airb',.95,.42],skick:['airb',.8,.52],slk:['airb',.85,.5]}[tech]||['air',1,.25];this.play(k,g,{rate:r,pan,dl,rev:.05})},
+ stage(i,who,pan=0,tech=0,dur=.3){const k=who?.78:1;this.play('motor',.34,{rate:[1,1.32,.86][i]*k,pan,rev:.05,vary:.03});this.o([420,620,340][i]*k,.07,.05,'square',[620,900,240][i]*k);if(tech)this.whoosh(tech,pan,Math.max(0,dur*.35))},
+ latch(who,pan=0){const k=who?.8:1;this.play('clank',.16,{rate:1.7*k,pan,rev:.05,vary:.04});this.o(1250*k,.035,.05,'square',800*k)},
  servo(tech,pan=0){const[r,g]={jab:[1.25,.07],cross:[1.1,.09],hook:[1,.1],upper:[.95,.11],calf:[1,.1],body:[.9,.12],knee:[.92,.11],high:[.85,.14],elb:[1.1,.09],sback:[.92,.12],skick:[.85,.14]}[tech]||[1.05,.08];this.play('motor',g,{rate:r,pan,rev:.04})},
  step(pan=0,g=.2){this.play('step',g,{pan,rev:.04,vary:.12})},
  crack(pan=0){this.play('crack',.6,{pan,rev:.15});this.play('arc',.22,{pan,dl:.08});this.play('clank',.2,{pan,dl:.25})},
@@ -3055,7 +3058,7 @@ class FightView{
  event(e){const r=this.r,m=this.m;
   if(e.k==='boost'&&e.on){SND.play('steam',.4);SND.play('motor',.4,{rate:.85});SND.play('arc',.3);for(let i=0;i<4;i++)this.fx.spark(this.r[e.a].pt.chest,14,null,2.5,[1.2,3,6])}
   if(e.k==='start'&&e.ex.boost){this.slow=.5;this.slowT=.4;SND.play('steam',.35);SND.play('motor',.5,{rate:.8});SND.play('arc',.35);this.zm=.6}
-  if(e.k==='start'){const x=e.ex;const pn=this.pan(r[x.a].x,r[x.a].z);SND.servo(x.tech,pn);if(x.type==='atk'||x.type==='gnp')SND.whoosh(x.tech,pn,(x.ti-x.t0)*.42/((this.spd||1)*this.slow*slo))}
+  if(e.k==='start'){const x=e.ex;const pn=this.pan(r[x.a].x,r[x.a].z);if(!this.stq)SND.servo(x.tech,pn);if(!this.stq&&(x.type==='atk'||x.type==='gnp'))SND.whoosh(x.tech,pn,(x.ti-x.t0)*.42/((this.spd||1)*this.slow*slo))}
   if(e.k==='impact'&&['hit','guard','cguard','check'].includes(e.ex.res)&&(!m.res||this.kx&&this.kx.e===e.ex)){this.con={e:e.ex};for(const q of r)q.hold=q.hold||[]}
   if(e.k==='impact'&&e.dm>0)this.lpt=e.part;if(e.k==='end'&&e.why==='Strikes'&&this.lpt==='body'){if(this.kx&&!this.kx.done)this.late.push(()=>this.cutBody(1-e.w));else this.cutBody(1-e.w)}
   if(e.k==='impact'){const x=e.ex,A=r[x.a],D=r[1-x.a],p=(x.cp||D.pt.chest).clone(),dir=V3(D.x-A.x,0,D.z-A.z).normalize(),dv=e.dm*(x.a===0&&this.m.f[0].hum&&!this.m.g?2.2:1),q=clamp(dv/16,0,1.4),pn=this.pan(p.x,p.z);
@@ -3193,7 +3196,7 @@ const K=(k,v)=>D.kick(k,v),t={elb:'hook',sback:'hook',slk:'calf',skick:z==='head
     cy/yaw 몸통 회전, cr/rol 옆 기울임, cp/pit 숙임, dy 높이, lr 옆 이동 */
  strike(e,tv,ov,out){if(this.con&&this.con.e===e)tv=e.ti;if(e.sig)return this.sigStrike(e,tv,ov);
   const A=this.r[e.a],D=this.r[1-e.a],o=ov[e.a],d=ov[1-e.a],T=TECH[e.tech],M=MOVE[e.tech];const p=clamp((tv-e.t0)/(e.ti-e.t0),0,1.0001),q=clamp((tv-e.ti)/(e.te-e.ti),0,1),F=V3(D.x-A.x,0,D.z-A.z);const dist=F.length()||1;F.divideScalar(dist);const Rt=V3(-F.z,0,F.x);const L=e.side==='l',sg=L?-1:1;/* 오른쪽 +1 */
-  const SP=this.stp,wind=SP?ease((p-.2)/.26):ease(p/.46),hit=SP?Math.pow(clamp((p-.7)/.27,0,1),1.15):p<.45?0:Math.pow(clamp((p-.45)/.48,0,1),1.5),back=1-ease(q*1.3-.3),w=p<1?hit:back;
+  const SP=0,wind=SP?ease((p-.2)/.26):ease(p/.46),hit=SP?Math.pow(clamp((p-.7)/.27,0,1),1.15):p<.45?0:Math.pow(clamp((p-.45)/.48,0,1),1.5),back=1-ease(q*1.3-.3),w=p<1?hit:back;
   const z=e.zone,rad=(z==='head'?D.m.headR+.03:z==='leg'||z==='arm'?.07:D.m.B.cd*.35+.02)*D.s,B=A.m.B,S=A.s;
   const bo=e.boost,jh=bo?({jab:.12,cross:.24,hook:.14,upper:.40,calf:.04,body:.26,knee:.36,high:.32,elb:.22,sback:.14,skick:.26}[e.tech]||0):0,jp=p<1?ease((p-.42)/.5):1-ease(q*1.7);
   const bk0=BACK[e.tech],sa=bk0?(p<1?-sg*(Math.PI*2-bk0)*ease((p-.08)/.88):-sg*(Math.PI*2-bk0+bk0*ease(q*1.25))):0,fw=F.clone().multiplyScalar(Math.cos(sa)).addScaledVector(Rt,-Math.sin(sa)),sd=Rt.clone().multiplyScalar(Math.cos(sa)).addScaledVector(F,Math.sin(sa)).multiplyScalar(sg);/* 도는 몸의 앞, 치는 쪽 옆 */
@@ -3806,7 +3809,7 @@ let sel=1,prac=false;
 const rounds=o=>o.pos<=10?5:3;
 /* ===== 설명 글 ===== */
 const BTN={jab:'Jab',cross:'Straight',hook:'Hook',upper:'Upper',calf:'Low Kick',body:'Mid Kick',double:'Takedown',armb:'Armbar on the ground'};
-const UFR=[['Rounds','5분 3라운드, 10위 안 메인이벤트는 5라운드. 게임에서는 5분을 60초로 줄여 진행'],['How It Ends','KO, 심판 중단 TKO, 서브미션, 판정. 머리가 부서지면 바로 KO'],['Steps 속도','Speed 를 30% 보다 더 낮추면 Steps. 두 로봇의 모든 동작을 몸 돌리기, 팔 빼기, 휘두르기처럼 한 단계씩 나누어 움직임. 화면 위에 지금 단계가 보임'],['No Count','쓰러져도 멈추지 않고 그라운드로 이어짐'],['Scoring','심판 3명이 10-9로 채점하고 압도한 라운드는 10-8. 유효한 타격과 그라운드 공격을 가장 크게 봄'],['Illegal','바닥에 있는 상대의 머리를 차거나 무릎으로 치기'],['Keyboard','WASD 이동, U I O 잽 스트레이트 훅, P 어퍼컷, Y 뒤돌아치기, N 엘보우, M 니킥, J K L 로우 미들 하이킥, ; 뒤돌려차기, H 태클, 스페이스와 C 방어, G 부스터, R 공격 위치, V 시점']];
+const UFR=[['Rounds','5분 3라운드, 10위 안 메인이벤트는 5라운드. 게임에서는 5분을 60초로 줄여 진행'],['How It Ends','KO, 심판 중단 TKO, 서브미션, 판정. 머리가 부서지면 바로 KO'],['Steps 속도','Speed 를 30% 보다 더 낮추면 Steps. 기본 속도는 50% 이고, 누를 때마다 동작이 단계로 나뉘어 0.3초씩 멈추며 움직임. 잽 2단계, 다른 공격 3단계, 수비 2단계. 두 로봇 모두 쿨타임이 없음. 배터리와 열은 그대로 씀'],['No Count','쓰러져도 멈추지 않고 그라운드로 이어짐'],['Scoring','심판 3명이 10-9로 채점하고 압도한 라운드는 10-8. 유효한 타격과 그라운드 공격을 가장 크게 봄'],['Illegal','바닥에 있는 상대의 머리를 차거나 무릎으로 치기'],['Keyboard','WASD 이동, U I O 잽 스트레이트 훅, P 어퍼컷, Y 뒤돌아치기, N 엘보우, M 니킥, J K L 로우 미들 하이킥, ; 뒤돌려차기, H 태클, 스페이스와 C 방어, G 부스터, R 공격 위치, V 시점']];
 const HOWTO=[['Battery','파란 Pwr 막대. 공격하면 줄고 아주 천천히 참. 바닥나면 힘이 빠지고 느려지며 더 크게 다침. 상대의 막대가 바닥났을 때 몰아치면 끝내기 쉬움'],['Motion','Motion을 누르고 폰을 기울이면 이동, 톡 밀거나 홱 돌리면 펀치, 몸 쪽으로 세우면 가드. 킥과 바닥 기술은 단추나 말로. Training의 Motion Training에서 연습'],['Cooldown','잽과 로우킥은 항상 사용 가능. 다른 공격을 하나 쓰면 나머지 공격이 모두 회색이 되고 1.5초 뒤 다시 사용 가능. 가드, 숙이기, 흔들기, 물러나기, 클린치는 쉬는 시간 없이 계속 사용 가능. 상대도 같은 규칙'],['Left Pad','왼손과 왼발 공격, 왼쪽 돌기, 후진과 전진, 태클. 움직이는 단추는 누르고 있는 동안 계속 움직임'],['Right Pad','왼쪽과 거울처럼 같은 자리에 오른손과 오른발 공격, 오른쪽 돌기, 두 가지 방어, 부스터'],['Target','오른쪽 단추 위의 머리, 몸통. 고른 곳으로 눈 레이저가 향하고, 그곳을 칠 수 있는 공격은 테두리가 빛남. 머리는 주먹, 몸통은 미들킥과 니킥, 어퍼컷이 잘 먹힘. 다음 경기에도 그대로 유지. 한 곳만 노리면 상대가 피하기 쉬움'],['Auto Range','주먹과 킥이 바로 닿는 거리로 알아서 붙음. 이동 단추를 누르면 그대로 움직이고, 놓으면 1초 뒤 다시 자동. 바닥 원이 초록이면 닿는 거리, 주황이면 아직 먼 거리. 누르면 끄고 켬'],['Auto Target','눈 레이저가 상대의 상한 곳이나 빈틈을 알아서 겨눔. Head, Body를 누르면 다른 곳을 고를 때까지 그곳만 노림. Auto Target을 누르면 다시 자동. 누르면 끄고 켬'],['Spin Attacks','돌기를 누르고 있으면 훅이 뒤돌아치기로, 하이킥이 뒤돌려차기로, 스트레이트가 엘보우로 바뀜. 뒤로 도는 기술은 세지만 느리고 빗나가면 빈틈이 큼'],['Close Range','어퍼컷, 엘보우, 니킥은 짧아서 멀면 알아서 파고들며 침'],['Guard','선 채로 두 손을 올려 머리와 몸통을 막음. 맞기 직전에 누르면 쳐 내고 반격 기회'],['Duck Guard','몸을 낮추고 두 손으로 막음. 머리를 노린 공격이 위로 지나가고 태클도 잘 막지만 어퍼컷과 니킥은 못 막음. 느리게 움직임'],['Evade','방어를 누른 채 후진은 물러나기, 돌기는 흘리기'],['Boost','게이지가 차면 누르세요. 5초 동안 쉬는 시간 없이 공격. 그 안에 Special을 누르면 필살기 한 번(서 있을 때)'],['Enemy Signature','상대도 Boost가 차면 5초 동안 몰아치고 필살기를 한 번 씀. 경기 전에 미리 보여 주고, Training Room에서 막는 연습도 할 수 있음. 이름이 뜨면 Guard로 막으세요. 먼저 때리면 끊기기도 함. 선수 정보에서 피하는 법을 볼 수 있음'],['Finish','머리 내구도가 0이 되면 머리가 부서지며 바로 KO. 내 머리도 마찬가지라 코너에서 수리하세요'],['Knockdown','카운트 없이 바로 그라운드. 위에서는 붉은 단추로 공격, 아래에서는 초록 단추로 탈출. 막지 않고 계속 맞으면 심판이 TKO로 중단'],['Red Parts','고장 직전이라는 표시. 상대의 붉은 부위는 노리고, 내 붉은 부위는 막기를 누르면 먼저 감쌈'],['1st Person','왼쪽 위에서 전환. 화면 가운데를 밀거나 눌러 레이저로 부위 선택. 그 부위를 칠 수 있는 단추에 붉은 테두리'],['Bird View','내 로봇 뒤통수 위에서 내려다보는 시점. 화면 가운데를 좌우로 밀면 한 바퀴 돌고 위아래로 밀면 높이가 바뀜. 톡 누르면 부위 선택.'],['Ground','왼쪽 단추는 왼손, 오른쪽 단추는 오른손 공격. 둘째 줄은 자세 전환, 서브미션, 탈출'],['Submission','내가 걸면 아무 단추나 연타. 걸렸을 때는 Defend를 누르고 있으면 조임이 느려지고, Escape가 NOW!로 바뀔 때 누르면 크게 빠져나옴. Escape를 계속 눌러도 조금씩 풀림'],['Hands Off','1.5초 뒤 거리를 유지하며 가끔 잽만 던짐']];
 /* ===== 훈련실 ===== */
 const GOAL=['jab','cross','hook','upper','elb','sback','knee','calf','body','high','skick','slk','gjab','pound','elbow','pbody','pbot','clinch','double','single','rnc','armb','heel','tri','guil','sig'],
@@ -4287,11 +4290,11 @@ function fightUI(){gmode='full';fit();const f=FT;
  mvH.clear();$$('#pad [data-m]').forEach(b=>{const k=b.dataset.m;b.addEventListener('pointerdown',e=>{e.preventDefault();if(!live())return;try{b.setPointerCapture(e.pointerId)}catch(_){}mvH.add(k);b.classList.add('on');mvGo()});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>{b.classList.remove('on');if(mvH.delete(k))mvGo()}))});
  $$('#pad [data-sh]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();shake(+b.dataset.sh)}));shakePad();click('#rv',()=>{FV.unturn();if(FV.sx||FV.sy)steer(FV.sx,FV.sy)});click('#to',timeout);click('#ts',trainSet);click('#tx',trainEnd);$$('#vw button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(FV.vm!==+b.dataset.v)setView(+b.dataset.v)}));aimPad();$$('#sl button').forEach(b=>b.onclick=()=>setSpeed(+b.dataset.sp));click('#at',setAuto);click('#ar',setRange);slowBtn();click('#mic',micTap);micBtn();micAuto();click('#mot',motTap);click('#mnb',manual);motBtn();if(MO.want&&!MO.on)MO.start();setView(fpWant,1);$('#ps').onclick=()=>{f.pause=!f.pause;hudPause()};hud(1)}
 /* 게임 속도 50~100%, 10%씩. 예전 Slow 를 켜 둔 사람은 70%에서 시작 */
-let slo=.7;try{const v=+localStorage.getItem('rf_speed2');slo=v>=20&&v<=100?v/100:.7}catch(_){slo=.7}
-/* 20 은 Steps: 한 단계 움직이고 잠깐 멈춤 */
-const stepOn=()=>slo<.25;
-function slowBtn(){const b=$('#sl');if(!b)return;const v=Math.round(slo*100);b.querySelector('b').textContent=stepOn()?'Steps':v+'%';b.classList.toggle('lo',v<100);b.querySelector('[data-sp="-1"]').disabled=v<=20;b.querySelector('[data-sp="1"]').disabled=v>=100}
-function setSpeed(d){const v=clamp(Math.round(slo*10)+d,2,10)*10;slo=v/100;try{localStorage.setItem('rf_speed2',v)}catch(_){}SND.ui();slowBtn()}
+let slo=.7;try{const v=+localStorage.getItem('rf_speed2');slo=v>=30&&v<=100?v/100:.7;if(v===20)slo=.5}catch(_){slo=.7}
+/* 저장값 20 은 Steps: 속도 50%, 단계마다 0.3초 멈춤, 쿨타임 없음 */
+let stepM=false;try{stepM=localStorage.getItem('rf_speed2')==='20'}catch(_){}const stepOn=()=>stepM;
+function slowBtn(){const b=$('#sl');if(!b)return;const v=stepM?20:Math.round(slo*100);b.querySelector('b').textContent=stepOn()?'Steps':v+'%';b.classList.toggle('lo',v<100);b.querySelector('[data-sp="-1"]').disabled=v<=20;b.querySelector('[data-sp="1"]').disabled=v>=100}
+function setSpeed(d){const v=clamp((stepM?2:Math.round(slo*10))+d,2,10)*10;stepM=v===20;slo=stepM?.5:v/100;try{localStorage.setItem('rf_speed2',v)}catch(_){}SND.ui();slowBtn()}
 /* 공격 위치: 머리나 몸통을 고르면 눈 레이저와 공격이 따라감 */
 let autoOn=true;try{autoOn=localStorage.getItem('rf_auto')!=='0'}catch(_){}
 let rngOn=true;try{rngOn=localStorage.getItem('rf_range')!=='0'}catch(_){}
@@ -4308,7 +4311,7 @@ function aimPad(){const z=$('#az');let id=null,x=0,y=0,mv=0,mx=null;const nd=p=>
  z.addEventListener('pointerleave',()=>mx=null);
  const end=e=>{if(e.pointerId!==id)return;id=null;mx=null;if(e.type==='pointerup'&&mv<=7)FV.aimTap(...nd({x,y}))};['pointerup','pointercancel'].forEach(t=>z.addEventListener(t,end))}
 /* 흔들기: 양옆 Shake 단추, 화면 가운데를 좌우로 밀기, 폰을 직접 흔들기 */
-function shake(d){if(!live()||!FT.m.shake(0,d))return;const b=$(`#pad [data-sh="${d}"]`);if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
+function shake(d){if(!live()||!FT.m.shake(0,d))return;if(stepM)SND.stage(d>0?1:0,0);const b=$(`#pad [data-sh="${d}"]`);if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
 function shakePad(){const z=$('#shz');let id=null,x=0,d=0;z.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;x=loc(e).x;d=0;try{z.setPointerCapture(id)}catch(_){}});
  z.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const n=loc(e).x,q=n-x;if(q*d>0)x=n;else if(Math.abs(q)>16){d=Math.sign(q);x=n;shake(d)}});['pointerup','pointercancel'].forEach(t=>z.addEventListener(t,()=>id=null))}
 /* 조르기에서 빠져나오기 */
@@ -4436,32 +4439,38 @@ function onEv(e){const m=FT.m;if(FT.tr){trainEv(e);return}switch(e.k){
  case'broke':if(e.part!=='body'){VO.say(e.part==='head'?'head':e.part[0]==='a'?'arm':'leg',3);if(e.part!=='head')big(LIMBS[e.part]+' BROKEN',1.4)}break;case'cardhit':break;
  case'round':{const l=e.n>=FT.m.rounds;VO.say(l?'r3':'r2',3)}big('ROUND '+e.n,1.2);break;case'bell':if(!e.last){VO.say('bell',3);big('ROUND OVER',1.5);FT.phase='wait';FT.t=0}break;case'end':block(0);{const d=e.how==='Decision',k=e.w===0?d?'win':'ko0':e.w===1?d?'lose':'ko1':'draw';if(e.why==='Head Destroyed'&&e.w===0)VO.then('Hbig0',1,500);else VO.say(k,3)}big(e.how==='Decision'?'DECISION':e.how==='Submission'?'E-STOP!':e.why==='Head Destroyed'?'HEAD KO!':e.how,2.6);FT.phase='end';FT.t=0;FT.clean=1;$('#fight')?.classList.add('clean');fit();FT.sub&&closeTO();break}}
 /* 한 단계씩 움직이기: 두 로봇이 같은 경기 시간을 쓰므로 함께 움직이고 함께 멈춤 */
-const STP={V:.32,h:0,last:0,A:['Turn Body','Pull Back','Drive Hips','Swing','Follow','Reset'],
- N:{jab:{3:'Extend'},cross:{3:'Extend'},upper:{3:'Rise'},elb:{1:'Fold Arm'},sback:{1:'Spin'}},L:['Shift Weight','Lift Leg','Turn Hips','Kick','Follow','Set Down'],
- reset(m){this.m=m;this.h=0;this.last=m.t;this.lab=[null,null]},
- /* 동작 하나의 단계: [끝나는 시각, 이름] */
- marks(e){if(e._st)return e._st;const P=e.ti-e.t0,Q=e.te-e.ti,at=u=>u<=1?e.t0+P*u:e.ti+Q*(u-1);let L;
-  if(e.type==='atk'&&e.sig){const K=SGM[e.sig].K.map(k=>k[0]).filter(u=>u>0),n=K.filter(u=>u<1).length;L=K.map((u,i)=>[at(u),u<1?(i===n-1?'Charge':'Wind Up'):u===1?'Impact':u>=1.99?'Reset':'Follow'])}
-  else if(e.type==='atk'){const a=TECH[e.tech].limb==='arm',N=a?this.A:this.L,X=e.tech==='knee'?{1:'Grab',3:'Knee Up'}:e.tech==='skick'?{1:'Spin'}:this.N[e.tech]||{};L=[.22,.46,.70,1,1.36,2].map((u,i)=>[at(u),X[i]||N[i]])}
-  else if(e.type==='gnp')L=[[at(.5),'Raise'],[at(1),e.elbow?'Elbow':'Drop'],[at(2),'Reset']];
-  else if(e.type==='td')L=[[at(.33),'Level Change'],[at(.66),'Shoot'],[at(1),'Grab'],[at(1.5),'Drive'],[at(2),'Finish']];
-  else if(e.type==='cl')L=[[at(.5),'Reach'],[at(1),'Grab'],[at(2),'Lock']];
-  else L=[[at(.35),'Set'],[at(.7),'Push'],[at(1),'Turn'],[at(2),'Settle']];
-  /* 맞는 단계는 맞은 모습까지 보여 준 뒤에 멈춤 */
-  L=L.map(([t,n])=>[Math.abs(t-e.ti)<1e-6?t+.035:t,n]);const o=[];for(const x of L){if(o.length&&x[0]-o[o.length-1][0]<(e.sig?.1:.045)&&x!==L[L.length-1])continue;o.push(x)}return e._st=o},
- name(e){return e.sig?SIG[e.sig].n:e.type==='gnp'?(e.elbow?'Ground Elbow':'Ground Punch'):e.type==='cl'?'Clinch':e.type==='g'?({bridge:'Escape',sweep:'Sweep',stand:'Stand Up',hug:'Hold'}[e.name]||'Ground Move'):TECH[e.tech]?.n||'Move'},
+const STP={V:.5,P:.3,h:0,last:0,
+ reset(m){this.m=m;this.h=0;this.last=m.t;this.lab=[null,null];this.gt=[-9,-9];this.gs=[0,0];this.k=['','']},
+ /* 동작 하나의 단계: [끝나는 시각, 이름]. 마지막 단계 뒤에는 멈추지 않음 */
+ marks(e){if(e._st)return e._st;const P=e.ti-e.t0,Q=e.te-e.ti,at=u=>u<1?e.t0+P*u:u===1?e.ti+.035:e.ti+Q*(u-1),leg=e.type==='atk'&&TECH[e.tech].limb!=='arm',J=e.type==='atk'&&e.tech==='jab'&&!e.sig||e.type==='gnp'&&e.gt==='gjab';let L;
+  if(J)L=[[1,'Extend'],[2,'Return']];
+  else if(e.sig)L=[[.55,'Charge'],[1,'Strike'],[2,'Reset']];
+  else if(e.type==='atk')L=[[.46,leg?(e.tech==='skick'||e.tech==='slk'?'Spin':e.tech==='knee'?'Grab':'Lift Leg'):e.tech==='sback'?'Spin':'Pull Back'],[1,leg?(e.tech==='knee'?'Knee Up':'Kick'):e.tech==='cross'?'Extend':e.tech==='upper'?'Rise':'Swing'],[2,leg?'Set Down':'Return']];
+  else if(e.type==='gnp')L=[[.5,'Raise'],[1,'Strike'],[2,'Return']];
+  else if(e.type==='td')L=[[.35,'Level Change'],[.7,'Shoot'],[2,'Drive']];
+  else if(e.type==='cl')L=[[1,'Reach'],[2,'Lock']];
+  else if(e.def||e.name==='hug')L=[[.7,'Push'],[2,'Turn']];
+  else L=[[.5,'Set'],[1,'Slide'],[2,'Settle']];
+  return e._st=L.map(([u,n])=>[at(u),n])},
+ name(e){return e.sig?SIG[e.sig].n:e.type==='gnp'?({gjab:'Ground Jab',gcross:'Ground Punch',gelb:'Ground Elbow'}[e.gt]||(e.elbow?'Ground Elbow':'Ground Punch')):e.type==='cl'?'Clinch':e.type==='g'?({bridge:'Escape',hug:'Hold',pass:'Pass'}[e.name]||'Ground Move'):TECH[e.tech]?.n||'Move'},
  /* 이번 화면에서 경기 시간을 얼마나 흘릴지 (1 = 원래 속도) */
- go(dt){const m=FT.m,sl=FV.slow||1,now=m.t+FV.acc;if(this.m!==m||now<this.last-.01||now>this.last+3)this.reset(m);if(FV.stop>0||FV.con)return this.V;const f=m.f[0],E=[m.ex,m.bg].filter(e=>e&&e.te>now);
-  if(this.h>0){this.h-=dt;if(!E.length&&(f.buf||f.q&&f.q.length))this.h=0;if(this.h>0)return 0}
-  this.lab=[null,null];let nx=9e9;for(const e of E){const M=this.marks(e);let i=M.findIndex(x=>x[0]>now+.0004);if(i<0)continue;this.lab[e.a]={t:this.name(e),s:M[i][1],i,n:M.length};nx=Math.min(nx,M[i][0])}
-  m.f.forEach((q,i)=>{const d=q.dg;if(!d||now-d.t>.45)return;const M=[[d.t+.11,'Lean'],[d.t+.225,d.d==='back'?'Step Back':'Slip'],[d.t+.45,'Reset']],k=M.findIndex(x=>x[0]>now+.0004);if(k<0)return;if(!this.lab[i])this.lab[i]={t:d.d==='back'?'Back Dodge':d.d==='duck'?'Duck':'Sway',s:M[k][1],i:k,n:3};nx=Math.min(nx,M[k][0])});
-  const idle=nx>1e9;if(idle)nx=Math.max(this.last+.3,now+.01);const r=nx-now,g=now-this.last;
-  let v=this.V*Math.min(1,.35+Math.max(0,g)*14,.35+r*14)*sl;if(v*dt>=r-.0005){v=(r+.0006)/dt;this.last=nx;this.h=idle?(m.g||m.count||m.sub?.1:.2):.3;if(!idle)SND.servo('jab',0)}return v/sl},
+ go(dt){const m=FT.m,sl=FV.slow||1,now=m.t+FV.acc;if(this.m!==m||now<this.last-.05)this.reset(m);if(FV.stop>0||FV.con)return this.V;const E=[m.ex,m.bg].filter(e=>e&&e.te>now),pan=i=>FV.pan(FV.r[i].x,FV.r[i].z);
+  if(this.h>0){this.h-=dt;if(this.h>0)return 0}
+  const old=this.lab,W=[null,null];
+  const put=(i,t,M,e)=>{const k=M.findIndex(x=>x[0]>now+.0004);if(k<0||W[i])return;W[i]={t,s:M[k][1],i:k,n:M.length,e,at:M[k][0],p:k<M.length-1}};
+  for(const e of E)put(e.a,this.name(e),this.marks(e),e);
+  /* 수비 2단계: 피하기, 가드 */
+  m.f.forEach((q,i)=>{const d=q.dg;if(d&&now-d.t<.45)put(i,d.d==='back'?'Back Dodge':'Sway',[[d.t+.21,d.d==='back'?'Step Back':'Lean'],[d.t+.45,'Return']]);
+   const g=q.blk?q.crh?2:1:0;if(g!==this.gs[i]){this.gs[i]=g;if(g)this.gt[i]=now}if(g&&!m.sub&&!m.count)put(i,g===2?'Duck':'Guard',[[this.gt[i]+.07,g===2?'Drop':'Arms Up'],[this.gt[i]+.26,'Lock']])});
+  /* 맞는 쪽이 막거나 피하면 그 동작도 함께 표시 */
+  for(const e of E){const i=1-e.a,D=DEF[e.def]||DEF[e.res];if((e.type==='atk'||e.type==='gnp')&&D&&!W[i]&&now>e.t0+(e.ti-e.t0)*.46)put(i,D.n,[[e.ti+.035,'Set'],[e.te,'Return']])}
+  let nx=9e9;W.forEach((q,i)=>{if(!q)return;const k=q.t+q.i+(q.e?q.e.t0:'');if(this.k[i]!==k){this.k[i]=k;SND.stage(q.i,i,pan(i),q.e&&q.e.type==='atk'&&q.at>=q.e.ti&&q.at<q.e.te&&(q.i||q.n===2)?q.e.tech:0,(q.at-now)/this.V)}if(q.p)nx=Math.min(nx,q.at)});this.lab=W;
+  let v=this.V*sl;if(v*dt>=nx-now-.0005){v=(nx-now+.0006)/dt;this.last=nx;this.h=this.P;SND.latch(W[0]&&W[0].at<=nx+.001?0:1,pan(W[0]&&W[0].at<=nx+.001?0:1))}return v/sl},
  hud(on){const b=$('#stp');if(!b)return;b.hidden=!on;if(!on)return;b.classList.toggle('lo',!$('#subb').hidden);[0,1].forEach(i=>{const c=b.children[i],q=this.lab?.[i],k=q?q.t+q.i:'';if(c._k===k)return;c._k=k;c.classList.toggle('no',!q);if(q)c.innerHTML=`<b>${esc(q.t)}</b><span>${q.i+1}. ${q.s}</span><u>${Array.from({length:q.n},(_,j)=>`<i class="${j<=q.i?'y':''}"></i>`).join('')}</u>`})}};
 function frame(dt){const f=FT;f.t+=dt;
  if(f.phase==='intro'){FV.intro.t+=dt;const d=FV.intro;if(d.i===0&&d.t>2.4){FV.intro={i:1,t:0};ttl(1)}else if(d.i===1&&d.t>(f.x.boss?3.6:2.4)){beginFight()}}
  let sp=1;if(f.ov){f.ov.t-=dt;const b=$('#tot');if(b)b.style.width=clamp(f.ov.t/5*100,0,100)+'%';if(f.ov.t<=0)closeTO();sp=.12}
- if(f.pause)sp=0;FV.spd=sp;const son=stepOn(),stg=son&&sp===1&&f.phase==='fight'&&!f.m.res&&f.m.state==='fight'&&!FV.rp&&!FV.kx;let sl=FV.rpDone?Math.max(slo,.7):son?STP.V:slo;FV.slo=sp?sl:1;FV.stp=stg;FV.cdt=stg?dt*STP.V:0;if(stg)sl=Math.max(STP.go(dt),.0001);STP.hud(stg);FV.step(sp?dt*sl:dt*.0001,sp||1,f.phase==='fight'&&!f.pause);
+ if(f.pause)sp=0;FV.spd=sp;const son=stepOn(),stg=son&&sp===1&&f.phase==='fight'&&!f.m.res&&f.m.state==='fight'&&!FV.rp&&!FV.kx;let sl=FV.rpDone?Math.max(slo,.7):son?STP.V:slo;FV.slo=sp?sl:1;FV.stq=stg;f.m.setNcd(son);FV.cdt=stg?dt*STP.V:0;if(stg)sl=Math.max(STP.go(dt),.0001);STP.hud(stg);FV.step(sp?dt*sl:dt*.0001,sp||1,f.phase==='fight'&&!f.pause);
  if(f.phase==='wait'&&f.t>1.6){f.phase='corner';corner()}
  if(f.phase==='corner'&&f.cr){f.cr-=dt;const c=$('#crn');if(c)c.textContent=Math.ceil(Math.max(0,f.cr));restLines();if(f.cr<=0)leaveCorner(f.pick)}
  if(f.phase==='end'){const L=$('#rpl');if(L&&L.hidden===!!FV.rp){L.hidden=!FV.rp;const w=f.m.res;if(FV.rp)L.firstChild.textContent=(w.how==='Submission'?'Submission':w.how)+' Replay'}}

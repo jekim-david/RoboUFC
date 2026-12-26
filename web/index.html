@@ -610,7 +610,7 @@ const HP={head:160,body:135,al:85,ar:85,ll:88,lr:88};
 /* 직접 조종 상수: tele 상대 준비동작 늘림, dmg 피해 보정 */
 const H={tele:1.3,dmg:0.2,gd:1,idle:1.5,ai:[0.25,0.37,0.62],cost:0.42,pun:2.5,kic:2.05,opp:[2.27,2.05,1.03],stg:0.035,kd:0.055,rub:1,mo:2.2,nh:1.5,pg:.5,esc:10,end:[0.65,0.25,0.08],moa:2.4,mda:0.6,md:0.55,def:0.3,
  /* v52. lv: 순위(1,5,10,30,60,80위)별 상대 타격 힘, win: 완벽 막기 창, dk: 숙이기 배터리와 다시 숙일 때까지, gb: 막을 때 배터리, rp: 같은 기술 반복 감점, cb: 이어치기 보너스, rd: 라운드마다 힘 */
- lv:[4.8,4.4,2.75,2.35,1.95,1.15],win:[.2,.008,.011],dk:[2.5,.8],gb:[2,.45],grd:.36,rp:.1,cb:.11,read:.16,rds:.74,pc:[.6,.84,.88,1.06,1.38,1.52],fx:.56,fxl:.55,kdo:.63,ko:9.4,fk:.6,sg:7,chip:.1,chg:.8,gdt:4,op:[.95,.97],jf:.08,escb:[.3,.8],gap:.15,gpt:.09,dge:[.6,1.1,.45],aimh:.98,aimb:.8};
+ lv:[4.8,4.4,3.4,3.25,2.85,1.25],win:[.2,.008,.011],dk:[2.5,.8],gb:[2,.45],grd:.36,rp:.1,cb:.11,read:.16,rds:.74,pc:[.6,.84,.88,1.06,1.38,1.52],fx:.56,fxl:.55,kdo:.63,ko:9.4,fk:.6,sg:7,chip:.1,chg:.8,gdt:4,op:[.95,.97],jf:.08,cap:[.32,.4,.5,.2],escb:[.3,.8],gap:.15,gpt:.09,dge:[.6,1.1,.45],aimh:.98,aimb:.8};
 /* 직접 조종할 때 처음부터 쓰는 기술 */
 const FREE=['body','high','knee','upper','elb','sback','skick','slk','guil','rnc','armb','tri','heel'];
 class Fighter{
@@ -701,7 +701,7 @@ class Match{
  sgAI(f){const D=this.f[0];if(!this.bz(f)||!f.sgL||!this.o.train?.sg&&f.fz-this.t>3.2||this.o.train&&this.o.train.mode!=='spar'&&!this.o.train.sg||!this.sgOk(f)||this.count||(D.stag||0)>this.t||f.hot||this.dist()>2.4||[this.ex,this.bg].some(e=>e&&!e.done)||!this.o.train?.sg&&this.r()>.7)return false;const g=SIG[f.sp.r];f.sgL=0;f.force=null;f.chase=null;this.ex=this.bg=null;
   this.attack(f,g.t,{side:this.sgSide(f),sg:1});const e=this.ex;e.sig=g.m||f.sp.r;e.sn=g.n;e.ctr=false;const z=D.nohead&&g.z==='head'?'chest':g.z;e.zone=z;e.tp=z==='chest'?null:z;e.ti=this.t+g.pr;e.te=e.ti+g.rc;e.dd=g.d;e.pw*=H.sg*.7/TECH[g.t].dmg*(D.crh?.8:1);this.bzEnd(f,e);return true}
  bzEnd(f,e){f.fz=0;f.bst=0;this.gc(f,e.ti)}
- trySig(f){if(!this.sgOk(f)||!f.sgL){f.sgW=0;return}const x=this.ex,D=this.f[1];if(this.count||this.res||this.state!=='fight'||f.hot||(f.stag||0)>this.t)return;
+ trySig(f){if(!this.sgOk(f)||!f.sgL||!this.bz(f)){f.sgW=0;return}const x=this.ex,D=this.f[1];if(this.count||this.res||this.state!=='fight'||f.hot||(f.stag||0)>this.t)return;
   if([x,this.bg].some(e=>e&&(e.a===0&&!e.done&&e.type!=='atk'||e.a===0&&!e.done&&(e.ti-this.t)<.12||e.a===1&&e.type!=='atk'&&e.type!=='td')))return;
   const g=SIG[f.sp.r],z=g.aim&&['head','body'].includes(f.aimP)?f.aimP:g.z;f.sgW=0;f.sgL=0;f.q=[];f.chase=null;this.drop(1);this.ex=this.bg=null;f.arm=this.t+1;f.buf={z:z==='head'&&D.nohead?'body':z};this.attack(f,g.t,{side:this.sgSide(f)});f.buf=null;
   const e=this.ex;e.sig=g.m||f.sp.r;e.sn=g.n;if(z==='head'&&!D.nohead){e.zone='head';e.tp='head'}else if(!D.nohead){e.zone='body';e.tp='body'}
@@ -963,7 +963,9 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
   let k=z;if(z==='chest')k='body',dm*=.92;if(e&&e.tp&&e.res!=='guard'&&D.hp[e.tp]>0&&zoneOf(e.tp)===z)k=e.tp;
   if(k==='leg'){k=D.hp.ll<=0?'lr':D.hp.lr<=0?'ll':(e?.side==='l'?'lr':'ll');if(D.hp[k]<=0)k='body'}
   if(k==='arm'){k=e&&e.side?(e.side==='l'?'ar':'al'):this.r()<.5?'al':'ar';if(D.hp[k]<=0)k=k==='al'?'ar':'al'}
-  /* 막은 충격은 팔을 많이 상하게 해도 부수지는 못함 */if(e&&e.res==='guard'&&k[0]==='a')dm=Math.min(dm,Math.max(0,D.hp[k]-D.max[k]*.3));/* 잽은 어느 부위도 끝내지 못함 */if(e&&(e.gt==='gjab'||e.tech==='jab'&&!e.sig))dm=Math.min(dm,Math.max(0,D.hp[k]-D.max[k]*H.jf));const was=D.hp[k];D.hp[k]=Math.max(this.o.train?D.max[k]*.06:0,was-dm);D.hitT=this.t;
+  /* 막은 충격은 팔을 많이 상하게 해도 부수지는 못함 */if(e&&e.res==='guard'&&k[0]==='a')dm=Math.min(dm,Math.max(0,D.hp[k]-D.max[k]*.3));/* 잽은 어느 부위도 끝내지 못함 */if(e&&(e.gt==='gjab'||e.tech==='jab'&&!e.sig))dm=Math.min(dm,Math.max(0,D.hp[k]-D.max[k]*H.jf));/* 한 방으로 깎는 양의 한도: 보통, 부스터, 필살기, 바닥 주먹 */
+  if(this.hm&&e&&(k==='head'||k==='body')){const c=D.max[k]*H.cap[e.sig?2:e.type==='gnp'?3:e.boost?1:0],q=.6*c;if(dm>q)dm=q+(c-q)*(1-Math.exp((q-dm)/(c-q)))}
+  const was=D.hp[k];D.hp[k]=Math.max(this.o.train?D.max[k]*.06:0,was-dm);D.hitT=this.t;
   A.bst=Math.min(100,A.bst+dm*.75);D.bst=Math.min(100,D.bst+dm*.4);A.s.dmg+=dm;A.rs.dmg+=dm;D.s.taken+=dm;A.s.zone[k==='head'?'head':k==='body'?'body':k[0]==='a'?'arm':'leg']+=dm;
   if(was>0&&D.hp[k]<=0)this.broke(D,A,k);return k}
  broke(D,A,k){
@@ -3806,7 +3808,7 @@ function player(id){const O=ORD(),i=O.indexOf(id),x=id?Career.rankers()[id]:null
  click('#sgv',()=>sigShow(id));click('#zb',()=>{let c=i;const L=O.slice(0,O[100]===0?101:100).filter(q=>q||has),X=()=>L[c];c=L.indexOf(id);openZ({name:()=>X()?Career.rankers()[X()].n:S.me.name,sub:()=>{const q=X(),R=RK(q?Career.rankers()[q].r:S.me.r),n=O.indexOf(q);return(n===100?'Unranked':'#'+(n+1))+' · '+R.n},go:d=>{c=(c+d+L.length)%L.length;showRobot(X()?Career.spec(X()):mySpec())},end:()=>{if(X()!==id||!id)player(X())}})});if(o)goBtn(o);const near=n=>()=>{const y=jy;player(O[n]);jy=y===null?null:y+(n-i)*56};click('#bb',()=>pFrom==='home'?title():hq('rank'));swp=d=>{if(!id&&pFrom==='home'){nextR(d);return player(0)}const n=i+d;if(n<0||O[n]===undefined||n===100&&O[100]!==0)return;near(n)()}}
 function tabLog(){const cr=k=>carOf(k)||CLR(),L=myR().slice().sort((a,b)=>{const x=cr(a.k),y=cr(b.k);return Career.rank(x)-Career.rank(y)||y.w-x.w||x.l-y.l});
  $('#pn').innerHTML=`<h3 style="font-size:18px;margin-bottom:4px">My Robots</h3><div class="rbt"><div class="h"><span>Robot</span><span>Rank</span><span>Win</span><span>Loss</span><span>KO</span><span>Best</span></div>${L.map(q=>{const c=cr(q.k),b=c.best||101;return`<button data-rb="${q.k}" class="num${q.k===S.me.r?' on':''}"><b>${q.n}</b><span>${rkT(c).replace('Unranked','–').replace('Champion','#1')}</span><span>${c.w}</span><span>${c.l}</span><span>${c.ko||0}</span><span>${b>100?'–':'#'+b}</span></button>`}).join('')}</div><h3 style="font-size:18px;margin-bottom:4px">${RK(S.me.r).n} Fights</h3>`+(S.fights.length?S.fights.map(f=>`<div class="rk" style="grid-template-columns:40px minmax(0,1fr) auto"><span class="f" style="color:${f.w?'var(--me)':'var(--op)'}">${f.w?'W':'L'}</span><span><b>${esc(f.n)}</b> <span class="sm mut">#${f.pos}${f.pr?' · Practice':''}</span><br><span class="sm mut">${f.how}, R${f.rd}</span></span><span class="num sm">+${fmt(f.p)}P</span></div>`).join(''):'<p>No fights yet.</p>');$$('[data-rb]').forEach(b=>b.onclick=()=>{SND.ui();if(b.dataset.rb===S.me.r)return;useRobot(b.dataset.rb);hq('log')})}
-const estW=(a,b)=>{const m=avgG(b.g);if(b.id){const P=[1,5,10,20,30,50,70,90],V=[-.1,0,.3,.3,.5,.7,1.6,2.2],i=clamp(b.id,1,90);let n=1;while(n<7&&i>P[n])n++;return clamp(Math.round(100*sig(lerp(V[n-1],V[n],(i-P[n-1])/(P[n]-P[n-1]))+.6*(avgG(a.g)-m))),4,96)}return clamp(Math.round(100*sig(.92*(avgG(a.g)-m)+XE*(xl(a.g,'hd')*.6+xl(a.g,'ft')*.4+xl(a.g,'sk')-2*m))),4,96)};
+const estW=(a,b)=>{const m=avgG(b.g);if(b.id){const P=[1,5,10,20,30,50,70,90],V=[-.1,0,.45,.45,.8,1.2,1.7,2.2],i=clamp(b.id,1,90);let n=1;while(n<7&&i>P[n])n++;return clamp(Math.round(100*sig(lerp(V[n-1],V[n],(i-P[n-1])/(P[n]-P[n-1]))+.6*(avgG(a.g)-m))),4,96)}return clamp(Math.round(100*sig(.92*(avgG(a.g)-m)+XE*(xl(a.g,'hd')*.6+xl(a.g,'ft')*.4+xl(a.g,'sk')-2*m))),4,96)};
 let sel=1,prac=false;
 const rounds=o=>o.pos<=10?5:3;
 /* ===== 설명 글 ===== */
@@ -3995,11 +3997,11 @@ function mcEnd(){const f=FT,v=f.mc;if(!v||v.end)return;v.end=1;MO.rel();f.pause=
    [이름, 기술(수치를 읽을 곳), 음성 낱말, 모션, 단추, 시연할 단추들(왼쪽/오른쪽 번갈아), 설명, 요령] 수치는 규칙 표에서 바로 읽음 */
 const MAN=[['Move','stand',[
  ['Forward',0,'fwd','fwd','Fwd 누르고 있기','@fwd','상대에게 다가가요.','Auto Range를 켜면 주먹이 닿는 거리로 알아서 붙어요.'],
- ['Back',0,'back','back','Back 누르고 있기','@back','상대에게서 물러나요.','수비 패드를 아래로 밀면(Back) 빠르게 물러나며 공격을 피해요. 벽에 몰리면 못 물러나요.'],
+ ['Back',0,'back','back','Back 누르고 있기','@back','상대에게서 물러나요.','수비 패드를 왼쪽으로 밀면(Back) 빠르게 물러나며 공격을 피해요. 벽에 몰리면 못 물러나요.'],
  ['Turn',0,'turn','cl cr','왼쪽 / 오른쪽 Turn 누르고 있기','@turn','상대를 보며 옆으로 돌아요.','도는 동안 Hook은 Back Fist, High는 Spin Kick, Straight는 Elbow로 바뀌어요.'],
  ['Guard',0,'guard','guard','Guard 누르고 있기','@guard','두 손을 올려 머리와 몸통을 막아요. 팔이 대신 상해요.','맞기 직전에 누르면 완전히 막고 반격 기회가 와요.'],
  ['Duck',0,'duck','duck','Duck 누르고 있기','@duck','몸을 낮춰 머리 공격을 피해요.','어퍼컷과 니킥에는 그대로 맞아요.'],
- ['Sway',0,'',0,'수비 패드를 오른쪽으로 밀고 있기','@sway','몸을 좌우로 흔들어 공격을 피해요. 피하면 반격 기회가 와요.','어퍼컷, 니킥, 로우킥은 못 피해요. 계속 흔들면 배터리가 닳으니 상대가 칠 때만 쓰세요.'],
+ ['Sway',0,'',0,'수비 패드를 위로 밀고 있기','@sway','몸을 좌우로 흔들어 공격을 피해요. 피하면 반격 기회가 와요.','어퍼컷, 니킥, 로우킥은 못 피해요. 계속 흔들면 배터리가 닳으니 상대가 칠 때만 쓰세요.'],
  ['Head / Body',0,'head body',0,'Head 또는 Body','@aim','눈 레이저로 노릴 곳을 골라요. 주먹과 킥이 그곳으로 가요.','다른 곳을 고를 때까지 그대로예요. Auto Target을 누르면 다시 알아서 골라요.'],
  ['Boost',0,'boost',0,'게이지가 가득 차면 Boost','@boost','5초 동안 쉬는 시간 없이 모든 공격을 이어 쳐요.','그 5초 안에 Special을 누르면 필살기가 나가고 부스터가 끝나요(서 있을 때). 치고 막으면 게이지가 더 빨리 차요.']]],
 ['Punch','stand',[
@@ -4375,9 +4377,9 @@ const GP2={
   return`<div id="gp"><div id="js" role="group" aria-label="Move stick"><svg viewBox="0 0 100 50" aria-hidden="true"><path d="M50 2l5 6H45zM50 48l5-6H45zM5 25l9-7v14zM95 25l-9-7v14z"/></svg><i></i></div><button id="spb" class="gb sp" aria-label="Special move">${GI('elb')}<span>Special</span></button><button data-g="tdn" class="gb td">${GI('double')}<span>Take<br>down</span></button>${P(0,'Left punch pad')}${P(1,'Left kick pad')}${P(2,'Right punch pad')}${P(3,'Right kick pad')}${P(4,'Defense pad').replace('gpad gz4','gpad gz4 dpad')}</div>`},
  /* 수비 패드: 누르면 바로 가드. 왼쪽 숙이기, 오른쪽 좌우로 흔들어 피하기는 누르고 있는 동안. 위 클린치, 아래 물러나 피하기는 한 번 */
  dp:null,
- def(d){if(!live())return;const m=FT.m,f=m.f[0],st=m.mode(0)==='stand';if(!st&&d!=='c'&&d!==null)d='c';if(d===this.dp)return;this.dp=d;const w=d==='r';if(f.wv&&!w)m.setWv(0,0);
-  if(d==='c'||d==='l'){gH.add('dp');block(true,d==='l')}else{gH.delete('dp');if(f.blk)block(false)}
-  if(w){m.setWv(0,1);tipDone(3)}else if(d==='u')press('cln');else if(d==='d')m.dodge(0,'back')},
+ def(d){if(!live())return;const m=FT.m,f=m.f[0],st=m.mode(0)==='stand';if(!st&&d!=='c'&&d!==null)d='c';if(d===this.dp)return;this.dp=d;const w=d==='u';if(f.wv&&!w)m.setWv(0,0);
+  if(d==='c'||d==='d'){gH.add('dp');block(true,d==='d')}else{gH.delete('dp');if(f.blk)block(false)}
+  if(w){m.setWv(0,1);tipDone(3)}else if(d==='r')press('cln');else if(d==='l')m.dodge(0,'back')},
  defOff(){this.dp=null;if(!FT)return;if(FT.m.f[0].wv)FT.m.setWv(0,0);if(gH.delete('dp'))block(gH.size>0)},
  bindD(){const T=this,z=$('#gp .dpad'),cap=z.querySelector('.cp');let id=null,x=0,y=0,o0=0;
   z.addEventListener('pointerdown',e=>{if(id!==null)return;e.preventDefault();id=e.pointerId;try{z.setPointerCapture(id)}catch(_){}const q=loc(e),o=T.box(z),a=(q.x-o.x)/o.w-.5,b=(q.y-o.y)/o.h-.5;x=q.x;y=q.y;o0=Math.abs(a)>.19?a>0?'r':'l':Math.abs(b)>.34?b>0?'d':'u':'c';T.dp=null;z.classList.add('dn');T.def(o0)});
@@ -4385,8 +4387,8 @@ const GP2={
   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>z.addEventListener(t,e=>{if(e.pointerId!==id)return;id=null;z.classList.remove('dn');cap.style.transform='';T.defOff()}));
   $('#spb').addEventListener('pointerdown',e=>{e.preventDefault();special()})},
  hudD(m,me,md,L){const z=$('#gp .dpad');if(!z)return;const cls=(e,c,v)=>{if(e['_'+c]!==v){e['_'+c]=v;e.classList.toggle(c,v)}},st=md==='stand',q=L.find(q=>q.k==='cln');
-  for(const[d,n]of[['c',md==='subD'?'Resist':m.g?'Block':'Guard'],['l','Duck'],['r','Sway'],['u','Clinch'],['d','Back']]){const e=z.querySelector('.d'+d);HT(e.querySelector('b'),n);cls(e,'nil',!st&&d!=='c');cls(e,'dpon',this.dp===d||d==='c'&&me.blk&&!me.crh&&!this.dp||d==='l'&&!!me.crh&&!this.dp)}
-  cls(z.querySelector('.du'),'cool',!!q&&q.cd>.05);cls(z,'warn',!!$('#bl')?.classList.contains('warn')||!!$('#bd')?.classList.contains('warn'));
+  for(const[d,n]of[['c',md==='subD'?'Resist':m.g?'Block':'Guard'],['l','Back'],['r','Clinch'],['u','Sway'],['d','Duck']]){const e=z.querySelector('.d'+d);HT(e.querySelector('b'),n);cls(e,'nil',!st&&d!=='c');cls(e,'dpon',this.dp===d||d==='c'&&me.blk&&!me.crh&&!this.dp||d==='d'&&!!me.crh&&!this.dp)}
+  cls(z.querySelector('.dr'),'cool',!!q&&q.cd>.05);cls(z,'warn',!!$('#bl')?.classList.contains('warn')||!!$('#bd')?.classList.contains('warn'));
   const s=$('#spb'),on=m.bz(me)&&!!me.sgL;cls(s,'rdy',on);cls(s,'cool',!on)},
  bind(){const T=this;this.bindD();$$('#gp .gpad:not(.dpad)').forEach((z,p)=>{let id=null,x=0,y=0,done=0,sx=0,sy=0;const cap=z.querySelector('.cp'),mv=(a,b)=>cap.style.transform=a||b?`translate(${a}px,${b}px)`:'';
    z.addEventListener('pointerdown',e=>{if(id!==null)return;e.preventDefault();id=e.pointerId;try{z.setPointerCapture(id)}catch(_){}const q=loc(e);x=q.x;y=q.y;done=0;z.classList.add('dn');const o=T.box(z);sx=(x-o.x)/o.w;sy=(y-o.y)/o.h;if(live()&&T.mash()){done=1;T.fire(p,'c')}});
@@ -4406,8 +4408,8 @@ const GP2={
     if(d==='c'){const i=e.querySelector('em');if(i._t!==q.t){i._t=q.t;i.innerHTML=GI(q.t)}}}}
   const g=R.querySelector('[data-g="tdn"]'),q=L.find(q=>q.k==='tdn');if(q){cls(g,'cool',q.cd>.05);cls(g,'off',!q.ok)}this.hudD(m,me,md,L)},
  /* 동작 매뉴얼에 쓰는 조작법 */
- how(t){for(const md of['stand','cl','top','bot'])for(const p of[0,1])for(const d in GPD[md][p]){const k=GPD[md][p][d].replace('*',''),T={stand:{jab:'jab',upper:'upper',hook:'hook',cross:'cross',elb:'elb',mid:'body',skick:'skick',low:'calf',high:'high',knee:'knee',slk:'slk'},cl:{jab:'push',Rjab:'guil',low:'single',knee:'knee'},top:{jab:'gjab',upper:'pbody',cross:'pound',hook:'elbow',grap:'press',high:'up',low:'pass',mid:'rnc armb heel',guil:'guilG'},bot:{jab:'gjab',guil:'guilG',mid:'tri',cross:'pbot',hook:'belb',grap:'hug',Lhigh:'stand',Llow:'sweep',low:'armb',high:'heel'}}[md][k]||'';if(T.split(' ').includes(t))return(p?'파란':'빨간')+' 패드 '+{c:'가운데 톡',u:'위로 밀기',d:'아래로 밀기',o:'바깥쪽으로 밀기',i:'안쪽으로 밀기'}[d]}return{guard:'수비 패드 누르고 있기',duck:'수비 패드 왼쪽으로 밀고 있기',body:'패드에는 없음. 말로 하거나 설정의 Control을 Buttons로',fwd:'스틱을 상대 쪽으로',back:'스틱을 상대 반대쪽으로',turn:'스틱을 위나 아래로',sback:'패드에는 없음. 말로 하거나 설정의 Control을 Buttons로',double:'Takedown',clinch:'수비 패드 위로 밀기'}[t]||''}};
-const HOWP={'Left Pad':['Stick','왼쪽 아래 스틱. 민 방향 그대로 움직임. 바닥에 깔리면 좌우로 빠르게 흔들어 탈출'],'Right Pad':['Pads','왼쪽 패드는 왼손과 왼발, 오른쪽 패드는 오른손과 오른발. 빨간색은 펀치, 파란색은 킥. 가운데를 톡 누르거나 상하좌우로 밀면 적힌 기술이 나감. 글자를 바로 눌러도 됨. 좌우는 거울처럼 대칭. 바닥에서는 빨간 패드가 때리기, 파란 패드가 자세 바꾸기와 조르기'],'Spin Attacks':['Spin Kicks','킥 패드를 위로 밀면 뒤돌려 하이킥, 아래로 밀면 뒤돌려 로우킥. 세지만 느리고 빗나가면 빈틈이 큼. 예전 단추로 하려면 Pause에서 Control을 누름'],'Guard':['Defense Pad','오른쪽 가운데 줄. 누르고 있으면 가드, 맞기 직전에 누르면 쳐 내고 반격 기회. 위로 밀면 다가가 클린치'],'Duck Guard':['Duck','수비 패드를 왼쪽으로 밀고 있으면 숙이기. 머리를 노린 공격이 위로 지나가지만 어퍼컷과 니킥은 못 피함'],'Evade':['Sway / Back','수비 패드를 오른쪽으로 밀고 있으면 좌우로 흔들어 피함. 어퍼컷, 니킥, 로우킥은 못 피함. 아래로 밀면 뒤로 물러나며 피함. 벽에 몰리면 물러날 수 없음. 둘 다 배터리를 씀']};
+ how(t){for(const md of['stand','cl','top','bot'])for(const p of[0,1])for(const d in GPD[md][p]){const k=GPD[md][p][d].replace('*',''),T={stand:{jab:'jab',upper:'upper',hook:'hook',cross:'cross',elb:'elb',mid:'body',skick:'skick',low:'calf',high:'high',knee:'knee',slk:'slk'},cl:{jab:'push',Rjab:'guil',low:'single',knee:'knee'},top:{jab:'gjab',upper:'pbody',cross:'pound',hook:'elbow',grap:'press',high:'up',low:'pass',mid:'rnc armb heel',guil:'guilG'},bot:{jab:'gjab',guil:'guilG',mid:'tri',cross:'pbot',hook:'belb',grap:'hug',Lhigh:'stand',Llow:'sweep',low:'armb',high:'heel'}}[md][k]||'';if(T.split(' ').includes(t))return(p?'파란':'빨간')+' 패드 '+{c:'가운데 톡',u:'위로 밀기',d:'아래로 밀기',o:'바깥쪽으로 밀기',i:'안쪽으로 밀기'}[d]}return{guard:'수비 패드 누르고 있기',duck:'수비 패드 아래로 밀고 있기',body:'패드에는 없음. 말로 하거나 설정의 Control을 Buttons로',fwd:'스틱을 상대 쪽으로',back:'스틱을 상대 반대쪽으로',turn:'스틱을 위나 아래로',sback:'패드에는 없음. 말로 하거나 설정의 Control을 Buttons로',double:'Takedown',clinch:'수비 패드 오른쪽으로 밀기'}[t]||''}};
+const HOWP={'Left Pad':['Stick','왼쪽 아래 스틱. 민 방향 그대로 움직임. 바닥에 깔리면 좌우로 빠르게 흔들어 탈출'],'Right Pad':['Pads','왼쪽 패드는 왼손과 왼발, 오른쪽 패드는 오른손과 오른발. 빨간색은 펀치, 파란색은 킥. 가운데를 톡 누르거나 상하좌우로 밀면 적힌 기술이 나감. 글자를 바로 눌러도 됨. 좌우는 거울처럼 대칭. 바닥에서는 빨간 패드가 때리기, 파란 패드가 자세 바꾸기와 조르기'],'Spin Attacks':['Spin Kicks','킥 패드를 위로 밀면 뒤돌려 하이킥, 아래로 밀면 뒤돌려 로우킥. 세지만 느리고 빗나가면 빈틈이 큼. 예전 단추로 하려면 Pause에서 Control을 누름'],'Guard':['Defense Pad','오른쪽 가운데 줄. 누르고 있으면 가드, 맞기 직전에 누르면 쳐 내고 반격 기회. 오른쪽으로 밀면 다가가 클린치'],'Duck Guard':['Duck','수비 패드를 아래로 밀고 있으면 숙이기. 머리를 노린 공격이 위로 지나가지만 어퍼컷과 니킥은 못 피함'],'Evade':['Sway / Back','수비 패드를 위로 밀고 있으면 좌우로 흔들어 피함. 어퍼컷, 니킥, 로우킥은 못 피함. 왼쪽으로 밀면 뒤로 물러나며 피함. 벽에 몰리면 물러날 수 없음. 둘 다 배터리를 씀']};
 const KEYS={KeyF:'slk',KeyU:'jab',KeyI:'cross',KeyT:'Rjab',KeyO:'hook',KeyJ:'low',KeyK:'mid',KeyL:'high',KeyH:'grap',KeyP:'upper',KeyY:'sback',KeyN:'elb',KeyM:'knee',KeyB:'Llow',KeyX:'Lhigh',Semicolon:'skick'},MV={KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]},held=new Set();
 const keyMove=()=>{let x=0,y=0;for(const k of held){x+=MV[k][0];y+=MV[k][1]}steer(clamp(x,-1,1),clamp(y,-1,1))};
 addEventListener('keydown',e=>{if(!FT||view!=='fight'||e.repeat)return;if(e.code==='KeyV'&&FV&&FT.phase!=='intro'){setView((FV.vm+1)%3);return}if((e.code==='KeyQ'||e.code==='KeyE')&&FV?.bv){turnV(e.code==='KeyQ'?-46:46,0)}else if(e.code==='KeyG'){boost()}else if(e.code==='KeyR')pickAim(FV.aimP==='head'?'body':'head');else if(KEYS[e.code])press(KEYS[e.code]);else if(MV[e.code]&&MV[e.code][0]&&canShake())shake(MV[e.code][0]);else if(MV[e.code]){held.add(e.code);keyMove()}else if(e.code==='Space')block(1);else if(e.code==='KeyC')block(1,1);else return;e.preventDefault()});

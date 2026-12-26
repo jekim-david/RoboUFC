@@ -227,7 +227,7 @@ const HP={head:160,body:135,al:85,ar:85,ll:88,lr:88};
 /* 직접 조종 상수: tele 상대 준비동작 늘림, dmg 피해 보정 */
 const H={tele:1.3,dmg:0.2,gd:1,idle:1.5,ai:[0.25,0.37,0.62],cost:0.42,pun:2.5,kic:2.05,opp:[2.27,2.05,1.03],stg:0.035,kd:0.055,rub:1,mo:2.2,nh:1.5,pg:.5,esc:10,end:[0.65,0.25,0.08],moa:2.4,mda:0.6,md:0.55,def:0.3,
  /* v52. lv: 순위(1,5,10,30,60,80위)별 상대 타격 힘, win: 완벽 막기 창, dk: 숙이기 배터리와 다시 숙일 때까지, gb: 막을 때 배터리, rp: 같은 기술 반복 감점, cb: 이어치기 보너스, rd: 라운드마다 힘 */
- lv:[4.8,4.4,2.75,2.35,1.95,1.15],win:[.2,.008,.011],dk:[2.5,.8],gb:[2,.45],grd:.36,rp:.1,cb:.11,read:.16,rds:.74,pc:[.6,.84,.88,1.06,1.38,1.52],fx:.56,fxl:.55,kdo:.63,ko:9.4,fk:.6,sg:7,chip:.1,chg:.8,gdt:4,op:[.95,.97],jf:.08,escb:[.3,.8],gap:.15,gpt:.09,dge:[.6,1.1,.45],aimh:.98,aimb:.8};
+ lv:[4.8,4.4,3.4,3.25,2.85,1.25],win:[.2,.008,.011],dk:[2.5,.8],gb:[2,.45],grd:.36,rp:.1,cb:.11,read:.16,rds:.74,pc:[.6,.84,.88,1.06,1.38,1.52],fx:.56,fxl:.55,kdo:.63,ko:9.4,fk:.6,sg:7,chip:.1,chg:.8,gdt:4,op:[.95,.97],jf:.08,cap:[.32,.4,.5,.2],escb:[.3,.8],gap:.15,gpt:.09,dge:[.6,1.1,.45],aimh:.98,aimb:.8};
 /* 직접 조종할 때 처음부터 쓰는 기술 */
 const FREE=['body','high','knee','upper','elb','sback','skick','slk','guil','rnc','armb','tri','heel'];
 class Fighter{
@@ -318,7 +318,7 @@ class Match{
  sgAI(f){const D=this.f[0];if(!this.bz(f)||!f.sgL||!this.o.train?.sg&&f.fz-this.t>3.2||this.o.train&&this.o.train.mode!=='spar'&&!this.o.train.sg||!this.sgOk(f)||this.count||(D.stag||0)>this.t||f.hot||this.dist()>2.4||[this.ex,this.bg].some(e=>e&&!e.done)||!this.o.train?.sg&&this.r()>.7)return false;const g=SIG[f.sp.r];f.sgL=0;f.force=null;f.chase=null;this.ex=this.bg=null;
   this.attack(f,g.t,{side:this.sgSide(f),sg:1});const e=this.ex;e.sig=g.m||f.sp.r;e.sn=g.n;e.ctr=false;const z=D.nohead&&g.z==='head'?'chest':g.z;e.zone=z;e.tp=z==='chest'?null:z;e.ti=this.t+g.pr;e.te=e.ti+g.rc;e.dd=g.d;e.pw*=H.sg*.7/TECH[g.t].dmg*(D.crh?.8:1);this.bzEnd(f,e);return true}
  bzEnd(f,e){f.fz=0;f.bst=0;this.gc(f,e.ti)}
- trySig(f){if(!this.sgOk(f)||!f.sgL){f.sgW=0;return}const x=this.ex,D=this.f[1];if(this.count||this.res||this.state!=='fight'||f.hot||(f.stag||0)>this.t)return;
+ trySig(f){if(!this.sgOk(f)||!f.sgL||!this.bz(f)){f.sgW=0;return}const x=this.ex,D=this.f[1];if(this.count||this.res||this.state!=='fight'||f.hot||(f.stag||0)>this.t)return;
   if([x,this.bg].some(e=>e&&(e.a===0&&!e.done&&e.type!=='atk'||e.a===0&&!e.done&&(e.ti-this.t)<.12||e.a===1&&e.type!=='atk'&&e.type!=='td')))return;
   const g=SIG[f.sp.r],z=g.aim&&['head','body'].includes(f.aimP)?f.aimP:g.z;f.sgW=0;f.sgL=0;f.q=[];f.chase=null;this.drop(1);this.ex=this.bg=null;f.arm=this.t+1;f.buf={z:z==='head'&&D.nohead?'body':z};this.attack(f,g.t,{side:this.sgSide(f)});f.buf=null;
   const e=this.ex;e.sig=g.m||f.sp.r;e.sn=g.n;if(z==='head'&&!D.nohead){e.zone='head';e.tp='head'}else if(!D.nohead){e.zone='body';e.tp='body'}
@@ -580,7 +580,9 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
   let k=z;if(z==='chest')k='body',dm*=.92;if(e&&e.tp&&e.res!=='guard'&&D.hp[e.tp]>0&&zoneOf(e.tp)===z)k=e.tp;
   if(k==='leg'){k=D.hp.ll<=0?'lr':D.hp.lr<=0?'ll':(e?.side==='l'?'lr':'ll');if(D.hp[k]<=0)k='body'}
   if(k==='arm'){k=e&&e.side?(e.side==='l'?'ar':'al'):this.r()<.5?'al':'ar';if(D.hp[k]<=0)k=k==='al'?'ar':'al'}
-  /* 막은 충격은 팔을 많이 상하게 해도 부수지는 못함 */if(e&&e.res==='guard'&&k[0]==='a')dm=Math.min(dm,Math.max(0,D.hp[k]-D.max[k]*.3));/* 잽은 어느 부위도 끝내지 못함 */if(e&&(e.gt==='gjab'||e.tech==='jab'&&!e.sig))dm=Math.min(dm,Math.max(0,D.hp[k]-D.max[k]*H.jf));const was=D.hp[k];D.hp[k]=Math.max(this.o.train?D.max[k]*.06:0,was-dm);D.hitT=this.t;
+  /* 막은 충격은 팔을 많이 상하게 해도 부수지는 못함 */if(e&&e.res==='guard'&&k[0]==='a')dm=Math.min(dm,Math.max(0,D.hp[k]-D.max[k]*.3));/* 잽은 어느 부위도 끝내지 못함 */if(e&&(e.gt==='gjab'||e.tech==='jab'&&!e.sig))dm=Math.min(dm,Math.max(0,D.hp[k]-D.max[k]*H.jf));/* 한 방으로 깎는 양의 한도: 보통, 부스터, 필살기, 바닥 주먹 */
+  if(this.hm&&e&&(k==='head'||k==='body')){const c=D.max[k]*H.cap[e.sig?2:e.type==='gnp'?3:e.boost?1:0],q=.6*c;if(dm>q)dm=q+(c-q)*(1-Math.exp((q-dm)/(c-q)))}
+  const was=D.hp[k];D.hp[k]=Math.max(this.o.train?D.max[k]*.06:0,was-dm);D.hitT=this.t;
   A.bst=Math.min(100,A.bst+dm*.75);D.bst=Math.min(100,D.bst+dm*.4);A.s.dmg+=dm;A.rs.dmg+=dm;D.s.taken+=dm;A.s.zone[k==='head'?'head':k==='body'?'body':k[0]==='a'?'arm':'leg']+=dm;
   if(was>0&&D.hp[k]<=0)this.broke(D,A,k);return k}
  broke(D,A,k){

@@ -103,7 +103,9 @@ const TK=Object.keys(TECH);
 /* 기술별로 노릴 수 있는 부위 */
 const AIMB=.8,AIMH=1.2;
 /* 직접 조종할 때 기술별 대기 시간(초). 잽과 밀어내기는 늘 가능. 왼손과 오른손은 따로 잼 */
-const CDT={high:1.3,sback:1.3,skick:1.5,slk:1.4,clinch:2,double:3,single:3,pound:1.2,elbow:2,pbody:1.5,pbot:1.2,belb:2,pass:2.2,sweep:2.6,stand:2.2,press:2.6,hug:3.2,rnc:5,guil:5,armb:5,tri:5,heel:5};
+/* 쉬지 않는 공격과, 다른 때리기 뒤에 모두 함께 쉬는 시간, 부스터 길이 */
+const QK={jab:1,calf:1,gjab:1},GCD=1,BZ=5,FCD={up:1,pass:1,press:1,sweep:1,stand:1,hug:1,push:1};
+const CDT={clinch:2,double:3,single:3,pass:2.2,sweep:2.6,stand:2.2,press:2.6,hug:3.2,rnc:5,guil:5,armb:5,tri:5,heel:5};
 /* 직접 누른 공격의 준비 시간(초). 상대 공격은 보고 막을 수 있게 느린 값을 그대로 둠 */
 const HPRE={jab:.08,cross:.13,hook:.18,upper:.18,elb:.15,calf:.2,body:.2,knee:.18,high:.28,sback:.28,skick:.34,slk:.30},HREC={jab:.15,cross:.19,hook:.23,upper:.25,elb:.21,calf:.24,body:.29,knee:.26,high:.4,sback:.4,skick:.46,slk:.42},CRIS=.25;
 const GPK={gjab:{z:'head',mul:.5,slow:.72,acc:.25},pound:{z:'head',mul:1},elbow:{z:'head',mul:1.5,slow:1.45,acc:-.4,elbow:1},pbody:{z:'body',mul:1.15,slow:1.1},pbot:{z:'head',mul:.65},belb:{z:'head',mul:.9,slow:1.3,acc:-.2,elbow:1}};
@@ -223,7 +225,7 @@ const HP={head:160,body:135,al:85,ar:85,ll:88,lr:88};
 /* 직접 조종 상수: tele 상대 준비동작 늘림, dmg 피해 보정 */
 const H={tele:1.75,dmg:0.2,gd:1,idle:1.5,ai:[0.25,0.37,0.62],cost:0.42,pun:2.5,kic:2.05,opp:[2.27,2.05,1.03],stg:0.035,kd:0.055,rub:1,mo:2.2,nh:1.5,pg:.5,esc:10,end:[0.65,0.25,0.08],moa:2.4,mda:0.6,md:0.55,def:0.3,
  /* v52. lv: 순위(1,5,10,30,60,80위)별 상대 타격 힘, win: 완벽 막기 창, dk: 숙이기 배터리와 다시 숙일 때까지, gb: 막을 때 배터리, rp: 같은 기술 반복 감점, cb: 이어치기 보너스, rd: 라운드마다 힘 */
- lv:[5.6,5.0,3.0,2.25,1.25,.9],win:[.2,.008,.011],dk:[2.5,.8],gb:[2,.45],grd:.36,rp:.1,cb:.11,read:.16,rds:.74,pc:[.51,.69,.73,.76,1.02,1.12],fx:.56,fxl:.55,kdo:.63,ko:9.4,fk:.6,sg:7,chip:.1,chg:.8,gdt:4,op:[.95,.97],aimh:.98,aimb:.8};
+ lv:[4.8,4.4,2.75,2.25,1.25,.9],win:[.2,.008,.011],dk:[2.5,.8],gb:[2,.45],grd:.36,rp:.1,cb:.11,read:.16,rds:.74,pc:[.52,.71,.76,.88,1.2,1.33],fx:.56,fxl:.55,kdo:.63,ko:9.4,fk:.6,sg:7,chip:.1,chg:.8,gdt:4,op:[.95,.97],aimh:.98,aimb:.8};
 /* 직접 조종할 때 처음부터 쓰는 기술 */
 const FREE=['body','high','knee','upper','elb','sback','skick','slk','guil','rnc','armb','tri','heel'];
 class Fighter{
@@ -290,26 +292,34 @@ class Match{
   if(f.blk&&!f.fl&&Math.hypot(x,y)>.6&&(!f.dg||this.t-f.dg.t>.65)){f.fl=1;f.dg={d:x<-.5?'back':'slip',s:y<0?-1:1,t:this.t};f.bat=Math.max(0,f.bat-1);this.emit('dodge',{a:i,d:f.dg.d})}}
  setBlk(i,on,low=0){const f=this.f[i];low=!!(on&&low);if(on===f.blk&&low===f.crh)return;f.inp=this.t;f.crh=low;if(low)this.antiDuck(f,this.f[1-i]);if(on){f.blkOk=this.t-f.blkAt>.5;f.blkAt=this.t;f.fl=0;if(this.sub&&this.sub.a===i||this.count)this.tap(f)}f.blk=on}
 /* 숙이는 것을 본 상대: 머리로 오던 공격을 멈추고 어퍼컷이나 니킥으로 바꿈. 똑똑할수록 자주 */
- antiDuck(f,A){if(!this.hm||A.hum||this.g||this.cl||this.sub||this.count||this.o.train&&this.o.train.mode!=='spar'||A.hot||(A.stag||0)>this.t)return;const e=[this.ex,this.bg].find(e=>e&&e.a===A.i&&!e.done);if(this.r()>.34+.004*A.e.ai)return;
+ antiDuck(f,A){if(!this.hm||this.gcT(A,'upper')>0||A.hum||this.g||this.cl||this.sub||this.count||this.o.train&&this.o.train.mode!=='spar'||A.hot||(A.stag||0)>this.t)return;const e=[this.ex,this.bg].find(e=>e&&e.a===A.i&&!e.done);if(this.r()>.34+.004*A.e.ai)return;
   if(e){if(e.type!=='atk'||e.zone!=='head'||e.sig||e.boost||['upper','knee'].includes(e.tech)||(this.t-e.t0)/(e.ti-e.t0)>.75)return;this.drop(A.i)}else if(this.t<A.next-.35)return;
   const t=A.can('knee')&&A.hp.ll>0&&A.hp.lr>0&&this.r()<.4?'knee':'upper';if(this.dist()>this.range(A,t)+.3){A.force={t,b:.2};A.next=Math.min(A.next,this.t+.05);return}
   const o=this.ex;this.attack(A,t,{});const n=[this.ex,this.bg].find(x=>x&&x!==o&&x.a===A.i&&!x.done);if(n&&!n.sig){n.ti=this.t+.44;n.te=n.ti+.4;n.sw=1}}
  /* 부스터: 게이지가 다 차면 다음 공격 한 번이 초강타 */
- boost(i){const f=this.f[i];if(f.bst<100||this.sub||this.res)return false;f.inp=this.t;if(this.sgOk(f)){f.sgW=this.t+1.5;this.trySig(f);return true}f.arm=f.arm>this.t?0:this.t+7;this.emit('boost',{a:i,on:f.arm>0});return true}
+ boost(i){const f=this.f[i];if(this.sub||this.res)return false;f.inp=this.t;if(this.bz(f)){if(!f.sgL||!this.sgOk(f))return false;f.sgW=this.t+1.5;this.trySig(f);return true}if(f.bst<100)return false;f.bst=0;f.fz=this.t+BZ;f.sgL=1;f.gcd=0;f.cd={};f.s.boost=(f.s.boost||0)+1;this.emit('boost',{a:i,on:true});return true}
+ /* 상대도 게이지가 차면 싸우는 거리에서 켬 */
+ bzAI(f,dt){const D=this.f[0];if(f.bst<100||f.hum||this.o.train||this.state!=='fight'||this.res||this.sub||this.count||f.hot||(f.stag||0)>this.t||this.dist()>2.2||this.r()>dt*1.6)return;this.boost(f.i)}
  /* 필살기를 쓸 수 있는 때인지: 서 있고, 쓸 팔이나 다리가 있어야 함 */
  sgSide(f){const g=SIG[f.sp?.r],l=g&&(TECH[g.t].limb==='leg'?'l':'a');return!g?null:f.hp[l+g.s]>0?g.s:f.hp[l+(g.s==='r'?'l':'r')]>0?(g.s==='r'?'l':'r'):null}
  sgOk(f){return this.hm&&(f.i===1||f.hum)&&!this.g&&!this.cl&&!this.sub&&!!this.sgSide(f)&&(TECH[SIG[f.sp.r].t].limb==='arm'||f.hp.ll>0&&f.hp.lr>0)}
  /* 상대: 부스터가 찼을 때 공격하려던 순간에 씀. 내가 치는 중이거나 넘어졌거나 휘청일 때는 안 씀 */
- sgAI(f){const D=this.f[0];if(f.bst<100||this.o.train&&this.o.train.mode!=='spar'&&!this.o.train.sg||!this.sgOk(f)||this.count||(D.stag||0)>this.t||f.hot||this.dist()>2.4||[this.ex,this.bg].some(e=>e&&!e.done)||!this.o.train?.sg&&this.r()>.7)return false;const g=SIG[f.sp.r];f.force=null;f.chase=null;this.ex=this.bg=null;
+ sgAI(f){const D=this.f[0];if(!this.bz(f)||!f.sgL||this.o.train&&this.o.train.mode!=='spar'&&!this.o.train.sg||!this.sgOk(f)||this.count||(D.stag||0)>this.t||f.hot||this.dist()>2.4||[this.ex,this.bg].some(e=>e&&!e.done)||!this.o.train?.sg&&this.r()>.7)return false;const g=SIG[f.sp.r];f.sgL=0;f.force=null;f.chase=null;this.ex=this.bg=null;
   this.attack(f,g.t,{side:this.sgSide(f),sg:1});const e=this.ex;e.sig=g.m||f.sp.r;e.sn=g.n;e.ctr=false;const z=D.nohead&&g.z==='head'?'chest':g.z;e.zone=z;e.tp=z==='chest'?null:z;e.ti=this.t+g.pr;e.te=e.ti+g.rc;e.dd=g.d;e.pw*=H.sg*.7/TECH[g.t].dmg*(D.crh?.8:1);return true}
- trySig(f){if(!this.sgOk(f)||f.bst<100){f.sgW=0;if(f.bst>=100&&(this.g||this.cl)){f.arm=this.t+7;this.emit('boost',{a:f.i,on:true})}return}const x=this.ex,D=this.f[1];if(this.count||this.res||this.state!=='fight'||f.hot||(f.stag||0)>this.t)return;
+ trySig(f){if(!this.sgOk(f)||!f.sgL){f.sgW=0;return}const x=this.ex,D=this.f[1];if(this.count||this.res||this.state!=='fight'||f.hot||(f.stag||0)>this.t)return;
   if([x,this.bg].some(e=>e&&(e.a===0&&!e.done&&e.type!=='atk'||e.a===0&&!e.done&&(e.ti-this.t)<.12||e.a===1&&e.type!=='atk'&&e.type!=='td')))return;
-  const g=SIG[f.sp.r],z=g.aim&&['head','body'].includes(f.aimP)?f.aimP:g.z;f.sgW=0;f.q=[];f.chase=null;this.drop(1);this.ex=this.bg=null;f.arm=this.t+1;f.buf={z:z==='head'&&D.nohead?'body':z};this.attack(f,g.t,{side:this.sgSide(f)});f.buf=null;
+  const g=SIG[f.sp.r],z=g.aim&&['head','body'].includes(f.aimP)?f.aimP:g.z;f.sgW=0;f.sgL=0;f.q=[];f.chase=null;this.drop(1);this.ex=this.bg=null;f.arm=this.t+1;f.buf={z:z==='head'&&D.nohead?'body':z};this.attack(f,g.t,{side:this.sgSide(f)});f.buf=null;
   const e=this.ex;e.sig=g.m||f.sp.r;e.sn=g.n;if(z==='head'&&!D.nohead){e.zone='head';e.tp='head'}else if(!D.nohead){e.zone='body';e.tp='body'}
   e.def=this.r()<.18?'guard':null;e.res=e.def||'hit';e.ctr=false;const far=Math.max(0,this.dist()-1.7);e.ti=this.t+g.pr+far*.1;e.te=e.ti+g.rc;e.dd=g.d;e.pw*=H.sg/TECH[g.t].dmg;D.force=null;D.chase=null;D.next=Math.max(D.next,e.ti+.35)}
  /* 때리는 순간 알맞은 거리가 되게 파고듦 */
  sgMove(e,dt){if(e.a===1&&this.f[0].hum){const A=this.f[1],D=this.f[0],p=(this.t-e.t0)/(e.ti-e.t0),dx=D.x-A.x,dz=D.z-A.z,d=Math.hypot(dx,dz)||.01,bk=SIG[e.sig].bk||1.4,m=p<.4?(d<bk&&Math.hypot(A.x,A.z)<2.8?-Math.min(bk-d,1.9*dt):0):clamp(d-e.dd,-.8*dt,Math.min((d-e.dd)*dt/Math.max(dt,(e.ti-this.t)*.8)+1e-4,2.6*dt));A.x+=dx/d*m;A.z+=dz/d*m;return}const A=this.f[e.a],D=this.f[1-e.a],p=(this.t-e.t0)/(e.ti-e.t0);if(p<.3)return;const dx=D.x-A.x,dz=D.z-A.z,d=Math.hypot(dx,dz)||.01,m=(d-e.dd)*Math.min(1,dt/Math.max(dt,(e.ti-this.t)*.8));if(d>e.dd||d<e.dd-.12){A.x+=dx/d*m;A.z+=dz/d*m}}
- useBoost(f,d,sg){const on=sg?true:f.hum?f.arm>this.t&&!this.isAuto(f):f.bst>=100&&d>=7&&this.r()<.5;if(on){f.bst=0;f.arm=0;f.bat=Math.max(0,f.bat-BST.bat);f.heat=Math.min(99,f.heat+BST.heat);f.s.boost=(f.s.boost||0)+1}return on}
+ useBoost(f,d,sg){const on=!!sg||f.arm>this.t;f.arm=0;return on}
+ /* 부스터가 켜져 있으면 쉬는 시간이 없음 */
+ bz(f){return f.fz>this.t}
+ /* 큰 공격 뒤: 잽과 로우킥 말고는 모두 쉼. 상대는 그동안 쓸 가벼운 공격을 정해 둠 */
+ gc(f,ti){if(!this.hm||this.bz(f))return;f.gcd=ti+GCD;if(!f.hum)f.alt=this.r()<.6||f.hp.ll<=0||f.hp.lr<=0?'jab':'calf'}
+ gcT(f,t){return this.hm&&!QK[t]&&!FCD[t]&&!this.bz(f)?Math.max(0,(f.gcd||0)-this.t):0}
+ lite(f,t){return this.gcT(f,t)>0?f.alt||'jab':t}
  /* 2=정확한 타이밍, 1=막는 중 */
  hblk(f){return f.blk?(f.blkOk&&this.t-f.blkAt<=f.win?2:1):this.pgd(f)&&this.r()<H.pg*(this.t-(f.shT??-9)<.4?.5:1)?1:0}
  tap(f){if(this.t-(f.tapT??-9)<.1)return;f.tapT=this.t;f.inp=this.t;
@@ -340,13 +350,13 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
   :m==='cl'?[['jab','push','Push'],['Rjab','guil','Guillotine'],...['l','r'].flatMap(h=>{const p=h==='l'?'L':'';return[[p+'hook','hook','Short Hook',h],[p+'upper','upper','Upper',h],[p+'cross','elb','Elbow',h],[p+'knee','knee','Knee',h]]}),['low','single','Body Lock'],['grap','double','Takedown']]
   :[...['l','r'].flatMap(h=>{const p=h==='l'?'L':'';return[[p?'jab':'Rjab','jab','Jab',h],tn?[p+'cross','elb','Elbow',h,1]:[p+'cross','cross','Straight',h],tn?[p+'hook','sback','Back Fist',tn,1]:[p+'hook','hook','Hook',h],[p+'upper','upper','Upper',h],[p+'low','calf','Low Kick',h],[p+'mid','body','Mid Kick',h],tn?[p+'high','skick','Spin Kick',tn,1]:[p+'high','high','High Kick',h],[p+'knee','knee','Knee',h]]}),['elb','elb','Elbow',tn||'r'],['sback','sback','Back Fist',tn||'r'],['skick','skick','Spin Kick',tn||'r'],['slk','slk','Spin Low',tn||'r'],['Lelb','elb','Elbow','l'],['Lskick','skick','Spin Kick','l'],['Lslk','slk','Spin Low','l'],['grap',near?'clinch':'double',near?'Clinch':'Takedown']];
   const nm={upper:'Upper',hook:'Hook',knee:'Knee',body:'Mid Kick',rnc:'Choke',armb:'Armbar',heel:'Heel Hook'};
-  if(m==='top'){const lv=STK.indexOf(this.g.st);L.push(['guil','guil','Guillotine'],['sub2',lv===2||lv===3?'heel':'armb',null])}if(m==='bot')L.push(['guil','guil','Guillotine']);return L.map(([k,t,n,side,sp])=>{const T=TECH[t],D=this.f[1-i];let ok=!T||f.can(t);const lock=ok?0:T.jt;if(D.nohead&&['tri','guil','rnc'].includes(t))ok=false;if(m==='bot'){const lv=STK.indexOf(this.g.st);if((t==='tri'||t==='armb')&&lv>0||(t==='heel'||t==='guil')&&lv>1)ok=false}const cd=f.hum?Math.max(0,(f.cd?.[t+(side||'')]||0)-this.t):0;return{k,t,side,sp,cd,cm:CDT[t]||0,n:n||nm[t]||t,ok,lock,def:['sweep','stand','hug','up','push'].includes(t)}})}
+  if(m==='top'){const lv=STK.indexOf(this.g.st);L.push(['guil','guil','Guillotine'],['sub2',lv===2||lv===3?'heel':'armb',null])}if(m==='bot')L.push(['guil','guil','Guillotine']);return L.map(([k,t,n,side,sp])=>{const T=TECH[t],D=this.f[1-i];let ok=!T||f.can(t);const lock=ok?0:T.jt;if(D.nohead&&['tri','guil','rnc'].includes(t))ok=false;if(m==='bot'){const lv=STK.indexOf(this.g.st);if((t==='tri'||t==='armb')&&lv>0||(t==='heel'||t==='guil')&&lv>1)ok=false}const cd=f.hum?Math.max(0,(f.cd?.[t+(side||'')]||0)-this.t,this.gcT(f,t)):0;return{k,t,side,sp,cd,cm:CDT[t]||(QK[t]||FCD[t]?0:GCD),n:n||nm[t]||t,ok,lock,def:['sweep','stand','hug','up','push'].includes(t)}})}
  doAct(f){
   if(f.force){f.ctrT=this.t+1.3;f.force=null}
   let b=f.buf;if(this.hm&&!b&&f.q&&f.q.length){b=f.buf=f.q.shift();b.till=this.t+.8}if(!b)return false;if(this.hm&&(f.hot||(f.stag||0)>this.t)){b.fr=this.t;b.till=Math.max(b.till,this.t+.35);return false}if(f.hot||this.t<f.next){b.fr=Math.max(f.next,f.hot||0);b.till=Math.max(b.till,b.fr+.35);return false}
   if(this.t>b.till&&!b.go){this.rej(f,b,'late');f.buf=null;f.chase=null;return false}
   if(b.md==='stand'&&!b.vo&&!b.go&&!f.chase&&this.t-Math.max(b.at+.25,b.fr||0)>.35){this.rej(f,b,'late');f.buf=null;return false}
-  let s=this.slots(f.i,b.tn).find(q=>q.k===b.k);const D=this.f[1-f.i];if(s&&b.t&&s.t!==b.t){if(b.k==='grap'&&b.md==='stand')s={...s,t:b.t};else s=null}if(!s||!s.ok){this.rej(f,b,s?'na':'mode');f.buf=null;return false}if(s.cd>0){/* 앞 기술이 아직 쉬는 중이면 준비된 다음 입력부터 */const L=f.q&&f.q.length?this.slots(f.i,b.tn):null,n=L?f.q.findIndex(z=>{const w=L.find(q=>q.k===z.k);return w&&w.ok&&!(w.cd>0)}):-1;if(n>=0){f.buf=f.q[n];f.q[n]=b;f.buf.till=this.t+.8}if(s.cd<.8)b.fr=this.t;b.till=Math.max(b.till,this.t+.35);return false}
+  let s=this.slots(f.i,b.tn).find(q=>q.k===b.k);const D=this.f[1-f.i];if(s&&b.t&&s.t!==b.t){if(b.k==='grap'&&b.md==='stand')s={...s,t:b.t};else s=null}if(!s||!s.ok){this.rej(f,b,s?'na':'mode');f.buf=null;return false}if(s.cd>0){/* 앞 기술이 아직 쉬는 중이면 준비된 다음 입력부터 */const L=f.q&&f.q.length?this.slots(f.i,b.tn):null,n=L?f.q.findIndex(z=>{const w=L.find(q=>q.k===z.k);return w&&w.ok&&!(w.cd>0)}):-1;if(n<0&&s.cd>.45){this.rej(f,b,'cool');f.buf=null;f.chase=null;return false}if(n>=0){f.buf=f.q[n];f.q[n]=b;f.buf.till=this.t+.8}if(s.cd<.8)b.fr=this.t;b.till=Math.max(b.till,this.t+.35);return false}
   const t=s.t,ctr=this.t<f.ctrT,done=()=>{f.buf=null;if(f.q&&f.q.length){f.buf=f.q.shift();f.buf.till=this.t+.8}f.chase=null;f.ctrT=-9;if(CDT[t])(f.cd||(f.cd={}))[t+(s.side||'')]=this.t+CDT[t];return true};
   if(this.g){const g=this.g,lv=STK.indexOf(g.st),adv=K.td*(f.e.jt*.4+f.e.tq*.4+f.e.lg*.2-D.e.jt*.5-D.e.sn*.3-D.e.lg*.2)+f.tune-D.tune+(ctr?.8:0),nx=x=>{f.next=this.t+x};
    if(GPK[t]){const P=GPK[t],bt=g.top!==f.i;this.pound(f,{...P,mul:P.mul*(t==='gjab'&&bt?.7:1),side:s.side,gt:t});nx(.02);return done()}
@@ -433,7 +443,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
    this.autoCoach(f);
    const T=TAC[f.tac];
    f.heat=Math.max(0,f.heat-dt*.55*Math.exp(K.heat*(f.e.cl-(f.e.tq+f.e.sp)/2))*T.rest*(f.hp.body/f.max.body*.3+.7));
-   f.bat=Math.min(f.bmax,f.bat+dt*.1*T.rest);f.bst=Math.min(100,f.bst+dt*BST.fill*(this.hm?.55:1));
+   f.bat=Math.min(f.bmax,f.bat+dt*.1*T.rest);f.bst=this.bz(f)?0:Math.min(100,f.bst+dt*BST.fill*(this.hm?.55:1));if(this.hm&&f.i)this.bzAI(f,dt);
    f.bal=Math.min(100,f.bal+dt*9*Math.exp(.02*f.e.sn)*f.legs());if(f.esc>0&&this.t-f.shT>.6)f.esc=Math.max(0,f.esc-dt*7);
    if(!f.low&&f.bat<=.5){f.low=true;this.emit('low',{a:f.i})}else if(f.low&&f.bat>14)f.low=false;
    if(f.low)f.s.lowT+=dt;if(f.heat>80)f.s.hotT+=dt;
@@ -477,7 +487,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
    let t=f.force?.t;const ord=f.order&&this.t>=f.order.at?f.order:null;
    if(ord&&this.t>ord.till)f.order=null;
    if(!t&&ord&&this.usable(ord.t,'stand')){t=ord.t}
-   if(!t)t=f.plan;
+   if(!t)t=f.plan;t=this.lite(f,t);
    const rg=this.range(f,t);
    if(d>rg){
     const mis=.05*Math.exp(-.3*(f.e.ai-1));/* 거리 오판 */
@@ -490,8 +500,8 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
  }
  usable(t,w){const T=TECH[t];if(!T)return false;if(w==='stand')return!T.g||T.td||t==='guil'&&false;return false}
  rest(f,m=1){const T=TAC[f.tac];return(this.R(.55,1.15))*T.int*m*Math.exp(-K.sp*(f.e.sp-(this.f[1-f.i].e.sp)))*(f.low?1.35:1)*(f.heat>80?1.2:1)*(this.hm?.8:1)}
- rst(f){const r=this.rest(f);return this.hm?Math.min(.8,r):r}
- cost(f,T,m=1){if(f.hum)m*=H.cost;else if(this.hm)m*=.8;f.bat=Math.max(0,f.bat-T.bat*.7*m);f.heat=Math.min(100,f.heat+T.heat*1.12*m)}
+ rst(f){const r=this.rest(f)*(this.bz(f)?.5:1);return this.hm?Math.min(.8,r):r}
+ cost(f,T,m=1){if(this.bz(f))return;if(f.hum)m*=H.cost;else if(this.hm)m*=.8;f.bat=Math.max(0,f.bat-T.bat*.7*m);f.heat=Math.min(100,f.heat+T.heat*1.12*m)}
  useCard(f,t){if(f.order&&f.order.t===t&&this.t>=f.order.at){f.order=null;this.emit('cardhit',{a:f.i,tech:t});return true}return false}
  tempo(f){return clamp(Math.exp(-.025*(f.e.sp-4)),.72,1.25)*(f.low?1.25:1)}
  /* 수비 선택 */
@@ -508,7 +518,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
  accL(A,D,t){const T=TECH[t],lk=T.limb==='leg'?A.e.lg:A.e.ar;
   let v=.35+(T.acc||0)+K.acc*(lk-(D.e.ar+D.e.lg)/2)+K.acc*(A.e.sn-D.e.sn)+K.sp*(A.e.sp-D.e.sp)+this.edge(A,D)+A.tune-D.tune;
   if(A.headoff)v-=.9;if(A.low)v-=.25;if(D.low)v+=.2;if(D.hot)v+=1.2;if(T.limb==='leg')v+=Math.log(A.legs())*1.2;return v}
- attack(A,t,o={}){if(this.hm&&A.i===1&&!A.hum&&!o.sg&&!o.whiff&&!this.cl&&!this.g&&A.bst>=100&&this.sgAI(A))return;
+ attack(A,t,o={}){if(this.hm&&A.i===1&&!A.hum&&!o.sg&&!o.whiff&&!this.cl&&!this.g&&this.bz(A)&&A.sgL&&this.sgAI(A))return;
   let sp2=1;const D=this.f[1-A.i],T=TECH[t],card=this.useCard(A,t),hd=this.f[1-A.i].hum,fast=A.hum&&!this.cl,sp=fast?(A.low?1.2:1):this.tempo(A)*(o.ctr?.75:1)*(hd?H.tele:1),PR=fast?HPRE[t]||T.pre:T.pre,RC=fast?HREC[t]||T.rec:T.rec;
   let zone=T.at[0];if(T.at.length>1){zone=A.aim!=='any'&&T.at.includes(A.aim)?A.aim:T.at[this.r()<.6?0:1]}
   let tp=null;if(A.hum&&HITP[t]){const z=A.buf?.z||A.aimP;tp=z&&HITP[t].includes(z)&&D.hp[z]>0&&!(z==='head'&&D.nohead)?z:this.openPart(A,HITP[t]);if(tp){zone=zoneOf(tp);A.same=A.lastP===tp?(A.same||0)+1:0;A.lastP=tp}}
@@ -518,7 +528,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
   if(T.limb==='leg'&&A.hp['l'+side]<=0)side=side==='l'?'r':'l';
   /* 로우킥은 차는 발과 마주 보는 다리로 */
   if(t==='calf'||t==='slk'){const k=side==='l'?'lr':'ll';tp=D.hp[k]>0?k:k==='ll'?'lr':'ll'}
-  if(D.hum&&this.weak(D,zone))sp2=1.18;const bo=!o.whiff&&this.useBoost(A,T.dmg,o.sg);if(bo)sp2*=1.4;const e={type:'atk',a:A.i,tech:t,zone,tp,side,t0:this.t,ti:this.t+PR*sp*sp2,te:this.t+(PR*sp2+RC)*sp,def:null,res:'hit',ctr:!!o.ctr,card,cl:!!this.cl,boost:bo};
+  if(D.hum&&this.weak(D,zone))sp2=1.18;const bo=!o.whiff&&this.useBoost(A,T.dmg,o.sg);if(bo)sp2*=1.4;const e={type:'atk',a:A.i,tech:t,zone,tp,side,t0:this.t,ti:this.t+PR*sp*sp2,te:this.t+(PR*sp2+RC)*sp,def:null,res:'hit',ctr:!!o.ctr,card,cl:!!this.cl,boost:bo};if(!QK[t]&&!o.sg)this.gc(A,e.ti);
   this.cost(A,T);A.s.att++;A.s.use[t]=(A.s.use[t]||0)+1;
   if(o.whiff){e.res='whiff';A.s.whiff++}
   else if(this.hm&&!this.cl&&(A.hum||!this.isAuto(D))){e.def=A.hum?this.readDef(D,A,t):null;e.res=e.def||'hit'}
@@ -578,7 +588,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
  stk(f){const st=f.sp.st,L=(st==='kick'?['calf','body','body','high','skick','knee']:st==='wres'||st==='subm'?['cross','hook','knee','calf']:st==='tank'?['hook','upper','elb']:st==='coun'?['cross','hook','upper','sback']:['cross','hook','upper']).filter(t=>f.can(t)&&(TECH[t].limb!=='leg'||f.hp.ll>0&&f.hp.lr>0));return L.length?L[Math.floor(this.r()*L.length)]:'cross'}
  /* 내가 치는 중에도 상대는 자기 차례가 되면 침 */
  rival(){const f=this.f[1],e=this.ex;if(this.bg||!e||e.a!==0||e.type!=='atk'||this.t<f.next||f.hot||(f.stag||0)>this.t||this.o.train&&this.o.train.mode!=='spar')return;
-  const o=f.order&&this.t>=f.order.at?f.order.t:null;let t=f.force?.t||o||f.plan;if(TECH[t]?.td||t==='clinch'){/* 넘어뜨리기는 내 공격이 끝난 틈에 들어감 */if(!e.done||this.dist()>this.range(f,t)||this.o.train)return;if(t==='clinch')this.enterClinch(f);else this.takedown(f,t);return}if(!TECH[t]?.dmg)t=this.stk(f);if(this.dist()>this.range(f,t))return;this.attack(f,t,{bonus:f.force?.b||0,ctr:!!f.force})}
+  const o=f.order&&this.t>=f.order.at?f.order.t:null;let t=this.lite(f,f.force?.t||o||f.plan);if(TECH[t]?.td||t==='clinch'){/* 넘어뜨리기는 내 공격이 끝난 틈에 들어감 */if(!e.done||this.dist()>this.range(f,t)||this.o.train)return;if(t==='clinch')this.enterClinch(f);else this.takedown(f,t);return}if(!TECH[t]?.dmg)t=this.lite(f,this.stk(f));if(this.dist()>this.range(f,t))return;this.attack(f,t,{bonus:f.force?.b||0,ctr:!!f.force})}
  /* 체력: 머리와 몸통 가운데 더 위험한 쪽을 크게 봄 */
  vit(f){const b=f.hp.body/f.max.body,h=f.nohead?b:f.hp.head/f.max.head;return Math.min(h,b)*.65+(h+b)*.175}
  /* 휘청임: 잠깐 공격도 못 하고 잘 막지도 못함. 한 번 휘청이면 얼마 동안은 다시 안 걸림 */
@@ -665,7 +675,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
   const[a,b]=this.f;const d=this.dist();if(d>.62){const dx=(b.x-a.x)/d,dz=(b.z-a.z)/d,m=(d-.62)*.12;a.x+=dx*m;a.z+=dz*m;b.x-=dx*m;b.z-=dz*m}
   if(this.t<c.next)return;c.next=this.t+this.R(.5,.95);
   if(this.t>c.till||c.n>4){this.cl=null;this.push(a,b,.35);this.emit('break',{a:1-c.a});a.next=this.t+.5;b.next=this.t+.6;return}
-  const A=this.r()<.66?this.f[c.a]:this.f[1-c.a],D=this.f[1-A.i];if(A.hot||A.hum||this.o.train&&this.o.train.mode!=='spar')return;
+  const A=this.r()<.66?this.f[c.a]:this.f[1-c.a],D=this.f[1-A.i];if(A.hot||A.hum||this.gcT(A,'knee')>0||this.o.train&&this.o.train.mode!=='spar')return;
   const w={};if(A.can('knee')&&!(A.hp.ll<=0||A.hp.lr<=0))w.knee=1.6*(A.st?.bias.knee||1)*(A.sp.bias?.knee||1);if(A.can('upper'))w.upper=1;else w.hook=.8;if(A.can('elb'))w.elb=.8*(A.st?.bias.elb||1);
   if(A.can('single'))w.single=.8*(TAC[A.tac].w.single||1);w.double=A.can('single')?.1:.5*TAC[A.tac].w.double;if(A.can('guil'))w.guil=.1*(A.tac==='ground'?2.2:1)*(A.sp.st==='subm'?2:1);if(this.t<(A.subN||0))delete w.guil;
   if(D.nohead)delete w.guil;
@@ -740,7 +750,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
   if(t==='pass'){const ok=this.r()<sig(-.25+adv);T.bat=Math.max(0,T.bat-1.2);this.gAct(T,'pass',1.05,()=>{if(ok)this.setPos(STK[lv+1]);else this.emit('gfail',{a:T.i,pass:1})},{ok});return}
   this.pound(T)}
  /* 파운딩 (아래에서 치는 펀치 포함) */
- pound(T,o={}){const g=this.g,B=this.f[1-T.i],up=g.top!==T.i,lv=up?0:STK.indexOf(g.st);
+ pound(T,o={}){if(!T.hum&&!o.gt&&this.gcT(T,'pound')>0)o={...GPK.gjab,...o,gt:'gjab'};const g=this.g,B=this.f[1-T.i],up=g.top!==T.i,lv=up?0:STK.indexOf(g.st);
   const P=TECH.pound;this.useCard(T,'pound');this.cost(T,P,o.mul>1.2?1.4:1);T.s.att++;T.s.use.pound=(T.s.use.pound||0)+1;
   const man=B.hum&&!this.isAuto(B);let df=null;if((lv===0||lv===1)&&!man&&!(g.stun>this.t)&&this.o.train?.mode!=='still')df=this.r()<sig(.1+TAC[B.tac].def+K.ai*(B.e.ai-T.e.ai)-lv*.5)?'cguard':null;
   if(B.fdef&&this.t<B.fdef.till&&['cguard','bridge'].includes(B.fdef.d)){df=B.fdef.d==='cguard'?'cguard':df;B.fdef=null}
@@ -757,7 +767,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
    if(k==='body')B.bat=Math.max(0,B.bat-pw*(.25+(T.sp.drain?.25:0)));
    if(df&&!up&&!B.hum&&B.can('tri')&&!T.nohead&&this.r()<.14){this.ex=null;this.startSub(B,'tri',B.i,0)}
    else if(this.r()<.5&&!B.hum)g.next=e.te}};
-  this.ex=e;this.emit('start',{ex:e})}
+  if(o.gt!=='gjab')this.gc(T,e.ti);this.ex=e;this.emit('start',{ex:e})}
  /* --- 서브미션 --- */
  startSub(A,t,ai,standing){const D=this.f[1-A.i],T=TECH[t];this.ex=null;const card=this.useCard(A,t);this.cost(A,T);A.s.suba++;A.s.use[t]=(A.s.use[t]||0)+1;
   if(standing&&!this.g){this.g={top:t==='guil'?D.i:A.i,st:'guard',age:0,quiet:0,next:0};D.x=A.x+(D.x-A.x)*.6;D.z=A.z+(D.z-A.z)*.6}
@@ -806,7 +816,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
    if(c==='fix'){const k=Object.keys(LIMBS).filter(k=>f.hp[k]>0).sort((a,b)=>f.hp[a]/f.max[a]-f.hp[b]/f.max[b])[0];f.hp[k]=Math.min(f.max[k],f.hp[k]+f.max[k]*.15)}
    if(this.hm&&!this.o.train)for(const k in f.hp)if(f.hp[k]>0)f.hp[k]+=(f.max[k]-f.hp[k])*(k==='head'||k==='body'?H.fx:H.fxl);
    if(f.sp.shift){f.tac=['press','out','ground','counter','press'][this.round%5]}
-   f.low=false;f.bal=100;f.downs=0;f.hot=0;f.rs={dmg:0,kd:0,ctrl:0};f.x=i?1.6:-1.6;f.z=0;f.next=this.t+.8+this.r()*.4;if(f.hum)this.clr(f,'mode');f.force=f.order=f.buf=f.dg=f.chase=null;f.cd={};f.combo=f.ch=0;f.ctrT=-9;f.inp=this.t;f.q=[];f.stag=f.stI=f.whf=0;this.mkPlan(f)});
+   f.low=false;f.bal=100;f.downs=0;f.hot=0;f.rs={dmg:0,kd:0,ctrl:0};f.x=i?1.6:-1.6;f.z=0;f.next=this.t+.8+this.r()*.4;if(f.hum)this.clr(f,'mode');f.force=f.order=f.buf=f.dg=f.chase=null;f.cd={};f.gcd=f.fz=f.sgL=f.sgW=0;f.combo=f.ch=0;f.ctrT=-9;f.inp=this.t;f.q=[];f.stag=f.stI=f.whf=0;this.mkPlan(f)});
   this.g=null;this.bg=this.count=null;this.round++;this.rt=0;this.state='fight';this.rstart=this.t;this.emit('round',{n:this.round})}
  finish(w,how,why,gap){if(this.res)return;if(this.o.train){if(this.sub){const t=this.sub.t;this.sub=null;this.emit('trsub',{a:w,tech:t});this.toG2(w,'side')}return}this.res={w,how,why,gap:gap??9,round:this.round,time:this.rt,dom:0};
   const W=this.f[w],L=this.f[1-w];const fin=how!=='Decision';
@@ -865,11 +875,11 @@ function range(s){const r=rank(s);if(r===101)return 1;let m=s.lost?3:[3,5,8,12][
 function options(s){const r=rank(s);if(r===1){const p=[2,3,4,5].map(q=>q);const k=s.defn%2;return[[4+k,'Safe'],[3,'Best'],[2,'Risky']].map(([q,l])=>({pos:q,l,id:s.order[q-1]}))}
  const o=[1,2,3].filter(d=>r-d>=1),lb=o.length===1?['Risky']:o.length===2?['Safe','Risky']:['Safe','Best','Risky'];return o.map((d,i)=>({pos:r-d,l:lb[i],id:s.order[r-d-1]}))}
 const base=p=>300+20*(100-p),MUL=[1,1.15,1.3,1.5],TN=['Close Win','Clear Win','Finish','Dominant'];
-const RUSH=.3,cost=(n,k,q=0)=>Math.round((XK.includes(k)?.6:1)*180*Math.pow(n,1.05)*(1+RUSH*q)/10)*10;/* q: 지난 경기 뒤 강화한 횟수 */
+const RUSH=0,cost=(n,k,q=0)=>Math.round((XK.includes(k)?.6:1)*180*Math.pow(n,1.05)*(1+RUSH*q)/10)*10;/* q: 지난 경기 뒤 강화한 횟수 */
 function pin(s){for(const b of[50,25,10,5,3,1])if(!s.bd[b]){const i=s.order.indexOf(b);if(i!==b-1){s.order.splice(i,1);s.order.splice(b-1,0,b)}}}
 /* 결과 반영: win, tier, id, practice → 획득 포인트 등 */
 function settle(s,id,win,tier,practice){
- s.rush=0;const pos=s.order.indexOf(id)+1,r0=rank(s),b=base(Math.min(pos,100));let p=0;
+ if(!practice)s.rush=0;const pos=s.order.indexOf(id)+1,r0=rank(s),b=base(Math.min(pos,100));let p=0;
  if(practice){p=b*.2}
  else if(win){p=b*MUL[tier];const me=s.order.indexOf(0);if(id&&rankers()[id].boss)s.bd[id]=1;
   if(pos<r0){s.order.splice(me,1);s.order.splice(pos-1,0,0)}else if(r0===1)s.defn++;

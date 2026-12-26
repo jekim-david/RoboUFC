@@ -18,16 +18,16 @@ Sources: `Boyquotes/kenney-impact-sounds-for-godot`, `Robj1925/free-sfx-library`
 
 # Music
 
-Four tracks from OpenGameArt, listed there under CC0. Each is cut to a loop of 26 to 32 seconds with the low end reduced.
+Four tracks from the [Retro Wave (Collection)](https://opengameart.org/content/retro-wave-collection) by HoliznaCC0 on OpenGameArt, listed there under CC0. Each is cut to a seamless loop of 29 to 42 seconds with the lowest and highest sounds softened.
 
-| Track | Author | Used for |
-| --- | --- | --- |
-| [Mecha Collection](https://opengameart.org/content/mecha-collection) | Jonathan So | menus |
-| [Heavy Battle 2](https://opengameart.org/content/heavy-battle-2) | MintoDog | fights |
-| [Urban Battle](https://opengameart.org/content/urban-battle) | MintoDog | fights |
-| [Trance Boss Battle](https://opengameart.org/content/trance-boss-battle) | MintoDog | fights |
+| Track | Used for |
+| --- | --- |
+| Machines With Feelings | menus |
+| Night Life | fights |
+| Mutant Club | fights |
+| 50 Over The Speed Limit | fights |
 
-Files taken from the `zuujis-cc0/opengameart-music` mirrors on GitHub.
+Files taken from the `zuujis-cc0/opengameart-music-23` mirror on GitHub.
 
 # Commentary voice
 

@@ -2526,14 +2526,14 @@ class Rig{
   this.hl=H;this.sole=clamp(-this.low('fo'+'L',new THREE.Quaternion(),0)/this.s,.085,.19);return H}
  low(n,q,y){if(!this.hl&&!this.fgt)return 9;const H=(this.hl||this.hull())[n],b=this.m.bones[n];if(!H||this.sev&&this.sev[n])return 9;const x=q.x,z=q.z,w=q.w,k=b.scale.x,A=2*(x*q.y+w*z)*k,B=(1-2*(x*x+z*z))*k,C=2*(q.y*z-w*x)*k;let m=9;for(let i=0;i<H.length;i+=3){const h=A*H[i]+B*H[i+1]+C*H[i+2];if(h<m)m=h}return y+m}
  /* 팔다리를 놓는 마지막 단계. ns: 위뼈, 아래뼈, 끝뼈 */
- fin(key,S,T,a,b,p,dt,hard,fr,ns,qe0,hh,gr,pl){const G=this.fn||(this.fn={}),g=G[key]||(G[key]={});if(dt>0){g.d0=g.d;g.p0=g.p;g.y0=g.y||0;g.dt=dt}const D=g.dt||0,d=V3(),v=V3(),u=V3();let r;
+ fin(key,S,T,a,b,p,dt,hard,fr,ns,qe0,hh,gr,pl){const G=this.fn||(this.fn={}),g=G[key]||(G[key]={});if(dt>0){g.d0=g.d;g.p0=g.p;g.y0=g.y||0;g.k0=g.k||0;g.dt=dt}const D=g.dt||0,d=V3(),v=V3(),u=V3();let r;{const q=this.un&&this.un[key];(this.nh||(this.nh={}))[key]=!!(hh||hard);if(q&&!hh&&!pl&&!this.cut){T.add(q.t);p.normalize().add(q.p)}}
   const set=()=>{d.subVectors(T,S);let l=d.length();if(l<1e-4)d.copy(g.d0||V3(0,-1,0));else d.divideScalar(l);if(!hh&&!pl&&g.d0){const an=Math.acos(clamp(d.dot(g.d0),-1,1)),mx=hard?Math.min(.42,30*D+.02):gr?9*D+.01:Math.min(.42,24*D+.02);if(an>mx){const n=u.crossVectors(g.d0,d);if(n.lengthSq()<1e-8)n.copy(g.p0);d.copy(g.d0).applyAxisAngle(n.normalize(),mx).normalize();T.copy(S).addScaledVector(d,l)}}
    u.copy(p).addScaledVector(d,-p.dot(d));if(u.lengthSq()<1e-6)u.copy(g.p0||V3(0,0,1)).addScaledVector(d,-u.dot(d));u.normalize();if(g.p0){v.copy(g.p0).addScaledVector(d,-g.p0.dot(d));if(v.lengthSq()>.03){v.normalize();const an=Math.acos(clamp(v.dot(u),-1,1)),mx=hh?.6:hard?Math.min(.46,26*D+.015):(gr?9:15)*D+.015;if(an>mx){const n=_a().crossVectors(v,u);if(n.lengthSq()<1e-8)n.copy(d);u.copy(v.applyAxisAngle(n.normalize(),mx))}}}g.d=d.clone();g.p=u.clone();r=this.limb(S,T,a,b,u,fr,ns[0],ns[1])};
   const lows=()=>{const q=qe0?qe0(r):r.qb;return[this.low(ns[2],q,T.y),this.low(ns[1],r.qb,r.E.y),this.low(ns[0],this.m.bones[ns[0]].quaternion,S.y)]};
   if(this.cut||hh){set();return r}
-  if(g.y0>.002)T.y+=g.y0*Math.exp(-D*8);const y1=T.y-(g.y0>.002?g.y0*Math.exp(-D*8):0);set();let w=lows();
-  if(Math.min(...w)<-.01){const m=Math.min(w[1],w[2]);if(m<-.01){p.normalize().y+=clamp(-m*14,.1,2);set();w=lows()}for(let k=0;k<7&&Math.min(...w)<-.01;k++){T.y+=-Math.min(...w)*(w[0]<Math.min(w[1],w[2])?1:1.4);set();w=lows()}}
-  g.y=Math.max(0,Math.min(.4,T.y-y1));{const m=Math.min(...w);if(m<-.018&&D>0)this.lft=Math.min(.16,(this.lft||0)-m*.6)}return r}
+  const ye=(g.y0||0)>.002?g.y0*Math.exp(-D*8):0;T.y+=ye;const y1=T.y-ye;const kr=Math.exp(-D*(g.cl>.012?14:3));let kp=(g.k0||0)*kr;p.normalize();if(kp>.002)p.y+=kp;const pb=p.clone();set();let w=lows();
+  if(Math.min(...w)<-.01){const m=Math.min(w[1],w[2]);if(m<-.01){const k1=(g.k0||0)*kr;for(let k=0;k<4&&Math.min(w[1],w[2])<-.01;k++){const l0=Math.min(w[1],w[2]),k2=kp;kp=Math.min(1.5,kp-l0*5);p.copy(pb).y+=kp-k1;set();w=lows();if(Math.min(w[1],w[2])<l0+.002){kp=k2;p.copy(pb).y+=kp-k1;set();w=lows();break}}}for(let k=0;k<7&&Math.min(...w)<-.01;k++){T.y+=-Math.min(...w)*(w[0]<Math.min(w[1],w[2])?1:1.4);set();w=lows()}}
+  g.k=kp;g.cl=Math.min(w[1],w[2]);g.y=Math.max(0,Math.min(.4,T.y-y1));{const m=Math.min(...w);if(m<-.018&&D>0)this.lft=Math.min(.16,(this.lft||0)-m*.6)}return r}
  /* 관절 계산을 건너뛰는 팔꿈치 치기도 접히는 쪽은 조금씩만 돎 */
  swiv(key,S,T,a,b,p,dt){const J=this.jp||(this.jp={}),J0=this.j0||(this.j0={}),d=V3().subVectors(T,S).normalize();if(dt>0){J0[key]=J[key]&&J[key].clone();J.dt=dt}else dt=J.dt||0;const u=p.clone().addScaledVector(d,-p.dot(d)),v=J0[key]&&J0[key].clone();if(u.lengthSq()<1e-6)return;u.normalize();if(v){v.addScaledVector(d,-v.dot(d));if(v.lengthSq()>.02){v.normalize();const g=Math.acos(clamp(v.dot(u),-1,1)),mx=28*dt+.01;if(g>mx){const n=V3().crossVectors(v,u);if(n.lengthSq()<1e-6)n.copy(d);u.copy(v.applyAxisAngle(n.normalize(),mx))}}}J[key]=u.clone();p.copy(u)}
  locI(v){const c=Math.cos(this.a),s=Math.sin(this.a),x=v.x-this.x,z=v.z-this.z;return[(c*x+s*z)/this.s,v.y/this.s,(c*z-s*x)/this.s]}
@@ -3235,7 +3235,7 @@ const K=(k,v)=>D.kick(k,v),t={elb:'hook',sback:'hook',slk:'calf',skick:z==='head
   if(m.res&&m.res.w===0&&this.koT&&this.rpDone&&m.res.how!=='Submission')this.cerStep(dt,out,ov);
   /* 몸끼리 겹침 방지 */
   if(!onG&&!this.down[0]&&!this.down[1]){const dx=r[1].x-r[0].x,dz=r[1].z-r[0].z,d=Math.hypot(dx,dz)||1,mn=m.cl?.56:.70;if(d<mn){const p=Math.min((mn-d)/2,r[0].tr||r[1].tr?1.4*dt:9)/d;r[0].x-=dx*p;r[0].z-=dz*p;r[1].x+=dx*p;r[1].z+=dz*p}}
-  this.apart(dt,onG);
+  this.apart(dt,onG);this.untg(dt,onG);
   r.forEach((q,i)=>{if(onG&&!ov[i].k)ov[i].k=7;q.col=!i&&this.fpv?r[1].caps.concat({a:this.cam.position,b:this.cam.position,r:.19,t:1}):r[1-i].caps;if(!fz[i])q.update(dt,out[i],ov[i]);const f=m.f[i];q.m.M.glow.emissiveIntensity=(q.m.flk??1)*(f.low||m.res&&m.res.w!==i&&this.over>.5)?.35+.3*(Math.random()<.2):(m.bz?.(f)||i&&f.bst>=100)&&!m.res&&f.hot<=m.t?6.5+4.5*Math.sin(this.t*9):3.4;
    if(f.crs&&!m.res)for(const k in f.crs)if(Math.random()<dt*(this.fpv&&!i?.6:3.2)){const p=this.partPos(i,k);this.fx.spark(p,9,null,2.4);if(Math.random()<.35)this.fx.smoke(p,.45)}
    this.heat(i,f,q,dt);
@@ -3280,9 +3280,17 @@ const K=(k,v)=>D.kick(k,v),t={elb:'hook',sback:'hook',slk:'calf',skick:z==='head
  /* 막은 팔뚝이나 정강이에서 p 에 가장 가까운 점 */
  block(e,D,p){const T=D.pt,S=e.zone==='leg'||e.res==='check'?[['kneeL','footL'],['kneeR','footR']]:[['elL','handL'],['elR','handR']];let b=null,bd=9;for(const[a,c]of S){const u=T[a],v=V3().subVectors(T[c],u),t=clamp(V3().subVectors(p,u).dot(v)/Math.max(1e-6,v.lengthSq()),.15,1.05),q=u.clone().addScaledVector(v,t),d=q.distanceTo(p);if(d<bd){bd=d;b=q}}return b}
  /* 몸통끼리, 몸통과 허벅지가 파고들면 골반째로 밀어냄. 바닥에서는 위에 있는 쪽이 비켜남 */
- apart(dt,onG){const[a,b]=this.r,n=V3(),k=Math.exp(-dt*1.6);a.sep.multiplyScalar(k);b.sep.multiplyScalar(k);if(!a.caps.length||!b.caps.length)return;const D=V3();let w=0;
-  for(const p of a.caps)for(const q of b.caps){if(!p.t&&!q.t)continue;const lim=!p.t||!q.t;const g=SEG(p.a,p.b,q.a,q.b,n),dp=p.r+q.r-g.d;if(dp<.004)continue;if(lim&&(p.t?g.t:g.s)>.45)continue;if(!onG)n.y=0;D.addScaledVector(n,dp*dp);w+=dp}
-  if(!w)return;D.multiplyScalar(1/w);const l=D.length(),mx=(onG?2.2:4.5)*dt,m=Math.min(l,mx,l*(1-Math.exp(-dt*30))*2);if(l<1e-5)return;D.multiplyScalar(m/l);
+ untg(dt,onG){const[a,b]=this.r,n=V3(),K=['aL','aL','lL','lL','aR','aR','lR','lR'];for(const q of this.r){const u=q.un||(q.un={});for(const k in u){const f=Math.exp(-dt*(onG?1.6:9));u[k].t.multiplyScalar(f);u[k].p.multiplyScalar(f);u[k].a=V3();u[k].b=V3()}}
+  if(!onG||dt<=0||!a.caps.length||!b.caps.length)return;const sb=this.m.sub,hold=(q,k)=>q.nh&&q.nh[k]||sb&&sb.a===(q===a?0:1)&&k[0]==='a',ha=a.caps.length-8,hb=b.caps.length-8;if(ha<4||hb<4)return;
+  const add=(q,i,s,x,y,z,d)=>{const k=K[i],w=i%2,u=q.un[k]||(q.un[k]={t:V3(),p:V3(),a:V3(),b:V3()}),g=hold(q,k);if(g)return;const e=1-Math.exp(-dt*18);if(w)u.a.add(V3(x,y,z).multiplyScalar(d*e*Math.max(.35,s)));const m=(w?1-s:s)*d*e*5;u.b.add(V3(x,y,z).multiplyScalar(m));if(!w)u.a.add(V3(x,y,z).multiplyScalar(d*e*.4*s))};
+  for(let i=0;i<a.caps.length;i++)for(let j=0;j<b.caps.length;j++){const la=i>=ha,lb=j>=hb;if(!la&&!lb)continue;const A=a.caps[i],B=b.caps[j],g=SEG(A.a,A.b,B.a,B.b,n),dp=A.r+B.r-g.d-.30*Math.min(A.r,B.r);if(dp<=0)continue;let x=n.x,y=n.y,z=n.z;
+   if(Math.abs(y)>.35&&Math.min(A.a.y,A.b.y,B.a.y,B.b.y)<.22){x=(A.a.x+A.b.x-B.a.x-B.b.x)/2;z=(A.a.z+A.b.z-B.a.z-B.b.z)/2;const l=Math.hypot(x,z)||1;x/=l;z/=l;y=y>0?.5:-.1}
+   const fa=la&&hold(a,K[i-ha]),fb=lb&&hold(b,K[j-hb]);if(la)add(a,i-ha,g.s,x,y,z,dp*(lb&&!fb?.6:1));if(lb)add(b,j-hb,g.t,-x,y===-.1?.5:y===.5?-.1:-y,-z,dp*(la&&!fa?.6:1))}
+  /* 밀어내는 빠르기: 손발은 초속 1.6m, 팔꿈치와 무릎 방향은 초당 5까지 */
+  for(const q of this.r)for(const k in q.un){const u=q.un[k],la=u.a.length(),lb=u.b.length();if(la>1.6*dt)u.a.setLength(1.6*dt);if(lb>5*dt)u.b.setLength(5*dt);u.t.add(u.a);u.p.add(u.b);if(u.t.length()>.24)u.t.setLength(.24);if(u.p.length()>1.6)u.p.setLength(1.6)}}
+ apart(dt,onG){const[a,b]=this.r,fl=onG&&(a.tr&&a.tr.fl||b.tr&&b.tr.fl),n=V3(),k=Math.exp(-dt*1.6);a.sep.multiplyScalar(k);b.sep.multiplyScalar(k);if(!a.caps.length||!b.caps.length)return;const D=V3();let w=0;
+  for(const p of a.caps)for(const q of b.caps){if(!p.t&&!q.t)continue;const lim=!p.t||!q.t;const g=SEG(p.a,p.b,q.a,q.b,n),dp=p.r+q.r-g.d;if(dp<.004)continue;if(lim&&(p.t?g.t:g.s)>.45)continue;if(!onG)n.y=0;else if(fl){n.y=0;if(n.lengthSq()<.04)n.set(a.x-b.x||.01,0,a.z-b.z);n.normalize()}D.addScaledVector(n,dp*dp);w+=dp}
+  if(!w)return;D.multiplyScalar(1/w);const l=D.length(),mx=(onG&&!fl?2.2:3.6)*dt,m=Math.min(l,mx,l*(1-Math.exp(-dt*30))*2);if(l<1e-5)return;D.multiplyScalar(m/l);
   const up=onG&&Math.abs(D.y)>l*.0+1e-6?(D.y>0?1:0):this.con&&this.con.e.a!=null?(this.con.e.a===0?.12:.88):.5;/* 1: a가 위 */a.sep.addScaledVector(D,up);b.sep.addScaledVector(D,up-1);for(const s of[a.sep,b.sep]){if(s.y<0)s.y=0;if(s.length()>.5)s.setLength(.5)}}
  tgt(D,z,part){const p=D.pt;if(part&&part!=='head'&&part!=='body')return this.partPos(D===this.r[0]?0:1,part);if(z==='arm')return p.elL.clone().lerp(p.handL,.25);return z==='head'?p.head:z==='chest'?p.chest:z==='leg'?p.kneeL.clone().lerp(p.kneeR,.2).add(V3(0,-.1*D.s,0)):this.partPos(D===this.r[0]?0:1,'body')}
  /* 기술별 큰 동작. w 준비, h 타격 순간. 오른쪽 기준이고 왼쪽은 좌우를 뒤집음

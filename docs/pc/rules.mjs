@@ -329,6 +329,8 @@ class Match{
  /* 부스터가 켜져 있으면 쉬는 시간이 없음 */
  bz(f){return f.fz>this.t}
  /* 큰 공격 뒤: 잽과 로우킥 말고는 모두 쉼. 상대는 그동안 쓸 가벼운 공격을 정해 둠 */
+ /* 실제로 흐른 시간만큼 부스터를 줄임. 부스터 안에 누른 필살기가 기다리는 중이면 나갈 때까지는 끝내지 않음 */
+ bzReal(dt,adv){for(const f of this.f)if(f.fz>this.t){const z=f.fz-Math.max(0,dt-adv);f.fz=(f.sgW||0)>this.t?Math.max(z,this.t+.06):z}}
  setNcd(v){v=!!v;if(this.ncd===v)return;this.ncd=v;if(v)this.f.forEach(f=>{f.gcd=0;f.cd={}})}
  gc(f,ti){if(!this.hm||this.ncd||this.bz(f))return;f.gcd=ti+GCD;if(!f.hum)f.alt=this.r()<.6||f.hp.ll<=0||f.hp.lr<=0?'jab':'calf'}
  gcT(f,t){return this.hm&&!this.ncd&&!QK[t]&&!FCD[t]&&!this.bz(f)?Math.max(0,(f.gcd||0)-this.t):0}

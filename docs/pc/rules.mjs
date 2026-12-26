@@ -104,6 +104,8 @@ const TK=Object.keys(TECH);
 const AIMB=.8,AIMH=1.2;
 /* 직접 조종할 때 기술별 대기 시간(초). 잽과 밀어내기는 늘 가능. 왼손과 오른손은 따로 잼 */
 /* 쉬지 않는 공격과, 다른 때리기 뒤에 모두 함께 쉬는 시간, 부스터 길이 */
+/* 서서 치던 주먹은 바닥에서도 같은 주먹으로 */
+const FAM=t=>({gjab:'jab',pound:'cross',pbot:'cross',elbow:'elb',belb:'elb'}[t]||t);
 const QK={jab:1,calf:1,gjab:1},GCD=1.5,BZ=5,FCD={clinch:1,up:1,pass:1,press:1,sweep:1,stand:1,hug:1,push:1};
 const CDT={double:3,single:3,pass:2.2,press:2.6,rnc:5,guil:5,armb:5,tri:5,heel:5};
 /* 직접 누른 공격의 준비 시간(초). 상대 공격은 보고 막을 수 있게 느린 값을 그대로 둠 */
@@ -339,16 +341,15 @@ class Match{
   if(s.a===f.i)s.p+=1.8*Math.exp(adv);else if(s.e!==undefined)this.subTap(f,o,s,adv);else{s.p-=2.1*Math.exp(adv);if(s.p<=0)this.subEsc(f,o)}}
  act(i,k,z){const f=this.f[i];/* 손을 놓았다가 다시 누르면 기다리지 않고 바로 */if(this.hm&&this.isAuto(f)&&!(this.ex&&this.ex.a===i))f.next=Math.min(f.next,this.t);f.inp=this.t;if(f.hum&&this.g&&this.g.top!==i&&!this.sub&&!this.count){const u=this.slots(i).find(q=>q.k===k);if(u&&['sweep','stand','hug'].includes(u.t)&&this.escAdd(i,1.15)===2)return}if(this.sub||this.count&&this.count.a===i){this.tap(f);return}const q=f.hum&&this.slots(i).find(q=>q.k===k);if(this.count){if(this.count.a!==i)this.pnc=1;return}if(q&&q.cd>.45){this.emit('cool',{a:i,b:k});return}if(f.hum&&!(q&&q.ok)){this.emit('drop',{a:i,b:k,why:'na'});return}
   /* 누를 때의 상황과 기술을 함께 기억. 기다리는 입력은 둘까지, 더 누르면 새것이 앞 것을 대신함 */
-  const b={k,t:f.vt||q?.t,md:this.mode(i),till:this.t+.75,at:this.t,tn:this.turn(f),z:z||f.aimP,vo:f.vo},Q=f.q||(f.q=[]);if(f.buf&&this.hm){if(Q.length>2)this.rej(f,Q.pop(),'over');Q.push(b)}else f.buf=b}
+  const b={k,t:f.vt||q?.t,md:this.mode(i),till:this.t+.75,at:this.t,tn:this.turn(f),z:z||f.aimP,vo:f.vo},Q=f.q||(f.q=[]);if(f.buf&&this.hm&&this.ncd){f.buf=b;f.q=[];f.chase=null}else if(f.buf&&this.hm){if(Q.length>2)this.rej(f,Q.pop(),'over');Q.push(b)}else f.buf=b}
  /* 버린 입력은 단추가 흔들리게 알림 */
  rej(f,b,why){if(b&&f.hum)this.emit('drop',{a:f.i,b:b.k,id:b,why})}
 eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!b.sg);if(!L.length||this.isAuto(f))return false;f.buf=null;f.q=[];return true}
  clr(f,why){if(f.buf)this.rej(f,f.buf,why);for(const b of f.q||[])this.rej(f,b,why);f.buf=null;if(f.q)f.q.length=0}
  /* 상황이 바뀌면 앞 상황에서 누른 입력은 버림 */
  sync(f){const md=this.mode(f.i),SL=this.slots(f.i,null),HT=t=>!!GPK[t]||!!TECH[t]?.dmg&&!TECH[t].sub,bad=b=>{if(!b.md||b.md===md)return false;/* 같은 자리의 때리기로 이어 줌. 음성 명령은 말한 그대로만 */
-  if(md==='subA'&&!b.vo&&HT(b.t))return 1;let q=!['subA','subD','down','wait'].includes(md)&&SL.find(q=>q.k===b.k&&q.ok);
-  if(!b.vo&&HT(b.t)&&q!==false&&!(q&&HT(q.t))){const L=b.k[0]==='L'||b.k==='jab';q=null;for(const k of md==='cl'?['knee','cross']:['cross','jab']){const n=k==='jab'?(L?'jab':'Rjab'):(L?'L':'')+k;if(q=SL.find(q=>q.k===n&&q.ok&&HT(q.t)))break}}
-  if(q&&(q.t===b.t||!b.vo&&HT(b.t))&&HT(q.t)){b.md=md;b.k=q.k;b.t=q.t;b.go=0;b.fr=this.t;return false}return true};if(!SL)return;const rj=b=>bad(b)===1?this.tap(f):this.rej(f,b,'mode');if(f.buf&&bad(f.buf)){rj(f.buf);f.buf=null;f.chase=null}if(f.q&&f.q.some(bad))f.q=f.q.filter(b=>!bad(b)||(rj(b),false));if(!f.buf&&f.q&&f.q.length){f.buf=f.q.shift();f.buf.till=this.t+.75}}
+  if(md==='subA'&&!b.vo&&HT(b.t))return 1;if(['subA','subD','down','wait'].includes(md))return true;const L=b.k[0]==='L'||b.k==='jab',q=SL.find(q=>q.ok&&(q.k[0]==='L'||q.k==='jab')===L&&FAM(q.t)===FAM(b.t))||SL.find(q=>q.ok&&!q.side&&q.t===b.t);
+  if(q&&!(b.vo&&q.t!==b.t)&&HT(q.t)&&HT(b.t)){b.md=md;b.k=q.k;b.t=q.t;b.go=0;b.fr=this.t;return false}return true};if(!SL)return;const rj=b=>bad(b)===1?this.tap(f):this.rej(f,b,'mode');if(f.buf&&bad(f.buf)){rj(f.buf);f.buf=null;f.chase=null}if(f.q&&f.q.some(bad))f.q=f.q.filter(b=>!bad(b)||(rj(b),false));if(!f.buf&&f.q&&f.q.length){f.buf=f.q.shift();f.buf.till=this.t+.75}}
  mode(i){if(this.count)return this.count.a===i?'down':'wait';if(this.sub)return this.sub.a===i?'subA':'subD';if(this.g)return this.g.top===i?'top':'bot';return this.cl?'cl':'stand'}
  topSub(f){const lv=STK.indexOf(this.g.st),D=this.f[1-f.i];return lv===4&&!D.nohead?'rnc':lv>=2?'armb':'heel'}
  /* 상황별 단추 7개: [자리, 기술, 이름] */

@@ -2613,8 +2613,8 @@ class Rig{
   /* 다리: 서 있을 때는 발을 심고, 멀어지면 한 발씩 내딛음 */
   ['L','R'].forEach((n,i)=>{const sx=i?-1:1,hp=at(P,qp,sx*B.hw,-.03,0);const key='F'+n,abs=tg[key];let T=_a();if(o[key]&&o[key].fl&&!o[key].hard&&o[key].w<.5)o[key]=null;const sfl=o[key]&&o[key].fl&&!o[key].hard;
    if(!abs){const ds=this.loc([(i?-.24:.22)+(o.lf&&!i?o.lf*.85/S:0),.085,i?.15:-.13],_a(),{x:this.x,z:this.z,a:this.a}),FY=(this.sole||(this.fgt?(this.hull(),this.sole):.085))*S,g9=this.ff&&(this.wo&&this.wo[i]&&this.lh&&this.lh[key]||this.ff[i]);if(Math.abs(spin)>.03){const c=Math.cos(this.a),z=Math.sin(this.a),g=(o.lf||0)*.8;this.loc([i?-.17:.16,.085,i?.14:-.13],ds,{x:this.x+c*g,z:this.z+z*g,a:this.a-spin})}ds.y=FY;this.rch(hp,ds,(B.th+B.sh)*S*.95);
-    let f=this.pf[i];if(!f){const g=this.init&&(g9||this.f[i]);f=this.pf[i]={p:(g||ds).clone(),t:g&&(g.y>FY+.03||g.distanceTo(ds)>.3)?0:1,a:(g||ds).clone(),b:ds.clone()}}
-    if(f.t>=1&&!o[key]&&g9&&dt>0&&Math.hypot(g9.x-f.p.x,g9.z-f.p.z)>.012){f.t=0;f.a=g9.clone();f.b=ds.clone();f.p.copy(g9)}
+    let f=this.pf[i];if(!f||this.show){const g=!this.show&&this.init&&(g9||this.f[i]);f=this.pf[i]={p:(g||ds).clone(),t:g&&(g.y>FY+.03||g.distanceTo(ds)>.3)?0:1,a:(g||ds).clone(),b:ds.clone()}}
+    if(f.t>=1&&!this.show&&!o[key]&&g9&&dt>0&&Math.hypot(g9.x-f.p.x,g9.z-f.p.z)>.012){f.t=0;f.a=g9.clone();f.b=ds.clone();f.p.copy(g9)}
     if(sfl);else if(f.t>=1){f.p.y=lerp(f.p.y,FY,.4);const far=!o[key]&&Math.hypot(hp.x-f.p.x,hp.y-f.p.y,hp.z-f.p.z)>(B.th+B.sh)*S*.985||f.far,o2=this.pf[1-i];if(f.p.distanceTo(ds)>(i&&o.lf>.05?.34:.13*clamp(this.hv,.9,1.35))*S&&(!o2||o2.t>=1||f.p.distanceTo(ds)>.4)||far){f.t=0;f.far=0;f.a=f.p.clone();f.b=ds.clone()}}
     else{f.t=Math.min(1,f.t+dt/Math.max((o.lf?.12:.17)*clamp(this.hv,.8,1.32),Math.min(.28,.36*Math.hypot(f.a.x-f.b.x,f.a.z-f.b.z))));f.b.lerp(ds,.25);f.p.lerpVectors(f.a,f.b,STPu(f.t));f.p.y=lerp(f.a.y,FY,ease(f.t))+STPh(f.t)*.115*S;if(f.t>=1&&this.onStep)this.onStep()}
     T.copy(f.p);this.f[i].copy(T)}
@@ -3570,7 +3570,7 @@ function fit(){const a=$('#app'),iw=innerWidth,ih=innerHeight,touch=matchMedia('
  a.className=rot?'rot':'';a.style.setProperty('--vh',h+'px');a.dataset.vsz=h<348?'s':h<380?'m':h<600?'n':'l';a.style.width=w+'px';a.style.height=h+'px';a.style.top=rot?'0':Math.round((ih-h)/2)+'px';a.style.transform=rot?`translate(${iw}px,0) rotate(90deg)`:'';a.style.setProperty('--u',Math.min(1.25,h/390));
  W0=w;const cw=Math.round(gmode==='zoom'?w-PW():gmode==='full'?w:w*.42),gh=gmode==='hq'?h-72:h;$('#gl').style.width=cw+'px';$('#gl').style.height=gh+'px';sizeGL(cw,gh);if(FV){FV.cam.aspect=cw/h;if(FV.intro||FV.rest||FT?.phase==='done'||FT?.clean)FV.cam.clearViewOffset();else FV.cam.setViewOffset(cw,h,0,Math.round(h*.02),cw,h);FV.cam.updateProjectionMatrix()}gcam.aspect=cw/gh;gcam.updateProjectionMatrix()}
 const mode=m=>{gmode=m;fit()};
-function showRobot(sp,col){if(rig){GR.S.remove(rig.m.root);rig.m.dispose()}rig=new Rig({...sp,col:col||sp.col},0,0);GR.S.add(rig.m.root);for(let i=0;i<12;i++)rig.update(.05,IDLE);if(dS.length&&hlK.length){rigT0=rig;hlSet(hlK)}}
+function showRobot(sp,col){if(rig){GR.S.remove(rig.m.root);rig.m.dispose()}rig=new Rig({...sp,col:col||sp.col},0,0);rig.show=1;GR.S.add(rig.m.root);for(let i=0;i<12;i++)rig.update(.05,IDLE);if(dS.length&&hlK.length){rigT0=rig;hlSet(hlK)}}
 const IDLE=PO({p:[0,.875,0],pit:.02,yaw:0,cp:.02,L:[.12,.86,-.33],R:[.12,.86,.33]});
 function loop(t){requestAnimationFrame(loop);const raw=Math.min(100,t-last);last=t;const dt=Math.min(.05,raw/1000);if(document.hidden)return;
  if(view==='fight'&&FV){if(!lock)resTick(raw);FT.frame(dt);draw3(AR.S,FV.cam)}

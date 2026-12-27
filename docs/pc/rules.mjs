@@ -637,7 +637,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
   if(k==='arm'){k=e&&e.side?(e.side==='l'?'ar':'al'):this.r()<.5?'al':'ar';if(D.hp[k]<=0)k=k==='al'?'ar':'al'}
   /* 막은 충격은 팔을 많이 상하게 해도 부수지는 못함 */if(e&&e.res==='guard'&&k[0]==='a')dm=Math.min(dm,Math.max(0,D.hp[k]-D.max[k]*.3));/* 잽은 어느 부위도 끝내지 못함 */if(e&&(e.gt==='gjab'||e.tech==='jab'&&!e.sig))dm=Math.min(dm,Math.max(0,D.hp[k]-D.max[k]*H.jf));/* 한 방으로 깎는 양의 한도: 보통, 부스터, 필살기, 바닥 주먹 */
   if(this.stm&&e)dm*=D.hum?STC.dt*(1+STC.rx*this.stRep(D)):STC.dm;if(this.hm&&e&&(k==='head'||k==='body')){const c=D.max[k]*H.cap[e.sig?2:e.type==='gnp'?3:e.boost?1:0],q=.6*c;if(dm>q)dm=q+(c-q)*(1-Math.exp((q-dm)/(c-q)))}
-  const was=D.hp[k];D.hp[k]=Math.max(this.o.train?D.max[k]*.06:0,was-dm);D.hitT=this.t;
+  const was=D.hp[k];D.red=this.redV(D);D.redk=(k==='head'||k==='body')&&was/D.max[k]<WEAKQ;const ok1=this.o.train||(k==='head'||k==='body')&&was/D.max[k]>=WEAKQ;D.hp[k]=Math.max(ok1?D.max[k]*.06:0,was-dm);D.hitT=this.t;
   A.bst=Math.min(100,A.bst+dm*.75);D.bst=Math.min(100,D.bst+dm*.4);A.s.dmg+=dm;A.rs.dmg+=dm;D.s.taken+=dm;A.s.zone[k==='head'?'head':k==='body'?'body':k[0]==='a'?'arm':'leg']+=dm;
   if(was>0&&D.hp[k]<=0)this.broke(D,A,k);return k}
  broke(D,A,k){
@@ -662,6 +662,8 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
  rival(){const f=this.f[1],e=this.ex;if(this.bg||!e||e.a!==0||e.type!=='atk'&&!(this.stm&&e.hd&&(e.type==='td'||e.type==='cl'))||this.t<f.next||f.hot||(f.stag||0)>this.t||this.o.train&&this.o.train.mode!=='spar')return;
   const o=f.order&&this.t>=f.order.at?f.order.t:null;let t=this.lite(f,f.force?.t||o||f.plan);if(TECH[t]?.td||t==='clinch'){/* 넘어뜨리기는 내 공격이 끝난 틈에 들어감 */if(!e.done&&!(this.stm&&e.hd)||this.dist()>this.range(f,t)||this.o.train)return;if(t==='clinch')this.enterClinch(f);else this.takedown(f,t);return}if(!TECH[t]?.dmg)t=this.lite(f,this.stk(f));if(this.dist()>this.range(f,t))return;this.attack(f,t,{bonus:f.force?.b||0,ctr:!!f.force})}
  /* 체력: 머리와 몸통 가운데 더 위험한 쪽을 크게 봄 */
+ /* 머리나 몸통이 빨간지. KO는 이 상태에서 맞았을 때만 */
+ redV(f){return f.hp.body/f.max.body<WEAKQ||!f.nohead&&f.hp.head/f.max.head<WEAKQ}
  vit(f){const b=f.hp.body/f.max.body,h=f.nohead?b:f.hp.head/f.max.head;return Math.min(h,b)*.65+(h+b)*.175}
  /* 휘청임: 잠깐 공격도 못 하고 잘 막지도 못함. 한 번 휘청이면 얼마 동안은 다시 안 걸림 */
  stagger(D,d,why){if(!this.live()||this.o.train&&D.i===0||this.t<(D.stI||0))return false;D.stag=this.t+d;D.stI=D.stag+10;D.next=Math.max(D.next,D.stag);D.force=null;D.chase=null;this.drop(D.i);this.emit('stagger',{a:D.i,d,why});return true}
@@ -730,7 +732,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
   this.cl=null;this.ex=null;A.s.kd++;A.rs.kd++;D.bal=55;D.force=A.force=null;
   const T=(this.R(2.2,7.4)+(1-hh)*4.2+dm*.05)*Math.exp(-.045*(D.e.sn-A.e.tq*.5-A.e.sn*.5));
   this.emit('knock',{a:D.i});
-  if(T>(this.hm?H.ko:KO_T)&&(!this.hm||hh<H.kdo))return this.finish(A.i,'KO','Strikes');
+  if(T>(this.hm?H.ko:KO_T)&&(!this.hm||hh<H.kdo)&&D.redk)return this.finish(A.i,'KO','Strikes');
   if(this.hm){this.bg=null;D.kdI=this.t+9;this.pnc=0;const w=D.hum?2.7:clamp(2.1+(1-hh)*.8-.05*D.e.sn,1.5,2.6);this.count={a:D.i,t0:this.t,up:this.t+w,pn:D.hum?1.9:9};if(A.hum){A.gcd=0;A.pq=null}const pb=A.buf;if(this.eat(D))this.count.up-=.16;if(this.eat(A)){this.pnc=1;const u=pb&&this.slots(A.i,null).find(q=>q.k===pb.k&&q.ok);A.pq={k:u?u.k:'jab',z:pb&&pb.z}}this.clr(D,'mode');this.clr(A,'mode');D.stag=0;this.drop(0);this.drop(1);return}
   this.toGround(A.i,this.r()<.45?'half':'guard');this.g.stun=this.t+clamp(T*.32,.8,2.6);this.g.next=this.t+.6;A.next=this.t+(A.hum?.55:.7);D.next=Math.max(D.next,this.g.stun)}
  slip(D,A,why){if(this.o.train){D.bal=100;return}this.cl=null;this.ex=null;D.bal=60;this.emit('fall',{a:D.i,why});D.force=A.force=null;
@@ -835,7 +837,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
   const e={type:'gnp',boost:bo,a:T.i,tech:'pound',up,gt:o.gt,elbow:!!o.elbow,zone:z,tp,side,res:hit?(df?'cguard':'hit'):'miss',def:df,t0:this.t,ti:this.t+P.pre*sl,te:this.t+P.pre*sl+P.rec*this.tempo(T),fn:e=>{
    if(B.hum&&hit&&!df){const q=this.hblk(B,e);if(q||B.hug>this.t){df='cguard';e.res=e.def=df;pw*=q===2?.1:.4;B.s.def.cguard=(B.s.def.cguard||0)+1;if(q===2){B.ctrT=this.t+1.8;B.next=this.t;this.emit('perfect',{a:B.i})}}}
    if(!hit){this.emit('impact',{ex:e,dm:0});return}
-   T.s.land++;g.quiet=0;if(!df&&(o.gt!=='gjab'||bo))g.dl=0;if(B.esc&&!df)B.esc=Math.max(0,B.esc-5);if(!up){if(df)g.un=Math.max(0,(g.un||0)-2);else{g.un=(g.un||0)+1;g.ud=(g.ud||0)+pw}}const k=this.hurt(B,T,z,pw,e);e.part=k;this.emit('impact',{ex:e,dm:pw,part:k});if(this.res)return;if(!up&&!df){if(o.gt!=='gjab'&&g.un>=STOP.n&&g.ud>STOP.d)return this.finish(T.i,'TKO','Referee Stoppage');if(g.un===STOP.n-2)this.emit('refwarn',{a:B.i})}
+   T.s.land++;g.quiet=0;if(!df&&(o.gt!=='gjab'||bo))g.dl=0;if(B.esc&&!df)B.esc=Math.max(0,B.esc-5);if(!up){if(df)g.un=Math.max(0,(g.un||0)-2);else{g.un=(g.un||0)+1;g.ud=(g.ud||0)+pw}}const k=this.hurt(B,T,z,pw,e);e.part=k;this.emit('impact',{ex:e,dm:pw,part:k});if(this.res)return;if(!up&&!df){if(o.gt!=='gjab'&&g.un>=STOP.n&&g.ud>STOP.d&&B.red)return this.finish(T.i,'TKO','Referee Stoppage');if(g.un===STOP.n-2)this.emit('refwarn',{a:B.i})}
    if(k==='body')B.bat=Math.max(0,B.bat-pw*(.25+(T.sp.drain?.25:0)));
    if(df&&!up&&!B.hum&&B.can('tri')&&!T.nohead&&this.r()<.14){this.ex=null;this.startSub(B,'tri',B.i,0)}
    else if(this.r()<.5&&!B.hum)g.next=e.te}};

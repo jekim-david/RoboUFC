@@ -18,20 +18,20 @@ Sources: `Boyquotes/kenney-impact-sounds-for-godot`, `Robj1925/free-sfx-library`
 
 # Music
 
-Four tracks from the [Retro Wave (Collection)](https://opengameart.org/content/retro-wave-collection) by HoliznaCC0 on OpenGameArt, listed there under CC0. Each is cut to a seamless loop of 29 to 42 seconds with the lowest and highest sounds softened.
+The menu track is [Racing Game Menu](https://opengameart.org/content/racing-game-menu) by MintoDog. The three fight tracks are from the [Retro Wave (Collection)](https://opengameart.org/content/retro-wave-collection) by HoliznaCC0. Both are listed under CC0 on OpenGameArt. Each is cut to a seamless loop of 31 to 42 seconds with the lowest and highest sounds softened.
 
 | Track | Used for |
 | --- | --- |
-| Machines With Feelings | menus |
+| Racing Game Menu | menus |
 | Night Life | fights |
 | Mutant Club | fights |
 | 50 Over The Speed Limit | fights |
 
-Files taken from the `zuujis-cc0/opengameart-music-23` mirror on GitHub.
+Files taken from the `zuujis-cc0/opengameart-music-22` and `opengameart-music-23` mirrors on GitHub.
 
 # Commentary voice
 
-112 Korean lines written for this game, spoken by synthetic voices generated offline with Supertonic 3 (Supertone Inc., code MIT, model under its own OpenRAIL-M licence) through sherpa-onnx.
+116 Korean lines written for this game, spoken by synthetic voices generated offline with Supertonic 3 (Supertone Inc., code MIT, model under its own OpenRAIL-M licence) through sherpa-onnx.
 
 # Voice control
 

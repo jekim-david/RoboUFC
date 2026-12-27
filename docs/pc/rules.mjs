@@ -517,7 +517,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
    if(f.low)f.s.lowT+=dt;if(f.heat>80)f.s.hotT+=dt;
    if(f.heat>=100&&!f.hot){const w=this.hm?.8:2;f.hot=this.t+w;f.heat=this.hm?62:88;this.emit('overheat',{a:f.i});f.next=Math.max(f.next,this.t+w)}
    if(f.hot&&this.t>f.hot)f.hot=0;if(f.gdR)f.gdR=Math.max(0,f.gdR-dt*.02)}
-  if(this.g){const T=this.f[this.g.top];const v=dt*(1+STK.indexOf(this.g.st)*.3);T.s.ctrl+=dt;T.rs.ctrl+=v;this.g.age+=dt;this.g.quiet+=dt;this.g.dl=(this.g.dl||0)+dt;const x=this.ex;if(this.g.dl>=(this.gl||10)&&!this.sub&&!this.count&&(!x||x.done||x.hd)){if(x&&!x.done)this.emit('cancel',{a:x.a,ex:x,g:1});this.ex=this.bg=null;this.toStand(null,'Referee stand-up')}}
+  if(this.g){const T=this.f[this.g.top];const v=dt*(1+STK.indexOf(this.g.st)*.3);T.s.ctrl+=dt;T.rs.ctrl+=v;this.g.age+=dt;this.g.quiet+=dt;this.g.dl=(this.g.dl||0)+dt;const x=this.ex;if(this.g.dl>=(this.gl||10)&&!this.sub&&!this.count&&(!x||x.done||x.hd||this.g.dl>=(this.gl||10)+.5)){if(x&&!x.done)this.emit('cancel',{a:x.a,ex:x,g:1});this.ex=this.bg=null;this.toStand(null,'Referee stand-up')}}
   if(this.sub)this.tickSub(dt);
   else if(this.count)this.tickCount();
   else if(this.ex){if(this.stm){this.stIdle(dt);if(this.sub||!this.ex||this.res)return}if(this.hm&&!this.g&&!this.cl){this.human(dt);if(!this.ex)this.doAct(this.f[0]);if(this.ex)this.rival()}if(!this.ex)return;const h=this.f[0].hum?this.f[0]:null,x=this.ex;if(h&&!this.g&&!this.cl){if(x.a!==0&&x.type==='atk'&&!x.done){if(h.stick)this.moveH(h,dt*.75)}
@@ -837,7 +837,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
   const e={type:'gnp',boost:bo,a:T.i,tech:'pound',up,gt:o.gt,elbow:!!o.elbow,zone:z,tp,side,res:hit?(df?'cguard':'hit'):'miss',def:df,t0:this.t,ti:this.t+P.pre*sl,te:this.t+P.pre*sl+P.rec*this.tempo(T),fn:e=>{
    if(B.hum&&hit&&!df){const q=this.hblk(B,e);if(q||B.hug>this.t){df='cguard';e.res=e.def=df;pw*=q===2?.1:.4;B.s.def.cguard=(B.s.def.cguard||0)+1;if(q===2){B.ctrT=this.t+1.8;B.next=this.t;this.emit('perfect',{a:B.i})}}}
    if(!hit){this.emit('impact',{ex:e,dm:0});return}
-   T.s.land++;g.quiet=0;if(!df&&(o.gt!=='gjab'||bo))g.dl=0;if(B.esc&&!df)B.esc=Math.max(0,B.esc-5);if(!up){if(df)g.un=Math.max(0,(g.un||0)-2);else{g.un=(g.un||0)+1;g.ud=(g.ud||0)+pw}}const k=this.hurt(B,T,z,pw,e);e.part=k;this.emit('impact',{ex:e,dm:pw,part:k});if(this.res)return;if(!up&&!df){if(o.gt!=='gjab'&&g.un>=STOP.n&&g.ud>STOP.d&&B.red)return this.finish(T.i,'TKO','Referee Stoppage');if(g.un===STOP.n-2)this.emit('refwarn',{a:B.i})}
+   T.s.land++;g.quiet=0;if(B.esc&&!df)B.esc=Math.max(0,B.esc-5);if(!up){if(df)g.un=Math.max(0,(g.un||0)-2);else{g.un=(g.un||0)+1;g.ud=(g.ud||0)+pw}}const k=this.hurt(B,T,z,pw,e);e.part=k;this.emit('impact',{ex:e,dm:pw,part:k});if(this.res)return;if(!up&&!df){if(o.gt!=='gjab'&&g.un>=STOP.n&&g.ud>STOP.d&&B.red)return this.finish(T.i,'TKO','Referee Stoppage');if(g.un===STOP.n-2)this.emit('refwarn',{a:B.i})}
    if(k==='body')B.bat=Math.max(0,B.bat-pw*(.25+(T.sp.drain?.25:0)));
    if(df&&!up&&!B.hum&&B.can('tri')&&!T.nohead&&this.r()<.14){this.ex=null;this.startSub(B,'tri',B.i,0)}
    else if(this.r()<.5&&!B.hum)g.next=e.te}};
@@ -847,7 +847,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
   if(standing&&!this.g){this.g={top:t==='guil'?D.i:A.i,st:'guard',age:0,quiet:0,next:0};D.x=A.x+(D.x-A.x)*.6;D.z=A.z+(D.z-A.z)*.6}
   if(this.g&&t==='guil'&&this.g.top===A.i){this.g.top=D.i;this.g.st='guard'}if(this.g)this.g.un=0;this.sub={a:A.i,t,p:card?16:8,t0:this.t,nd:this.t+this.R(.7,1.1),card};if(D.hum){D.blkAt=-9;Object.assign(this.sub,{e:0,wt:this.t+1,on:0,gd:0,pt:-9,pf:0})}this.emit('sub',{a:A.i,tech:t})}
  tickSub(dt){const s=this.sub,A=this.f[s.a],D=this.f[1-s.a],T=TECH[s.t];
-  if(this.g)this.g.quiet=this.g.dl=0;
+  if(this.g)this.g.quiet=0;
   const adv=K.sub*(A.e.jt*.6+A.e.tq*.4-D.e.jt*.65-D.e.tq*.15-D.e.sn*.2)+(A.tune-D.tune)*.6;
   let r=11.5*K.subRate*T.rate*Math.exp(adv*1.15)*(A.low?.6:1)*(D.low?1.25:1)*(D.sp.weak?.[s.t]||1)*(s.card?1.12:1);if(s.t==='armb')r*=1+D.la*2;
   if(D.hot)r*=1.4;if(A.hum)r*=.72;if(D.hum)r*=this.subDef(s,D,dt)*(this.stm?STC.sv:1);let gs=1;if(this.stm){const was=s.mv;if(A.hum){gs=s.go>0?STC.sb*(1-STC.ru*this.stRep(A)):0;s.go=Math.max(0,(s.go||0)-dt)}else{s.cy=((s.cy||0)+dt)%(.4+STC.P);gs=s.cy<.4?(.4+STC.P)/.4:0}s.mv=gs>0;if(s.mv!==was)this.emit(s.mv?'stg':'stp',{a:s.a,i:Math.min(2,Math.floor(s.p/34))});r*=gs}s.p+=r*dt;A.bat=Math.max(0,A.bat-dt*.9);D.bat=Math.max(0,D.bat-dt*.9);A.heat=Math.min(99,A.heat+dt*1.6);

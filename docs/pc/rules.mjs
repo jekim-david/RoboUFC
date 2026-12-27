@@ -110,7 +110,7 @@ const FAM=t=>({gjab:'jab',pound:'cross',pbot:'cross',elbow:'elb',belb:'elb'}[t]|
 const PUN=[{n:'Normal',t:1,d:1,b:1,r:0},{n:'Quick',t:.7,d:.68,b:.8,r:-.05},{n:'Power',t:1.4,d:1.38,b:1.35,r:.06}];
 /* Steps. V: 속도, P: 상대가 단계 사이에 쉬는 시간(경기 시간, 실제 0.3초), tw: 연타 한 번의 값(기본 속도 70% 와 같은 실제 시간 기준), wg/wp: 한 걸음과 멈춤,
    dm/dt: 내가 주는, 받는 피해, rst: 상대가 다음 공격까지 쉬는 시간, sg: 상대 필살기를 노리기 시작하는 남은 시간, bz: 상대가 부스터를 켜는 빠르기, rp/rd: 같은 기술 반복 감점과 읽힘, sb: 내 조르기 빠르기, idl: 내가 멈춰 있을 때 바닥에서 상대가 끼어들기까지 */
-const STC={V:.5,P:.15,os:[3.6,1.4,5],oj:[1.2,5],nc:0,nx:0,gn:.1,up:.95,tw:.5/.7,wg:.25,wp:.15,dm:1.5,dt:.29,rst:0,rx:5,ru:.8,rk:1,rs:.8,kt:.2,km:1.6,sg:1.7,bz:1.6,rp:.24,rd:.3,sb:1,idl:.12,pf:1};
+const STC={kv:.6,sv:.6,V:.5,P:.15,os:[3.6,1.4,5],oj:[1.2,5],nc:0,nx:0,gn:.1,up:.95,tw:.5/.7,wg:.25,wp:.15,dm:1.5,dt:.29,rst:0,rx:5,ru:.8,rk:1,rs:.8,kt:.2,km:1.6,sg:1.7,bz:1.6,rp:.24,rd:.3,sb:1,idl:.12,pf:1};
 const QK={jab:1,calf:1,gjab:1},GCD=1.5,BZ=5,FCD={clinch:1,up:1,pass:1,press:1,sweep:1,stand:1,hug:1,push:1};
 const CDT={double:3,single:3,pass:2.2,press:2.6,rnc:5,guil:5,armb:5,tri:5,heel:5};
 /* 직접 누른 공격의 준비 시간(초). 상대 공격은 보고 막을 수 있게 느린 값을 그대로 둠 */
@@ -636,7 +636,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
   if(k==='leg'){k=D.hp.ll<=0?'lr':D.hp.lr<=0?'ll':(e?.side==='l'?'lr':'ll');if(D.hp[k]<=0)k='body'}
   if(k==='arm'){k=e&&e.side?(e.side==='l'?'ar':'al'):this.r()<.5?'al':'ar';if(D.hp[k]<=0)k=k==='al'?'ar':'al'}
   /* 막은 충격은 팔을 많이 상하게 해도 부수지는 못함 */if(e&&e.res==='guard'&&k[0]==='a')dm=Math.min(dm,Math.max(0,D.hp[k]-D.max[k]*.3));/* 잽은 어느 부위도 끝내지 못함 */if(e&&(e.gt==='gjab'||e.tech==='jab'&&!e.sig))dm=Math.min(dm,Math.max(0,D.hp[k]-D.max[k]*H.jf));/* 한 방으로 깎는 양의 한도: 보통, 부스터, 필살기, 바닥 주먹 */
-  if(this.stm&&e)dm*=D.hum?STC.dt*(1+STC.rx*this.stRep(D)):STC.dm;if(this.hm&&e&&(k==='head'||k==='body')){const c=D.max[k]*H.cap[e.sig?2:e.type==='gnp'?3:e.boost?1:0],q=.6*c;if(dm>q)dm=q+(c-q)*(1-Math.exp((q-dm)/(c-q)))}
+  if(this.stm&&e)dm*=D.hum?STC.dt*(1+STC.rx*this.stRep(D)):STC.dm;const kv=this.stm&&(k==='head'||k==='body')?STC.kv:1;if(e)dm*=kv;if(this.hm&&e&&(k==='head'||k==='body')){const c=kv*D.max[k]*H.cap[e.sig?2:e.type==='gnp'?3:e.boost?1:0],q=.6*c;if(dm>q)dm=q+(c-q)*(1-Math.exp((q-dm)/(c-q)))}
   const was=D.hp[k];D.red=this.redV(D);D.redk=(k==='head'||k==='body')&&was/D.max[k]<WEAKQ;const ok1=this.o.train||(k==='head'||k==='body')&&was/D.max[k]>=WEAKQ;D.hp[k]=Math.max(ok1?D.max[k]*.06:0,was-dm);D.hitT=this.t;
   A.bst=Math.min(100,A.bst+dm*.75);D.bst=Math.min(100,D.bst+dm*.4);A.s.dmg+=dm;A.rs.dmg+=dm;D.s.taken+=dm;A.s.zone[k==='head'?'head':k==='body'?'body':k[0]==='a'?'arm':'leg']+=dm;
   if(was>0&&D.hp[k]<=0)this.broke(D,A,k);return k}
@@ -850,7 +850,7 @@ eat(f){if(!f.hum)return false;const L=[f.buf,...(f.q||[])].filter(b=>b&&!b.vo&&!
   if(this.g)this.g.quiet=this.g.dl=0;
   const adv=K.sub*(A.e.jt*.6+A.e.tq*.4-D.e.jt*.65-D.e.tq*.15-D.e.sn*.2)+(A.tune-D.tune)*.6;
   let r=11.5*K.subRate*T.rate*Math.exp(adv*1.15)*(A.low?.6:1)*(D.low?1.25:1)*(D.sp.weak?.[s.t]||1)*(s.card?1.12:1);if(s.t==='armb')r*=1+D.la*2;
-  if(D.hot)r*=1.4;if(A.hum)r*=.72;if(D.hum)r*=this.subDef(s,D,dt);let gs=1;if(this.stm){const was=s.mv;if(A.hum){gs=s.go>0?STC.sb*(1-STC.ru*this.stRep(A)):0;s.go=Math.max(0,(s.go||0)-dt)}else{s.cy=((s.cy||0)+dt)%(.4+STC.P);gs=s.cy<.4?(.4+STC.P)/.4:0}s.mv=gs>0;if(s.mv!==was)this.emit(s.mv?'stg':'stp',{a:s.a,i:Math.min(2,Math.floor(s.p/34))});r*=gs}s.p+=r*dt;A.bat=Math.max(0,A.bat-dt*.9);D.bat=Math.max(0,D.bat-dt*.9);A.heat=Math.min(99,A.heat+dt*1.6);
+  if(D.hot)r*=1.4;if(A.hum)r*=.72;if(D.hum)r*=this.subDef(s,D,dt)*(this.stm?STC.sv:1);let gs=1;if(this.stm){const was=s.mv;if(A.hum){gs=s.go>0?STC.sb*(1-STC.ru*this.stRep(A)):0;s.go=Math.max(0,(s.go||0)-dt)}else{s.cy=((s.cy||0)+dt)%(.4+STC.P);gs=s.cy<.4?(.4+STC.P)/.4:0}s.mv=gs>0;if(s.mv!==was)this.emit(s.mv?'stg':'stp',{a:s.a,i:Math.min(2,Math.floor(s.p/34))});r*=gs}s.p+=r*dt;A.bat=Math.max(0,A.bat-dt*.9);D.bat=Math.max(0,D.bat-dt*.9);A.heat=Math.min(99,A.heat+dt*1.6);
   if(s.t==='armb'||s.t==='heel'){const k=s.t==='armb'?(D.hp.ar>0?'ar':'al'):(D.hp.lr>0?'lr':'ll');const dm=dt*3.4*gs;this.hurt(D,A,k[0]==='a'?'arm':'leg',0);D.hp[k]=Math.max(1,D.hp[k]-dm);A.s.zone[k[0]==='a'?'arm':'leg']+=dm;A.s.dmg+=dm;A.rs.dmg+=dm;D.s.taken+=dm}
   if(s.p>=100){if(s.t==='armb'&&!this.o.train){const k=D.hp.ar>0?'ar':'al';D.hp[k]=0;this.emit('broke',{a:D.i,part:k})}return this.finish(A.i,'Submission',T.n)}
   if(this.t>=s.nd&&!(this.o.train?.mode==='still'&&D.i)&&!(D.hum&&!this.isAuto(D)&&!D.fdef)){s.nd=this.t+this.R(.75,1.15);const d=DK.find(d=>DEF[d].vs.includes(s.t)&&d!=='bridge');
